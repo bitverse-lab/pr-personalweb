@@ -1,0 +1,19 @@
+# Secrets reach the build only through the BuildKit secret mount, never the build context.
+.env*
+!.env.local.example
+
+.git
+node_modules
+.next
+coverage
+test-results
+playwright-report
+
+# Purchased template kept locally as reference only; must never be copied into an image.
+Fronter_ReactJs
+
+# Local AI tooling output
+.playwright-mcp
+.serena
+.impeccable
+.superpowers

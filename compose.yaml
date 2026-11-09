@@ -1,0 +1,16 @@
+# docker compose up --build   → http://localhost:3001
+# Port 3001 matches AUTH_URL in .env.local and the Google OAuth redirect URI.
+services:
+  web:
+    build:
+      context: .
+      secrets:
+        - env
+    env_file: .env.local
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
+
+secrets:
+  env:
+    file: .env.local
