@@ -108,8 +108,10 @@ docker compose down            # stop
   keeps it (and `Fronter_ReactJs/`) out of the build context.
 - Port 3001 matches `AUTH_URL` and the Google OAuth redirect; change all three together.
 - The database is still Supabase; the container does not run Postgres.
-- For day-to-day development keep using `pnpm exec next dev -p 3001`. `pnpm start` still works with
-  `output: "standalone"` but prints a warning; the image runs `node server.js`.
+- For day-to-day development keep using `pnpm exec next dev -p 3001`. Standalone output is enabled
+  only inside the image (`NEXT_OUTPUT=standalone`); a local Windows standalone build leaves pnpm
+  symlinks in `.next/standalone` that make `next dev` fail with `EPERM`. If that ever happens,
+  delete `.next` (`cmd /c rmdir /s /q .next`).
 
 ## File storage
 

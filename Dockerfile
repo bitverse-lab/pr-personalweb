@@ -19,6 +19,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+ENV NEXT_OUTPUT=standalone
 RUN --mount=type=secret,id=env,target=/app/.env.local pnpm build
 
 # ---- runtime: only the traced standalone server, static assets and public files

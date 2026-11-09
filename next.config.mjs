@@ -9,8 +9,9 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  // Self-contained server for the Docker image (see Dockerfile); `pnpm start` keeps working.
-  output: "standalone",
+  // Self-contained server for the Docker image only (the Dockerfile sets NEXT_OUTPUT). On Windows a
+  // local standalone build leaves pnpm symlinks in .next/standalone that `next dev` cannot delete (EPERM).
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   // The site never uses next/image, so the built-in image optimizer endpoint (/_next/image) is switched off:
   // it is unnecessary attack surface, and Next 14 has published vulnerabilities in it.
   images: { unoptimized: true },
