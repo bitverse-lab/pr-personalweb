@@ -2,7 +2,8 @@
 
 import { useId, useState, useTransition } from "react";
 import { createEvent } from "@/features/calendar/actions";
-import { formatLength, formatMinutes, formatWhen, minutesOfDay, retime, type DateSelection } from "@/features/calendar/format";
+import { createTask } from "@/features/tasks/actions";
+import { dayKey, formatLength, formatMinutes, formatWhen, minutesOfDay, retime, type DateSelection } from "@/features/calendar/format";
 import type { EventColor } from "@/db/schema/productivity";
 import CalendarPopover from "./CalendarPopover";
 import CategoryPicker from "./CategoryPicker";
@@ -12,7 +13,8 @@ import type { EventFormValues } from "./EventFormDialog";
 
 /**
  * Click a day (or drag across hours), type a title, press Enter. The full form is one click
- * away under "More options", carrying over whatever was typed.
+ * away under "More options", carrying over whatever was typed. The Task tab turns the same pick
+ * into a task due that day instead.
  */
 export default function QuickAdd({
   selection,
@@ -21,6 +23,7 @@ export default function QuickAdd({
   onCreated,
   onMoreOptions,
   onSelectionChange,
+  onTaskCreated,
 }: {
   selection: DateSelection;
   at: ScreenPoint;
@@ -29,7 +32,9 @@ export default function QuickAdd({
   onMoreOptions: (values: EventFormValues) => void;
   /** The times were changed in the card; the grid redraws the picked block to match. */
   onSelectionChange: (selection: DateSelection) => void;
+  onTaskCreated: (title: string) => void;
 }) {
+  const [kind, setKind] = useState<"event" | "task">("event");
   const [title, setTitle] = useState("");
   const [color, setColor] = useState<EventColor>("blue");
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +53,12 @@ export default function QuickAdd({
     if (!title.trim()) return;
     setError(null);
     startTransition(async () => {
+      if (kind === "task") {
+        const made = await createTask({ title, dueDate: dayKey(start) });
+        if (!made.ok) setError(made.error);
+        else onTaskCreated(title.trim());
+        return;
+      }
       const result = await createEvent({ title, start: selection.start, end: selection.end, allDay: selection.allDay, color });
       if (!result.ok) {
         setError(result.error);
@@ -71,7 +82,16 @@ export default function QuickAdd({
           autoComplete="off"
           data-autofocus
         />
-        {sameDay ? (
+        <div className="cal-pop-kinds" role="radiogroup" aria-label="Add as">
+          {(["event", "task"] as const).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={kind === k} className={`cal-pop-kind${kind === k ? " is-on" : ""}`} onClick={() => setKind(k)}>
+              {k === "event" ? "Event" : "Task"}
+            </button>
+          ))}
+        </div>
+        {kind === "task" ? (
+          <p className="cal-pop-when">Due {start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</p>
+        ) : sameDay ? (
           <div className="cal-pop-times">
             <span className="cal-pop-day">{start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span>
             <label className="visually-hidden" htmlFor="quick-add-start">Starts</label>
@@ -96,24 +116,28 @@ export default function QuickAdd({
         ) : (
           <p className="cal-pop-when">{formatWhen(start, end, selection.allDay)}</p>
         )}
-        <div className="form-check mb-2">
-          <input
-            id={allDayId}
-            type="checkbox"
-            className="form-check-input"
-            checked={selection.allDay}
-            onChange={(e) => onSelectionChange(retime(selection, { allDay: e.target.checked }))}
-          />
-          <label className="form-check-label small" htmlFor={allDayId}>All day</label>
-        </div>
-        <span id={catLabel} className="visually-hidden">Category</span>
-        <CategoryPicker value={color} onChange={setColor} labelledBy={catLabel} />
-        <ConflictNote start={selection.start} end={selection.end} allDay={selection.allDay} />
+        {kind === "event" && (
+          <>
+            <div className="form-check mb-2">
+              <input
+                id={allDayId}
+                type="checkbox"
+                className="form-check-input"
+                checked={selection.allDay}
+                onChange={(e) => onSelectionChange(retime(selection, { allDay: e.target.checked }))}
+              />
+              <label className="form-check-label small" htmlFor={allDayId}>All day</label>
+            </div>
+            <span id={catLabel} className="visually-hidden">Category</span>
+            <CategoryPicker value={color} onChange={setColor} labelledBy={catLabel} />
+            <ConflictNote start={selection.start} end={selection.end} allDay={selection.allDay} />
+          </>
+        )}
         {error && <p className="small text-danger mb-2" role="alert">{error}</p>}
         <div className="d-flex justify-content-between align-items-center gap-2 mt-3">
           <button
             type="button"
-            className="btn btn-sm btn-outline-primary border-0 px-2"
+            className={`btn btn-sm btn-outline-primary border-0 px-2${kind === "task" ? " invisible" : ""}`}
             onClick={() => onMoreOptions({ title, start: selection.start, end: selection.end, allDay: selection.allDay, color })}
           >
             More options

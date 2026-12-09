@@ -7,13 +7,14 @@ import type { EventResizeDoneArg } from "@fullcalendar/interaction";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
+import multiMonthPlugin from "@fullcalendar/multimonth";
 import interactionPlugin from "@fullcalendar/interaction";
 import { FiCheckSquare, FiSquare } from "react-icons/fi";
 import { eventColorHex } from "@/features/calendar/colors";
 import type { EventColor } from "@/db/schema/productivity";
 import type { CalendarTask } from "@/features/calendar/format";
 
-export type CalendarViewMode = "dayGridMonth" | "timeGridWeek" | "timeGridFourDay" | "timeGridDay" | "listWeek" | "listDay";
+export type CalendarViewMode = "dayGridMonth" | "timeGridWeek" | "timeGridFourDay" | "timeGridDay" | "multiMonthYear" | "listSchedule" | "listDay";
 
 export interface CalendarEventInput {
   id: string;
@@ -49,11 +50,14 @@ export interface CalendarViewProps {
   initialView: CalendarViewMode;
   /** Saturday and Sunday columns; off gives a five-day working week. */
   weekends: boolean;
+  /** Ticked-off tasks stay on the grid, struck through. */
+  showDoneTasks: boolean;
   onCalendarApi: (api: CalendarApi | null) => void;
   onRangeChange: (range: { start: string; end: string }) => void;
   /** The visible range as FullCalendar words it ("November 2026"), plus the view and its first day. */
   onViewChange?: (view: { title: string; type: CalendarViewMode; currentStart: Date; currentEnd: Date }) => void;
-  onDateSelect: (selection: { start: string; end: string; allDay: boolean }, at: ScreenPoint) => void;
+  /** `at` is null when the pick came from code (the quick-add card re-selecting), not a pointer. */
+  onDateSelect: (selection: { start: string; end: string; allDay: boolean }, at: ScreenPoint | null) => void;
   onEventClick: (eventId: string, at: ScreenPoint) => void;
   onTaskClick: (taskId: string, at: ScreenPoint) => void;
   onEventMove: (move: EventMove, revert: () => void) => void;
@@ -109,6 +113,7 @@ const CalendarView = function CalendarView({
   tasks,
   initialView,
   weekends,
+  showDoneTasks,
   onCalendarApi,
   onRangeChange,
   onViewChange,
@@ -134,7 +139,7 @@ const CalendarView = function CalendarView({
   return (
     <FullCalendar
       ref={calendarRef}
-      plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
+      plugins={[dayGridPlugin, timeGridPlugin, listPlugin, multiMonthPlugin, interactionPlugin]}
       initialView={initialView}
       headerToolbar={false}
       height={timeGrid ? 760 : "auto"}
@@ -146,7 +151,12 @@ const CalendarView = function CalendarView({
       views={{
         timeGrid: { dayHeaderFormat: { weekday: "short", day: "numeric" } },
         timeGridFourDay: { type: "timeGrid", duration: { days: 4 } },
+        // Schedule: a running list from the chosen day, a month at a time.
+        listSchedule: { type: "list", duration: { days: 30 } },
+        multiMonthYear: { multiMonthMaxColumns: 4, multiMonthMinWidth: 210, dayMaxEvents: 1 },
       }}
+      // Day numbers and headers open that day, as in a paper planner's index.
+      navLinks
       weekends={weekends}
       selectable
       selectMirror
@@ -168,9 +178,9 @@ const CalendarView = function CalendarView({
           extendedProps: { order: 0 },
           classNames: id === highlightId ? ["is-landed"] : [],
         })),
-        // Open dated tasks sit in the all-day row as checklist chips, after the day's events; finished
-        // ones would only crowd the grid (the agenda still shows today's). Moved from Tasks, not dragged here.
-        ...tasks.filter((t) => !t.done).map((t) => ({
+        // Dated tasks sit in the all-day row as checklist chips, after the day's events. Finished ones
+        // only when asked for ("Show completed tasks"). Moved from Tasks, not dragged here.
+        ...tasks.filter((t) => showDoneTasks || !t.done).map((t) => ({
           id: `${TASK_PREFIX}${t.id}`,
           title: t.title,
           start: t.dueDate,
@@ -189,7 +199,7 @@ const CalendarView = function CalendarView({
       }}
       select={(arg) => {
         // Full instants, never startStr: an all-day selection's startStr is a bare "2027-02-15".
-        onDateSelect({ start: arg.start.toISOString(), end: arg.end.toISOString(), allDay: arg.allDay }, pointFrom(null, arg.jsEvent));
+        onDateSelect({ start: arg.start.toISOString(), end: arg.end.toISOString(), allDay: arg.allDay }, arg.jsEvent ? pointFrom(null, arg.jsEvent) : null);
       }}
       eventClick={(arg: EventClickArg) => {
         arg.jsEvent.preventDefault();

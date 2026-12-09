@@ -15,12 +15,15 @@ export default function TaskCheckbox({
   status,
   title,
   onChange,
+  onSaved,
 }: {
   taskId: string;
   status: TaskStatus;
   title?: string;
   /** Lets the row reflect the new state (strike-through) before the list re-renders. */
   onChange?: (done: boolean) => void;
+  /** After the server has the change, for lists that reload themselves. */
+  onSaved?: () => void;
 }) {
   const [checked, setChecked] = useState(status === "done");
   const [isPending, startTransition] = useTransition();
@@ -40,6 +43,7 @@ export default function TaskCheckbox({
         toast.error(result.error);
         return;
       }
+      onSaved?.();
       // A repeating task says when it comes back; Undo also takes that next one away.
       const upcoming = (result.data as { next?: { dueDate: string | null } | null } | null)?.next;
       const message = next ? (upcoming?.dueDate ? `Done. Next one ${recurrenceNextLabel(upcoming.dueDate)}` : "Task done") : "Task reopened";

@@ -797,10 +797,9 @@ $soft-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .cal-cat-dot--task { background: transparent; border: 1.5px solid $a11y-muted; border-radius: 2px; }
 
-// Category radio chips (forms) and filter chips (toolbar) share one shape.
-.cal-cats, .cal-filters { display: flex; flex-wrap: wrap; gap: 6px; }
-.cal-filters { margin-bottom: 14px; }
-.cal-cat, .cal-filter {
+// Category radio chips in the event forms.
+.cal-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.cal-cat {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -815,8 +814,6 @@ $soft-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     &:hover { border-color: rgba($dark, 0.22); }
 }
 .cal-cat.is-on { background: rgba($primary, 0.08); border-color: rgba($primary, 0.45); color: $primary; font-weight: 500; }
-// A hidden category keeps its chip, struck through, so it is obvious how to bring it back.
-.cal-filter.is-off { opacity: 0.55; text-decoration: line-through; .cal-cat-dot { filter: grayscale(1); } }
 
 .cal-hint {
     display: flex;
@@ -880,56 +877,6 @@ $soft-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     svg { flex-shrink: 0; margin-top: 2px; }
 }
 
-// ---- Agenda ----
-.cal-agenda { position: sticky; top: 24px; }
-.cal-agenda-h {
-    font-size: 11px !important;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: $a11y-muted;
-    margin: 0 0 10px;
-}
-.cal-agenda-empty { font-size: 13px; color: $a11y-muted; margin: 0; }
-.cal-next {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    width: 100%;
-    text-align: left;
-    padding: 12px 14px;
-    border: 0;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--ev) 9%, white);
-    box-shadow: inset 3px 0 0 var(--ev);
-    transition: background-color 0.15s ease;
-    &:hover { background: color-mix(in srgb, var(--ev) 14%, white); }
-}
-.cal-next-rel { font-size: 12px; font-weight: 600; color: $primary; }
-.cal-next-title { font-size: 15px; font-weight: 600; color: $dark; }
-.cal-next-meta { font-size: 12.5px; color: $a11y-muted; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.cal-agenda-list button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding: 6px 8px;
-    margin: 0 -8px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    text-align: left;
-    font-size: 13.5px;
-    color: $dark;
-    &:hover { background: rgba($primary, 0.05); }
-    &.is-done .cal-agenda-title { text-decoration: line-through; color: $a11y-muted; }
-}
-.cal-agenda-time { flex: 0 0 62px; font-size: 12px; color: $a11y-muted; font-variant-numeric: tabular-nums; }
-.cal-agenda-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cal-agenda-icon { flex-shrink: 0; color: $a11y-muted; }
-.cal-agenda-day + .cal-agenda-day { margin-top: 10px; }
-.cal-agenda-dayname { margin: 0 0 2px; font-size: 12.5px; font-weight: 600; color: $dark; }
-
 // ---- Phone week strip ----
 .cal-strip { display: flex; align-items: stretch; gap: 2px; margin-bottom: 12px; }
 .cal-strip-nav { flex: 0 0 28px; border: 0; background: transparent; color: $a11y-muted; border-radius: 8px; }
@@ -950,6 +897,244 @@ $soft-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 .cal-strip-wd { font-size: 11px; color: $a11y-muted; }
 .cal-strip-num { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cal-strip-dot { width: 4px; height: 4px; border-radius: 50%; background: transparent; &.is-busy { background: $primary; } }
+
+// ---- App layout: header, sidebar, grid, tasks (the Google Calendar arrangement) ----
+$cal-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+$cal-side-w: 256px;
+$cal-tasks-w: 320px;
+.cal-app {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "main";
+    overflow: hidden; // the drawers slide inside the card, never over the page
+}
+.cal-head { grid-area: head; }
+.cal-main { grid-area: main; min-width: 0; padding: 4px 16px 16px; }
+.cal-side { grid-area: side; }
+.cal-tasks { grid-area: tasks; }
+@media (min-width: 1200px) {
+    .cal-app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "main"; }
+    .cal-app.is-side-open { grid-template-columns: $cal-side-w minmax(0, 1fr); grid-template-areas: "head head" "side main"; }
+    .cal-app.is-tasks-open { grid-template-columns: minmax(0, 1fr) $cal-tasks-w; grid-template-areas: "head head" "main tasks"; }
+    .cal-app.is-side-open.is-tasks-open { grid-template-columns: $cal-side-w minmax(0, 1fr) $cal-tasks-w; grid-template-areas: "head head head" "side main tasks"; }
+    .cal-app:not(.is-side-open) .cal-side { display: none; }
+    .cal-scrim { display: none; }
+}
+// Narrow screens: the sidebar and the task list are drawers over the grid.
+@media (max-width: 1199.98px) {
+    .cal-side, .cal-tasks {
+        position: absolute;
+        top: 61px; // under the header
+        bottom: 0;
+        z-index: 20;
+        width: min(300px, 88%);
+        overflow-y: auto;
+        background: $white;
+        box-shadow: 0 18px 48px -16px rgba($dark, 0.32);
+    }
+    .cal-side { left: 0; transform: translateX(-105%); transition: transform 0.25s $cal-ease; }
+    .cal-app.is-side-open .cal-side { transform: none; }
+    .cal-tasks { right: 0; }
+    .cal-scrim { position: absolute; inset: 61px 0 0; z-index: 19; background: rgba($dark, 0.18); }
+}
+
+.cal-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 61px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba($dark, 0.08);
+}
+.cal-head .cal-title { margin-left: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-head-end { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.cal-today { border-radius: 999px; padding-inline: 16px; margin-left: 4px; }
+.cal-icon-btn {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $a11y-muted;
+    font-size: 18px;
+    transition: background-color 0.15s, color 0.15s;
+    &:disabled { opacity: 0.45; }
+    &.is-on { background: var(--app-primary-soft); color: $primary; }
+}
+@media (hover: hover) {
+    .cal-icon-btn:not(:disabled):hover { background: rgba($dark, 0.06); color: $dark; }
+}
+
+// Sidebar: Create, the month, the calendars.
+.cal-side { padding: 16px 12px; }
+.cal-create {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 18px 4px;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 16px;
+    background: $white;
+    color: $dark;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba($dark, 0.18), 0 4px 10px -4px rgba($dark, 0.2);
+    transition: box-shadow 0.2s $cal-ease;
+    svg:first-child { font-size: 20px; color: $primary; }
+}
+.cal-create-caret { font-size: 14px; color: $a11y-muted; }
+@media (hover: hover) {
+    .cal-create:hover { box-shadow: 0 2px 6px rgba($dark, 0.2), 0 10px 22px -8px rgba($dark, 0.28); }
+}
+.cal-side .cal-mini { box-shadow: none; padding-inline: 0; background: transparent; }
+.cal-cals { margin-top: 8px; }
+.cal-cals-h { margin: 0 0 6px 6px; font-size: 14px !important; font-weight: 600; color: $dark; }
+.cal-cal {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: $dark;
+    cursor: pointer;
+    // Each calendar ticks in its own colour, as the grid draws it.
+    input {
+        appearance: none;
+        flex: none;
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        border: 2px solid var(--cal);
+        border-radius: 3px;
+        background: transparent center / 12px no-repeat;
+        cursor: pointer;
+        &:checked {
+            background-color: var(--cal);
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+        }
+        &:focus-visible { outline: 2px solid $primary; outline-offset: 2px; }
+    }
+}
+@media (hover: hover) {
+    .cal-cal:hover { background: rgba($dark, 0.05); }
+}
+
+// Menus (view, create).
+.cal-menu-wrap { position: relative; }
+.cal-view-btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding-inline: 14px; }
+.cal-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 30;
+    min-width: 230px;
+    padding: 6px 0;
+    background: $white;
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba($dark, 0.06), 0 18px 48px -16px rgba($dark, 0.32);
+    animation: cal-pop-in 0.15s $cal-ease;
+    &--left { left: 4px; right: auto; top: calc(100% - 10px); }
+    hr { margin: 6px 0; opacity: 0.1; }
+    > button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 8px 16px;
+        border: 0;
+        background: transparent;
+        color: $dark;
+        font-size: 14px;
+        text-align: left;
+        > span:first-child:not(.cal-menu-check), > svg + span { flex: 1; }
+        &[aria-checked="true"][role="menuitemradio"] { background: var(--app-primary-soft); color: $primary; font-weight: 600; }
+        &:focus-visible { outline: none; background: rgba($dark, 0.07); }
+    }
+    kbd { padding: 0 6px; border-radius: 4px; background: $light; border: 1px solid rgba($dark, 0.12); color: $a11y-muted; font-size: 11px; }
+}
+.cal-menu-check { width: 16px; display: inline-flex; color: $primary; }
+@media (hover: hover) {
+    .cal-menu > button:hover { background: rgba($dark, 0.06); }
+}
+
+// Task list beside the grid.
+.cal-tasks { padding: 14px 16px; border-left: 1px solid rgba($dark, 0.08); }
+.cal-tasks-head { display: flex; align-items: center; gap: 2px; margin-bottom: 12px; }
+.cal-tasks-h { flex: 1; margin: 0; font-size: 16px !important; font-weight: 600; color: $dark; }
+.cal-tasks .task-capture-row .form-control { height: 38px; font-size: 14px; }
+.cal-tasks .task-capture-row .btn { height: 38px; padding-inline: 12px; }
+.cal-tasks .task-capture-hint { font-size: 12px; }
+.cal-tasks-list { margin: 10px 0 0; }
+.cal-tasks-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 4px;
+    border-bottom: 1px solid rgba($dark, 0.06);
+    .task-check { margin-top: 3px; flex: none; }
+    &.is-done .cal-tasks-title { text-decoration: line-through; color: $a11y-muted; }
+}
+.cal-tasks-title { display: block; font-size: 14px; color: $dark; overflow-wrap: anywhere; }
+.cal-tasks-empty { margin: 14px 4px; font-size: 13px; color: $a11y-muted; }
+.cal-tasks-done-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 6px 4px;
+    border: 0;
+    background: transparent;
+    color: $a11y-muted;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+// Phones: the Create button floats over the list, within thumb reach.
+.cal-fab {
+    position: fixed;
+    right: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    z-index: 25;
+    width: 56px;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 16px;
+    background: $white;
+    color: $primary;
+    font-size: 26px;
+    box-shadow: 0 2px 6px rgba($dark, 0.22), 0 10px 24px -8px rgba($dark, 0.32);
+}
+
+// Quick add: Event / Task.
+.cal-pop-kinds { display: flex; gap: 6px; margin: 2px 0 10px; }
+.cal-pop-kind {
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: $dark;
+    font-size: 13px;
+    font-weight: 500;
+    &.is-on { background: var(--app-primary-soft); color: $primary; }
+}
+@media (hover: hover) {
+    .cal-pop-kind:not(.is-on):hover { background: rgba($dark, 0.05); }
+}
+
+// Year view: twelve small months, compact.
+.cal-card .fc .fc-multimonth { border: 0; }
+.cal-card .fc .fc-multimonth-title { font-size: 14px; font-weight: 600; color: $dark; padding: 8px 0 4px; }
+.cal-card .fc .fc-multimonth-daygrid { background: transparent; }
+.cal-card .fc a.fc-daygrid-day-number, .cal-card .fc a.fc-col-header-cell-cushion { cursor: pointer; }
 
 // ---- Month picker (beside the grid) ----
 .cal-mini { margin-bottom: 16px; padding: 12px 10px 8px; background: $white; border-radius: 12px; box-shadow: 0 1px 2px rgba($dark, 0.06); }
@@ -983,7 +1168,7 @@ $soft-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 // ---- Quick-add times ----
 .cal-pop-times { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 13px; }
 .cal-pop-day { flex-basis: 100%; color: $a11y-muted; }
-.cal-pop-times .form-select { width: auto; flex: 1 1 0; min-width: 0; font-size: 13px; padding-top: 3px; padding-bottom: 3px; }
+.cal-pop-times .form-select { width: auto; flex: 0 1 auto; min-width: 0; font-size: 13px; padding: 3px 24px 3px 8px; background-position: right 6px center; }
 
 // ---- Shortcuts list ----
 .cal-keys > div { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba($dark, 0.06); }
@@ -1002,14 +1187,6 @@ $soft-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     box-shadow: 0 1px 0 rgba($dark, 0.12);
 }
 
-// Beside the grid only where there is room for it; below that the agenda lies under the
-// calendar as three short columns instead of one long strip.
-@media (max-width: 1399.98px) {
-    .cal-agenda { position: static; }
-    .cal-agenda > .card-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px 32px; }
-    .cal-agenda .cal-agenda-sec + .cal-agenda-sec { margin-top: 0; }
-}
-
 // Task chips fill their cell and clip, instead of spilling into the next day.
 .cal-card .fc .cal-task .fc-event-main { overflow: hidden; }
 .cal-task-chip { display: flex; width: 100%; }
@@ -1023,17 +1200,12 @@ $soft-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     .cal-card .fc .fc-list-event-time { white-space: normal; width: 1%; font-size: 12px; }
     .cal-card .fc .fc-list-event-graphic { padding-inline: 4px; }
 }
-.cal-agenda-sec + .cal-agenda-sec { margin-top: 24px; }
-// Dots and task boxes take the same 14px slot, so event and task titles line up.
-.cal-agenda-list .cal-cat-dot { margin-inline: 3px; }
-.cal-agenda-icon { width: 14px; height: 14px; }
 
 // ---------------------------------------------------------------------------
 // Calendar motion. Each movement answers "what just happened": where the period went, where an
 // event landed, what is running now. Short (150-350ms) so it never slows work, and the global
 // prefers-reduced-motion rule above switches all of it off.
 // ---------------------------------------------------------------------------
-$cal-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
 // 1, 2, 11: period slides in from the side it came from; view changes and filters cross-fade.
 .cal-grid { overflow-x: clip; }
@@ -1052,22 +1224,6 @@ $cal-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 @keyframes cal-pulse {
     0% { box-shadow: 0 0 0 0 rgba($primary, 0.45); }
     100% { box-shadow: 0 0 0 12px rgba($primary, 0); }
-}
-
-// 3: the view switcher highlight slides between options.
-.me-shell .cal-seg { position: relative; isolation: isolate; }
-.me-shell .cal-seg > .btn { position: relative; z-index: 1; }
-.me-shell .cal-seg > .btn-primary { background: transparent; box-shadow: none; }
-.cal-seg-pill {
-    position: absolute;
-    top: 3px;
-    bottom: 3px;
-    left: 0;
-    z-index: 0;
-    border-radius: 9px;
-    background: $white;
-    box-shadow: 0 1px 3px rgba($dark, 0.12);
-    transition: transform 0.28s $cal-ease, width 0.28s $cal-ease;
 }
 
 // 5: whatever was just created, moved or restored pops in and rings once.
@@ -1094,41 +1250,6 @@ $cal-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 // 7: popovers grow from the point that was clicked (origin set inline).
 .cal-pop { animation: cal-pop-in 0.2s $cal-ease; }
 @keyframes cal-pop-in { from { opacity: 0; transform: scale(0.9); } }
-
-// 8: a task just finished: the box pops and a line is drawn through its title.
-.cal-agenda-list button.is-ticked .cal-agenda-icon { animation: cal-tick 0.4s $cal-ease; color: $primary; }
-.cal-agenda-list button.is-ticked .cal-agenda-title {
-    text-decoration: none;
-    background: linear-gradient(currentColor, currentColor) 0 55% / 100% 1px no-repeat;
-    animation: cal-strike 0.45s 0.1s $cal-ease both;
-}
-@keyframes cal-tick { 0% { transform: scale(0.6); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
-@keyframes cal-strike { from { background-size: 0 1px; } }
-
-// 9: the running event breathes and fills as time passes.
-.cal-live-dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-right: 4px;
-    border-radius: 50%;
-    background: $a11y-danger;
-    vertical-align: 1px;
-    animation: cal-live 1.6s ease-in-out infinite;
-}
-@keyframes cal-live {
-    0%, 100% { box-shadow: 0 0 0 0 rgba($a11y-danger, 0.5); }
-    50% { box-shadow: 0 0 0 5px rgba($a11y-danger, 0); }
-}
-.cal-next-progress {
-    display: block;
-    height: 4px;
-    margin-top: 8px;
-    border-radius: 999px;
-    background: rgba($dark, 0.08);
-    overflow: hidden;
-    > span { display: block; height: 100%; border-radius: inherit; background: var(--ev); transition: width 1s linear; }
-}
 
 // 10: skeleton grid while FullCalendar loads.
 .cal-skeleton { display: grid; gap: 1px; }
