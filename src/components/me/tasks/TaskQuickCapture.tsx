@@ -14,7 +14,24 @@ import type { TaskPriority, TaskRecurrence } from "@/db/schema/productivity";
  * which win over anything typed.
  */
 /** `onSaved` lets a page that does not re-render from the server (the calendar) reload its list. */
-export default function TaskQuickCapture({ today, onSaved }: { today: string; onSaved?: () => void }) {
+export default function TaskQuickCapture({
+  today,
+  onSaved,
+  presetDue,
+  presetTag,
+  inputId = "task-quick-capture-title",
+  onClose,
+}: {
+  today: string;
+  onSaved?: () => void;
+  /** The date a task gets when none is typed: adding under "Tomorrow" means tomorrow. */
+  presetDue?: string;
+  /** The tag being viewed, so the new task shows up in that list. */
+  presetTag?: string;
+  inputId?: string;
+  /** Inline (per group) form: Escape or Cancel folds it back to "+ Add task". */
+  onClose?: () => void;
+}) {
   const [title, setTitle] = useState("");
   const [more, setMore] = useState(false);
   const [description, setDescription] = useState("");
@@ -51,7 +68,8 @@ export default function TaskQuickCapture({ today, onSaved }: { today: string; on
     setError(null);
     const repeat = recurrence || readRepeat;
     // A repeating task picked from "More options" without a date starts today.
-    const due = dueDate || readDue || (repeat ? today : undefined);
+    const due = dueDate || readDue || presetDue || (repeat ? today : undefined);
+    const tags = presetTag && !readTags.includes(presetTag) ? [...readTags, presetTag] : readTags;
     startTransition(async () => {
       const result = await createTask({
         title: finalTitle,
@@ -59,7 +77,7 @@ export default function TaskQuickCapture({ today, onSaved }: { today: string; on
         dueDate: due || undefined,
         priority: priority || readPriority || undefined,
         recurrence: repeat || undefined,
-        tags: readTags.length > 0 ? readTags : undefined,
+        tags: tags.length > 0 ? tags : undefined,
       });
       if (!result.ok) {
         setError(result.error);
@@ -74,13 +92,23 @@ export default function TaskQuickCapture({ today, onSaved }: { today: string; on
   const hasReading = Boolean(readDue || readPriority || readRepeat || readTags.length);
 
   return (
-    <form onSubmit={handleSubmit} className="task-capture">
+    <form
+      onSubmit={handleSubmit}
+      className={`task-capture${onClose ? " task-capture--inline" : ""}`}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && onClose) {
+          e.stopPropagation();
+          onClose();
+        }
+      }}
+    >
       {error && <div className="alert alert-danger py-2 small mb-2">{error}</div>}
       <div className="task-capture-row">
         <FiPlus className="task-capture-icon" aria-hidden />
-        <label htmlFor="task-quick-capture-title" className="visually-hidden">New task</label>
+        <label htmlFor={inputId} className="visually-hidden">New task</label>
         <input
-          id="task-quick-capture-title"
+          id={inputId}
+          autoFocus={Boolean(onClose)}
           name="title"
           type="text"
           className="form-control"
@@ -96,6 +124,11 @@ export default function TaskQuickCapture({ today, onSaved }: { today: string; on
         <button type="submit" className="btn btn-primary btn-sm" disabled={isPending || !finalTitle}>
           {isPending ? "Adding…" : "Add"}
         </button>
+        {onClose && (
+          <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose}>
+            Cancel
+          </button>
+        )}
       </div>
 
       {(title || more) && (
