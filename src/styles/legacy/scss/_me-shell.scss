@@ -1106,6 +1106,41 @@ $cal-tasks-w: 320px;
 }
 .cal-cals-note { margin: 4px 0 0; font-size: 12px; color: $gray-600; }
 
+// Custom repeat, under the Repeat menu in the event dialog.
+.cal-repeat {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--app-surface);
+    font-size: 14px;
+    .form-control-sm[type="number"] { width: 72px; }
+    .form-control-sm[type="date"] { width: auto; }
+}
+.cal-repeat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; .form-select { width: auto; } }
+.cal-repeat-days {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    button {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 0;
+        background: $white;
+        color: $gray-600;
+        font-size: 12px;
+        font-weight: 600;
+        &.is-on { background: var(--app-primary); color: $white; }
+    }
+}
+.cal-repeat-ends {
+    display: grid;
+    gap: 6px;
+    label { display: flex; align-items: center; gap: 8px; }
+}
+.cal-repeat-label { font-weight: 600; }
+.cal-repeat-summary { margin: 10px 0 0; color: $gray-600; font-size: 13px; }
+
 // Header search: the field opens in place of the search icon, results drop below it.
 .cal-search {
     position: relative;

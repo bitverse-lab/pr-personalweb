@@ -6,6 +6,7 @@ import ToastStack from "@/components/shared/ToastStack";
 import TimezoneCookie from "@/components/shared/TimezoneCookie";
 import CommandPalette from "@/components/me/CommandPalette";
 import ActionErrorWatcher from "@/components/me/ActionErrorWatcher";
+import ReminderWatcher from "@/components/me/calendar/ReminderWatcher";
 import { getUnreadMessageCount } from "@/features/contact/actions";
 
 export default async function MeLayout({ children }: { children: React.ReactNode }) {
@@ -34,6 +35,7 @@ export default async function MeLayout({ children }: { children: React.ReactNode
       </div>
       <ToastStack />
       <ActionErrorWatcher />
+      <ReminderWatcher />
       <TimezoneCookie />
       <CommandPalette />
     </ToastProvider>

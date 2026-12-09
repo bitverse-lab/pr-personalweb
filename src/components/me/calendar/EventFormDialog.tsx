@@ -7,6 +7,8 @@ import type { EventColor } from "@/db/schema/productivity";
 import DialogShell from "@/components/shared/DialogShell";
 import CategoryPicker from "./CategoryPicker";
 import ConflictNote from "./ConflictNote";
+import RepeatPicker, { initialRepeat, repeatRule } from "./RepeatPicker";
+import { REMINDER_OPTIONS, askNotificationPermission } from "./reminders";
 
 export interface EventFormValues {
   id?: string;
@@ -17,6 +19,8 @@ export interface EventFormValues {
   end: string;
   allDay: boolean;
   color?: EventColor | null;
+  recurrence?: string | null;
+  reminderMinutes?: number | null;
 }
 
 interface EventFormDialogProps {
@@ -53,6 +57,8 @@ export default function EventFormDialog({ initialValues, heading, onClose, onSav
   const [endDay, setEndDay] = useState(initialValues.allDay ? lastDayOf(initialValues.start, initialValues.end) : dayKey(new Date(initialValues.end)));
   const [allDay, setAllDay] = useState(initialValues.allDay);
   const [color, setColor] = useState<EventColor>(initialValues.color ?? "blue");
+  const [repeat, setRepeat] = useState(() => initialRepeat(initialValues.recurrence, new Date(initialValues.start)));
+  const [reminder, setReminder] = useState<number | null>(initialValues.reminderMinutes ?? null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const catLabel = useId();
@@ -74,6 +80,8 @@ export default function EventFormDialog({ initialValues, heading, onClose, onSav
     ...times(),
     allDay,
     color,
+    recurrence: repeatRule(repeat, new Date(times().start)),
+    reminderMinutes: reminder,
   });
 
   const toggleAllDay = (next: boolean) => {
@@ -164,7 +172,28 @@ export default function EventFormDialog({ initialValues, heading, onClose, onSav
           </div>
         )}
         <ConflictNote start={t.start} end={t.end} allDay={allDay} excludeId={initialValues.id} />
-        <div className="mb-3 mt-2">
+        <div className="mt-2">
+          <RepeatPicker value={repeat} start={new Date(t.start)} onChange={setRepeat} />
+        </div>
+        <div className="mb-3">
+          <label className="form-label" htmlFor="ev-reminder">Notification</label>
+          <select
+            id="ev-reminder"
+            className="form-select"
+            value={reminder ?? ""}
+            onChange={(e) => {
+              const next = e.target.value === "" ? null : Number(e.target.value);
+              setReminder(next);
+              if (next !== null) askNotificationPermission();
+            }}
+          >
+            <option value="">No notification</option>
+            {REMINDER_OPTIONS.map((o) => (
+              <option key={o.minutes} value={o.minutes}>{o.label}</option>
+            ))}
+          </select>
+        </div>
+        <div className="mb-3">
           <label className="form-label" htmlFor="ev-location">Location <span className="text-muted fw-normal">(optional)</span></label>
           <input id="ev-location" name="location" className="form-control" value={location} onChange={(e) => setLocation(e.target.value)} maxLength={200} />
         </div>
@@ -176,7 +205,7 @@ export default function EventFormDialog({ initialValues, heading, onClose, onSav
           <div>
             {isEdit && (
               <button type="button" className="btn btn-outline-danger border-0 btn-sm" onClick={handleDelete} disabled={isPending}>
-                Delete
+                {initialValues.recurrence ? "Delete all events" : "Delete"}
               </button>
             )}
           </div>

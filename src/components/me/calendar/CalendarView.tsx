@@ -26,6 +26,14 @@ export interface CalendarEventInput {
   end: string;
   allDay: boolean;
   color?: EventColor | null;
+  /** RRULE of a repeating event (see features/calendar/recurrence.ts); null for a one-off. */
+  recurrence?: string | null;
+  /** Starts (ISO) of occurrences deleted one by one. */
+  exdates?: string[];
+  reminderMinutes?: number | null;
+  /** On a drawn occurrence of a repeating event: the stored event's id and this occurrence's start. */
+  seriesId?: string;
+  occurrence?: string;
 }
 
 /** Where on screen something happened, so a popover can open beside it. */
@@ -171,12 +179,15 @@ const CalendarView = function CalendarView({
       eventStartEditable
       eventDurationEditable
       events={[
-        ...events.map(({ id, title, start, end, allDay, color }) => ({
+        ...events.map(({ id, title, start, end, allDay, color, seriesId }) => ({
           id,
           title,
           start,
           end,
           allDay,
+          // shortcut: an occurrence of a repeating event cannot be dragged; it is edited as a series.
+          // Upgrade with a "this event / all events" choice on drop if moving one occurrence is wanted.
+          ...(seriesId && { editable: false }),
           // A tint of the event colour reads as a label, not a shout; the full colour stays on the edge bar.
           backgroundColor: `color-mix(in srgb, ${eventColorHex(color)} 14%, white)`,
           borderColor: eventColorHex(color),

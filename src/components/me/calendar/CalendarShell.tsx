@@ -13,7 +13,8 @@ import CreateMenu from "./CreateMenu";
 import WeekStrip from "./WeekStrip";
 import MonthPicker from "./MonthPicker";
 import ShortcutsDialog from "./ShortcutsDialog";
-import { getCalendarRange, getHolidays, createEvent, moveEvent, deleteEvent } from "@/features/calendar/actions";
+import { getCalendarRange, getHolidays, createEvent, moveEvent, deleteEvent, skipOccurrence } from "@/features/calendar/actions";
+import { expandSeries } from "@/features/calendar/recurrence";
 import type { Holiday } from "@/features/calendar/holidays";
 import { completeTask, reopenTask } from "@/features/tasks/actions";
 import { toCalendarEventInput } from "@/features/calendar/mappers";
@@ -94,7 +95,9 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
   const [calendarApi, setCalendarApi] = useState<CalendarApi | null>(null);
   const [rangeTitle, setRangeTitle] = useState("");
   const [viewStart, setViewStart] = useState<Date>(() => new Date());
+  // Stored events: a repeating one is a single row here, drawn as occurrences via `drawn` below.
   const [events, setEvents] = useState<CalendarEventInput[]>(initialEvents);
+  const [visibleRange, setVisibleRange] = useState(initialRange);
   const [tasks, setTasks] = useState<CalendarTask[]>([]);
   const [view, setView] = useState<CalendarViewMode>("dayGridMonth");
   const [isPhone, setIsPhone] = useState(false);
@@ -158,6 +161,7 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
   const loadedRange = useRef("");
   const refetch = (range: { start: string; end: string }, force = false) => {
     currentRange.current = range;
+    setVisibleRange((prev) => (prev.start === range.start && prev.end === range.end ? prev : range));
     const key = `${range.start}|${range.end}`;
     if (!force && key === loadedRange.current) return;
     loadedRange.current = key;
@@ -170,6 +174,7 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
 
   const refreshAll = () => {
     refetch(currentRange.current, true);
+    window.dispatchEvent(new Event("cal:reminders-changed"));
     setTasksVersion((v) => v + 1);
   };
 
@@ -235,6 +240,8 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
         end: values.end,
         allDay: values.allDay,
         color: values.color,
+        recurrence: values.recurrence ?? null,
+        reminderMinutes: values.reminderMinutes ?? null,
       });
       if (!result.ok) {
         toast.error(result.error);
@@ -250,15 +257,38 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
     toast.success("Event deleted", { action: { label: "Undo", onClick: () => restore(values) } });
   };
 
-  const deleteFromPeek = (event: CalendarEventInput) => {
+  // "one" removes a single occurrence of a repeating event; anything else deletes the stored event.
+  const deleteFromPeek = (event: CalendarEventInput, scope: "one" | "all") => {
     setPeek(null);
     startTransition(async () => {
-      const result = await deleteEvent(event.id);
+      if (scope === "one" && event.seriesId && event.occurrence) {
+        const skip = (on: boolean) => skipOccurrence({ id: event.seriesId, occurrence: event.occurrence, skip: on });
+        const result = await skip(true);
+        if (!result.ok) {
+          toast.error(result.error);
+          return;
+        }
+        toast.success("Event deleted", {
+          action: {
+            label: "Undo",
+            onClick: () =>
+              startTransition(async () => {
+                const back = await skip(false);
+                if (!back.ok) toast.error(back.error);
+                refreshAll();
+              }),
+          },
+        });
+        refreshAll();
+        return;
+      }
+      const row = stored(event);
+      const result = await deleteEvent(row.id);
       if (!result.ok) {
         toast.error(result.error);
         return;
       }
-      handleDeleted({ ...event });
+      handleDeleted({ ...row });
       refreshAll();
     });
   };
@@ -389,13 +419,14 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
     calendarApi?.select(selection);
   };
 
-  const visibleEvents = useMemo(() => events.filter((e) => !hidden.has(e.color ?? "blue")), [events, hidden]);
+  const drawn = useMemo(() => expandSeries(events, new Date(visibleRange.start), new Date(visibleRange.end)), [events, visibleRange]);
+  const visibleEvents = useMemo(() => drawn.filter((e) => !hidden.has(e.color ?? "blue")), [drawn, hidden]);
   const busyDays = useMemo(() => {
     const days = new Set<string>();
-    for (const e of events) days.add(dayKey(new Date(e.start)));
+    for (const e of drawn) days.add(dayKey(new Date(e.start)));
     for (const t of tasks) if (!t.done) days.add(t.dueDate);
     return days;
-  }, [events, tasks]);
+  }, [drawn, tasks]);
 
   // ---- Keyboard ----
   const anyOverlay = Boolean(quickAdd || peek || dialog || showKeys || searchOpen);
@@ -422,7 +453,13 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
   });
 
   const peekEvent =
-    peek?.kind === "event" ? (events.find((e) => e.id === peek.id) ?? (searchHit?.id === peek.id ? searchHit : undefined)) : undefined;
+    peek?.kind === "event" ? (drawn.find((e) => e.id === peek.id) ?? (searchHit?.id === peek.id ? searchHit : undefined)) : undefined;
+  // Edits and copies act on the stored event, the whole series for a repeating one.
+  const stored = (e: CalendarEventInput): CalendarEventInput => {
+    if (!e.seriesId) return e;
+    const row = events.find((x) => x.id === e.seriesId);
+    return row ?? { ...e, id: e.seriesId, seriesId: undefined, occurrence: undefined };
+  };
   const peekTask = peek?.kind === "task" ? tasks.find((t) => t.id === peek.id) : undefined;
 
   const dismissHint = () => {
@@ -642,13 +679,13 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
           onClose={() => setPeek(null)}
           onEdit={() => {
             setPeek(null);
-            setDialog({ values: { ...peekEvent } });
+            setDialog({ values: { ...stored(peekEvent) } });
           }}
           onDuplicate={() => {
             setPeek(null);
-            setDialog({ values: { ...peekEvent, id: undefined, title: `${peekEvent.title} (copy)` }, heading: "Duplicate event" });
+            setDialog({ values: { ...stored(peekEvent), id: undefined, title: `${peekEvent.title} (copy)` }, heading: "Duplicate event" });
           }}
-          onDelete={() => deleteFromPeek(peekEvent)}
+          onDelete={(scope) => deleteFromPeek(peekEvent, scope)}
         />
       )}
 

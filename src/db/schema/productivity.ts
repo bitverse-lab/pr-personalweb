@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, timestamp, uuid, boolean, date } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, boolean, date, integer, jsonb } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 
 export type TaskStatus = "todo" | "in_progress" | "done";
@@ -58,6 +58,12 @@ export const calendarEvents = pgTable("calendar_event", {
   endAt: timestamp("end_at", { withTimezone: true }).notNull(),
   allDay: boolean("all_day").notNull().default(false),
   color: text("color").$type<EventColor | null>(),
+  // A repeating event is one row: an RRULE (subset, see features/calendar/recurrence.ts) read in the
+  // owner's local time from startAt, plus the starts of occurrences deleted one by one.
+  recurrence: text("recurrence"),
+  exdates: jsonb("exdates").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  /** Minutes before the start to notify; null for no reminder. */
+  reminderMinutes: integer("reminder_minutes"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

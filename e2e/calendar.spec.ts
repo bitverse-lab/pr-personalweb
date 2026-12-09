@@ -195,3 +195,54 @@ test("Indonesian holidays show and can be hidden", async ({ ownerPage: page }) =
   await box.uncheck();
   await expect(page.locator(".fc-event.cal-holiday")).toHaveCount(0);
 });
+
+test("a weekly event repeats, and one occurrence can be deleted and restored", async ({ ownerPage: page }) => {
+  await openTargetMonth(page);
+  const title = `E2E · Weekly ${tag}`;
+  const [y, m] = target.date.split("-");
+  await page.keyboard.press("n");
+  const dialog = page.getByRole("dialog", { name: "New event" });
+  await dialog.getByLabel("Title").fill(title);
+  await dialog.getByLabel("Starts").fill(`${y}-${m}-02T07:00`);
+  await dialog.getByLabel("Ends").fill(`${y}-${m}-02T08:00`);
+  await dialog.getByLabel("Repeat", { exact: true }).selectOption("weekly");
+  await dialog.getByLabel("Notification").selectOption("10");
+  await dialog.getByRole("button", { name: "Save" }).click();
+
+  const all = event(page, title);
+  await expect(all.first()).toBeVisible(SLOW);
+  const count = await all.count();
+  expect(count).toBeGreaterThanOrEqual(4);
+
+  await all.nth(1).click();
+  const peek = page.getByRole("dialog", { name: title });
+  await expect(peek.getByText(/Weekly on /)).toBeVisible();
+  await expect(peek.getByText("10 minutes before")).toBeVisible();
+  await peek.getByRole("button", { name: "Delete" }).click();
+  await peek.getByRole("button", { name: "This event" }).click();
+  await expect(all).toHaveCount(count - 1, SLOW);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(all).toHaveCount(count, SLOW);
+
+  await all.first().click();
+  await page.getByRole("dialog", { name: title }).getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("dialog", { name: title }).getByRole("button", { name: "All events" }).click();
+  await expect(all).toHaveCount(0, SLOW);
+});
+
+test("a reminder shows when its moment comes", async ({ ownerPage: page }) => {
+  const local = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const start = new Date(Date.now() + 6 * 60_000);
+  const title = `E2E · Remind ${tag}`;
+  await page.goto("/me/calendar");
+  await expect(page.getByRole("button", { name: "Next period" })).toBeEnabled({ timeout: 30_000 });
+  await page.keyboard.press("n");
+  const dialog = page.getByRole("dialog", { name: "New event" });
+  await dialog.getByLabel("Title").fill(title);
+  await dialog.getByLabel("Starts").fill(local(start));
+  await dialog.getByLabel("Ends").fill(local(new Date(start.getTime() + 30 * 60_000)));
+  await dialog.getByLabel("Notification").selectOption("5");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  // Without notification permission (headless), it arrives as a toast within a minute or so.
+  await expect(page.getByText(new RegExp(`${title} · Starts in`))).toBeVisible({ timeout: 90_000 });
+});

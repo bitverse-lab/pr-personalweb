@@ -24,12 +24,21 @@ export const calendarService = {
     return calendarEventRepository.update(id, userId, input);
   },
 
+  withReminders(userId: string, start: string, end: string) {
+    return calendarEventRepository.findWithReminders(userId, start, end);
+  },
+
   conflicts(userId: string, start: string, end: string, excludeId?: string) {
     return calendarEventRepository.findOverlapping(userId, start, end, excludeId);
   },
 
   search(userId: string, query: string) {
     return calendarEventRepository.search(userId, containsPattern(query), 50);
+  },
+
+  // The occurrence is normalised to the same ISO form the client compares against.
+  skipOccurrence(userId: string, id: string, occurrence: string, skip: boolean) {
+    return calendarEventRepository.setSkipped(id, userId, new Date(occurrence).toISOString(), skip);
   },
 
   delete(userId: string, id: string) {

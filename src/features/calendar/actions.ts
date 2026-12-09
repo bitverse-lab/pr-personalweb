@@ -12,6 +12,7 @@ import {
   eventIdSchema,
   conflictCheckSchema,
   eventSearchSchema,
+  occurrenceSchema,
   type CalendarRange,
 } from "./schema";
 import type { ActionResult } from "@/types/action-result";
@@ -80,6 +81,15 @@ const loadHolidays = unstable_cache(
   { revalidate: 86_400 }
 );
 
+// Events whose notification may come up soon. The window is wide (reminders reach a day ahead);
+// the browser expands repeats and decides what is due.
+export async function getReminderEvents() {
+  const userId = await requireUserId();
+  const now = Date.now();
+  const rows = await calendarService.withReminders(userId, new Date(now - 3_600_000).toISOString(), new Date(now + 2 * 86_400_000).toISOString());
+  return rows.map(toCalendarEventInput);
+}
+
 export async function getHolidays(): Promise<Holiday[]> {
   await requireUserId();
   try {
@@ -113,6 +123,17 @@ export async function updateEvent(input: unknown): Promise<ActionResult<unknown>
   if (!event) return { ok: false, error: "Event not found" };
   revalidateCalendar();
   return { ok: true, data: event };
+}
+
+/** Deletes (skip) or restores one occurrence of a repeating event. */
+export async function skipOccurrence(input: unknown): Promise<ActionResult<null>> {
+  const userId = await requireUserId();
+  const parsed = occurrenceSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  const event = await calendarService.skipOccurrence(userId, parsed.data.id, parsed.data.occurrence, parsed.data.skip);
+  if (!event) return { ok: false, error: "Event not found" };
+  revalidateCalendar();
+  return { ok: true, data: null };
 }
 
 export async function moveEvent(input: unknown): Promise<ActionResult<unknown>> {
