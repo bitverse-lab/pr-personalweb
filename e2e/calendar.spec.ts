@@ -17,6 +17,11 @@ const tag = Date.now().toString(36);
 const quickTitle = `E2E · Quick ${tag}`;
 const timedTitle = `E2E · Timed ${tag}`;
 
+// Holidays fill real days and would push test events into "+more"; their own test turns them on.
+test.beforeEach(async ({ ownerPage }) => {
+  await ownerPage.addInitScript(() => window.localStorage.setItem("cal:holidays", "0"));
+});
+
 const viewButton = (page: Page) => page.locator(".cal-view-btn");
 
 async function openTargetMonth(page: Page) {
@@ -165,4 +170,28 @@ test("the tasks panel adds a task and ticks it off", async ({ ownerPage: page })
   await expect(panel.getByText(title, { exact: true })).toBeVisible(SLOW);
   await panel.getByRole("checkbox", { name: `Mark "${title}" done` }).check();
   await expect(panel.getByRole("button", { name: /Completed \(/ })).toBeVisible(SLOW);
+});
+
+test("search finds an event on another month and opens it", async ({ ownerPage: page }) => {
+  await page.goto("/me/calendar");
+  await expect(page.getByRole("button", { name: "Next period" })).toBeEnabled({ timeout: 30_000 });
+  await page.keyboard.press("/");
+  await page.getByLabel("Search events").fill(timedTitle);
+  await page.getByRole("button", { name: new RegExp(timedTitle) }).click();
+  await expect(page.getByRole("dialog", { name: timedTitle })).toBeVisible(SLOW);
+  await expect(event(page, timedTitle)).toBeVisible(SLOW);
+});
+
+test("Indonesian holidays show and can be hidden", async ({ ownerPage: page }) => {
+  await page.goto("/me/calendar");
+  await expect(page.getByRole("button", { name: "Next period" })).toBeEnabled({ timeout: 30_000 });
+  await page.keyboard.press("m");
+  const holiday = page.locator(".fc-event.cal-holiday").first();
+  // December always has Christmas.
+  while (!(await page.getByRole("heading", { name: /December/ }).count())) await page.getByRole("button", { name: "Next period" }).click();
+  const box = page.getByRole("checkbox", { name: "Holidays in Indonesia" });
+  await box.check();
+  await expect(holiday).toBeVisible(SLOW);
+  await box.uncheck();
+  await expect(page.locator(".fc-event.cal-holiday")).toHaveCount(0);
 });

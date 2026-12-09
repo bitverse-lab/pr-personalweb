@@ -16,6 +16,7 @@ $me-sidebar-width: 260px;
     --app-surface: #f8f9fc;
     --app-border: #e1e0d9;
     --app-on-primary-soft: #1c3d6e;
+    --app-holiday: #{$success};
 }
 
 .me-shell {
@@ -1094,6 +1095,58 @@ $cal-tasks-w: 320px;
     font-size: 13px;
     font-weight: 600;
 }
+
+// Public holidays: a quiet green label in the all-day row; observances fainter still.
+.cal-card .fc .fc-event.cal-holiday {
+    background: rgba($success, 0.14);
+    border-color: transparent;
+    cursor: default;
+    .fc-event-title, .fc-event-main { color: darken($success, 22%); font-weight: 500; }
+    &.is-observance { background: rgba($success, 0.07); }
+}
+.cal-cals-note { margin: 4px 0 0; font-size: 12px; color: $gray-600; }
+
+// Header search: the field opens in place of the search icon, results drop below it.
+.cal-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: min(360px, 60vw);
+    .form-control { padding-left: 32px; border-radius: 8px; }
+    .cal-search-icon { position: absolute; left: 11px; color: $gray-600; pointer-events: none; }
+}
+.cal-search-results {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 6px 0;
+    background: $white;
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba($dark, 0.06), 0 18px 48px -16px rgba($dark, 0.32);
+    animation: cal-pop-in 0.15s $cal-ease;
+    ul { list-style: none; margin: 0; padding: 0; }
+}
+.cal-search-empty { margin: 0; padding: 10px 14px; font-size: 13px; color: $gray-600; }
+.cal-search-hit {
+    display: grid;
+    grid-template-columns: 10px 1fr;
+    column-gap: 10px;
+    align-items: center;
+    width: 100%;
+    padding: 7px 14px;
+    border: 0;
+    background: none;
+    text-align: left;
+    &:hover, &:focus-visible { background: var(--app-primary-soft); outline: none; }
+}
+.cal-search-dot { width: 10px; height: 10px; border-radius: 50%; }
+.cal-search-title { font-size: 14px; color: $dark; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-search-when { grid-column: 2; font-size: 12px; color: $gray-600; }
 
 // Phones: the Create button floats over the list, within thumb reach.
 .cal-fab {

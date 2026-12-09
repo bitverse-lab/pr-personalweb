@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLength, retime } from "./format";
+import { containsPattern, formatLength, retime } from "./format";
 
 // Local wall-clock instants, so the test holds in any machine timezone.
 const at = (h: number, m = 0, day = 8) => new Date(2026, 11, day, h, m).toISOString();
@@ -30,5 +30,12 @@ describe("formatLength", () => {
     expect(formatLength(45)).toBe("45 min");
     expect(formatLength(60)).toBe("1 hr");
     expect(formatLength(90)).toBe("1.5 hr");
+  });
+});
+
+describe("containsPattern", () => {
+  it("wraps text and escapes LIKE wildcards", () => {
+    expect(containsPattern("gym")).toBe("%gym%");
+    expect(containsPattern(String.raw`50%_off\x`)).toBe(String.raw`%50\%\_off\\x%`);
   });
 });

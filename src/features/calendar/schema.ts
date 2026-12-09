@@ -53,4 +53,6 @@ export const conflictCheckSchema = z
   })
   .refine((v) => new Date(v.end) > new Date(v.start), { message: "End must be after start", path: ["end"] });
 
+export const eventSearchSchema = z.string().trim().min(1).max(100);
+
 export const eventIdSchema = z.object({ id: z.string().uuid() });

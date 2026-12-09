@@ -127,3 +127,8 @@ export function formatMinutes(minutes: number): string {
 export function formatLength(minutes: number): string {
   return minutes < 60 ? `${minutes} min` : `${Number((minutes / 60).toFixed(2))} hr`;
 }
+
+/** A LIKE pattern matching `text` anywhere, literally: % _ and \ in typed text are not wildcards. */
+export function containsPattern(text: string): string {
+  return `%${text.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
+}

@@ -1,4 +1,5 @@
 import { calendarEventRepository } from "@/server/repositories/calendar-event-repository";
+import { containsPattern } from "@/features/calendar/format";
 import type { CalendarRange, CreateEventInput, UpdateEventInput, MoveEventInput } from "@/features/calendar/schema";
 
 const DEFAULT_DURATION_MS = 60 * 60 * 1000;
@@ -25,6 +26,10 @@ export const calendarService = {
 
   conflicts(userId: string, start: string, end: string, excludeId?: string) {
     return calendarEventRepository.findOverlapping(userId, start, end, excludeId);
+  },
+
+  search(userId: string, query: string) {
+    return calendarEventRepository.search(userId, containsPattern(query), 50);
   },
 
   delete(userId: string, id: string) {

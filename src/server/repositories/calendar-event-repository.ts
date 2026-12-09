@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, gte, lt, lte, ne } from "drizzle-orm";
+import { and, asc, eq, gt, gte, ilike, lt, lte, ne, or } from "drizzle-orm";
 import { db } from "@/db";
 import { calendarEvents } from "@/db/schema";
 import type { EventColor } from "@/db/schema/productivity";
@@ -41,6 +41,19 @@ export const calendarEventRepository = {
       ),
       orderBy: [asc(calendarEvents.startAt)],
       limit: 3,
+    });
+  },
+
+  // Title, place or notes containing the text. `pattern` is already a LIKE pattern with its
+  // wildcards escaped; see calendarService.search.
+  search(userId: string, pattern: string, limit: number) {
+    return db.query.calendarEvents.findMany({
+      where: and(
+        eq(calendarEvents.userId, userId),
+        or(ilike(calendarEvents.title, pattern), ilike(calendarEvents.location, pattern), ilike(calendarEvents.description, pattern))
+      ),
+      orderBy: [asc(calendarEvents.startAt)],
+      limit,
     });
   },
 

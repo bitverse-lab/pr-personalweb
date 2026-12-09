@@ -2,17 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
-import { FiCheckSquare, FiChevronLeft, FiChevronRight, FiHelpCircle, FiMenu, FiPlus, FiX } from "react-icons/fi";
+import { FiCheckSquare, FiChevronLeft, FiChevronRight, FiHelpCircle, FiMenu, FiPlus, FiSearch, FiX } from "react-icons/fi";
 import EventFormDialog, { type EventFormValues } from "./EventFormDialog";
 import QuickAdd from "./QuickAdd";
 import { EventPeek, TaskPeek } from "./EventPeek";
 import TasksPanel from "./TasksPanel";
+import { EventSearch } from "./EventSearch";
 import ViewMenu, { type ViewOption } from "./ViewMenu";
 import CreateMenu from "./CreateMenu";
 import WeekStrip from "./WeekStrip";
 import MonthPicker from "./MonthPicker";
 import ShortcutsDialog from "./ShortcutsDialog";
-import { getCalendarRange, createEvent, moveEvent, deleteEvent } from "@/features/calendar/actions";
+import { getCalendarRange, getHolidays, createEvent, moveEvent, deleteEvent } from "@/features/calendar/actions";
+import type { Holiday } from "@/features/calendar/holidays";
 import { completeTask, reopenTask } from "@/features/tasks/actions";
 import { toCalendarEventInput } from "@/features/calendar/mappers";
 import { EVENT_CATEGORY, EVENT_COLOR_KEYS, EVENT_COLORS } from "@/features/calendar/colors";
@@ -62,7 +64,7 @@ const VIEW_OPTIONS: ViewOption[] = [
 ];
 
 // Per-viewer conveniences only; the page works the same with storage blocked.
-const STORE = { view: "cal:view", hidden: "cal:hidden", tasks: "cal:tasks", hint: "cal:hint-dismissed", weekends: "cal:weekends", side: "cal:side", tasksPanel: "cal:tasks-panel", doneTasks: "cal:done-tasks" };
+const STORE = { view: "cal:view", hidden: "cal:hidden", tasks: "cal:tasks", hint: "cal:hint-dismissed", weekends: "cal:weekends", side: "cal:side", tasksPanel: "cal:tasks-panel", doneTasks: "cal:done-tasks", holidays: "cal:holidays" };
 const read = (key: string) => {
   try {
     return window.localStorage.getItem(key);
@@ -103,11 +105,17 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
   const [tasksOpen, setTasksOpen] = useState(false);
   const [tasksVersion, setTasksVersion] = useState(0);
   const [showDoneTasks, setShowDoneTasks] = useState(false);
+  // Indonesian public holidays, on by default as in Google Calendar; fetched once, when first shown.
+  const [showHolidays, setShowHolidays] = useState(true);
+  const [holidays, setHolidays] = useState<Holiday[] | null>(null);
   const [shown, setShown] = useState<{ start: Date; end: Date } | null>(null);
   const [hintOpen, setHintOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const [quickAdd, setQuickAdd] = useState<{ selection: DateSelection; at: ScreenPoint } | null>(null);
   const [peek, setPeek] = useState<Peek | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  // The event picked from search, shown in the peek until the new range's data arrives.
+  const [searchHit, setSearchHit] = useState<CalendarEventInput | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [showKeys, setShowKeys] = useState(false);
   // Separate pending flags: only a range load dims the grid; a mutation in the background never does.
@@ -136,6 +144,7 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
     setSideOpen(!window.matchMedia("(max-width: 1199.98px)").matches && read(STORE.side) !== "0");
     setTasksOpen(read(STORE.tasksPanel) === "1" && !window.matchMedia("(max-width: 1199.98px)").matches);
     setShowDoneTasks(read(STORE.doneTasks) === "1");
+    setShowHolidays(read(STORE.holidays) !== "0");
     setHintOpen(read(STORE.hint) !== "1");
   }, [calendarApi]);
 
@@ -333,6 +342,21 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
       return next;
     });
   };
+  useEffect(() => {
+    if (!showHolidays || holidays) return;
+    let live = true;
+    getHolidays().then((rows) => live && setHolidays(rows));
+    return () => {
+      live = false;
+    };
+  }, [showHolidays, holidays]);
+  const toggleHolidays = () => {
+    setShowHolidays((v) => {
+      write(STORE.holidays, v ? "0" : "1");
+      return !v;
+    });
+    replay("nav-filter");
+  };
   const toggleDoneTasks = () => {
     setShowDoneTasks((v) => {
       write(STORE.doneTasks, v ? "0" : "1");
@@ -374,7 +398,7 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
   }, [events, tasks]);
 
   // ---- Keyboard ----
-  const anyOverlay = Boolean(quickAdd || peek || dialog || showKeys);
+  const anyOverlay = Boolean(quickAdd || peek || dialog || showKeys || searchOpen);
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey || anyOverlay) return;
@@ -389,6 +413,7 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
       else if (event.key === "ArrowRight") goNext();
       else if (event.key === "n" || event.key === "N" || event.key === "c" || event.key === "C") setDialog({ values: newEventValues() });
       else if (event.key === "?") setShowKeys(true);
+      else if (event.key === "/") setSearchOpen(true);
       else return;
       event.preventDefault();
     };
@@ -396,13 +421,16 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
     return () => document.removeEventListener("keydown", handler);
   });
 
-  const peekEvent = peek?.kind === "event" ? events.find((e) => e.id === peek.id) : undefined;
+  const peekEvent =
+    peek?.kind === "event" ? (events.find((e) => e.id === peek.id) ?? (searchHit?.id === peek.id ? searchHit : undefined)) : undefined;
   const peekTask = peek?.kind === "task" ? tasks.find((t) => t.id === peek.id) : undefined;
 
   const dismissHint = () => {
     setHintOpen(false);
     write(STORE.hint, "1");
   };
+
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
 
   const pickDate = (d: Date) => {
     const v = calendarApi?.view;
@@ -428,6 +456,21 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
         </button>
         <h2 className="cal-title" aria-live="polite">{rangeTitle}</h2>
         <div className="cal-head-end">
+          {searchOpen ? (
+            <EventSearch
+              onClose={closeSearch}
+              onPick={(ev, at) => {
+                setSearchOpen(false);
+                setSearchHit(ev);
+                pickDate(new Date(ev.start));
+                setPeek({ kind: "event", id: ev.id, at });
+              }}
+            />
+          ) : (
+            <button type="button" className="cal-icon-btn" onClick={() => setSearchOpen(true)} disabled={!calendarApi} aria-label="Search events" title="Search (/)">
+              <FiSearch aria-hidden />
+            </button>
+          )}
           <button type="button" className="cal-icon-btn d-none d-md-inline-flex" onClick={() => setShowKeys(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
             <FiHelpCircle aria-hidden />
           </button>
@@ -470,6 +513,14 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
             <input type="checkbox" checked={showTasks} onChange={toggleTasks} style={{ ["--cal" as string]: "var(--app-primary)" }} />
             <span>Tasks</span>
           </label>
+        </section>
+        <section className="cal-cals" aria-labelledby="cal-other-h">
+          <h3 id="cal-other-h" className="cal-cals-h">Other calendars</h3>
+          <label className="cal-cal">
+            <input type="checkbox" checked={showHolidays} onChange={toggleHolidays} style={{ ["--cal" as string]: "var(--app-holiday)" }} />
+            <span>Holidays in Indonesia</span>
+          </label>
+          {showHolidays && holidays?.length === 0 && <p className="cal-cals-note">Holidays could not be loaded right now.</p>}
         </section>
       </aside>
       {/* On narrow screens an open panel is a drawer; a tap beside it closes it. */}
@@ -520,6 +571,7 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
               // Phones pick single days from the strip, so a hidden Saturday would show an empty list.
               weekends={weekends || isPhone}
               showDoneTasks={showDoneTasks}
+              holidays={showHolidays && holidays ? holidays : undefined}
               onRangeChange={refetch}
               onViewChange={({ title, type, currentStart, currentEnd }) => {
                 setRangeTitle(title);

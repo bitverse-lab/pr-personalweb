@@ -12,7 +12,8 @@ import interactionPlugin from "@fullcalendar/interaction";
 import { FiCheckSquare, FiSquare } from "react-icons/fi";
 import { eventColorHex } from "@/features/calendar/colors";
 import type { EventColor } from "@/db/schema/productivity";
-import type { CalendarTask } from "@/features/calendar/format";
+import { addDays, type CalendarTask } from "@/features/calendar/format";
+import type { Holiday } from "@/features/calendar/holidays";
 
 export type CalendarViewMode = "dayGridMonth" | "timeGridWeek" | "timeGridFourDay" | "timeGridDay" | "multiMonthYear" | "listSchedule" | "listDay";
 
@@ -52,6 +53,8 @@ export interface CalendarViewProps {
   weekends: boolean;
   /** Ticked-off tasks stay on the grid, struck through. */
   showDoneTasks: boolean;
+  /** Public holidays, drawn first in the all-day row; not clickable or draggable. */
+  holidays?: Holiday[];
   onCalendarApi: (api: CalendarApi | null) => void;
   onRangeChange: (range: { start: string; end: string }) => void;
   /** The visible range as FullCalendar words it ("November 2026"), plus the view and its first day. */
@@ -64,6 +67,7 @@ export interface CalendarViewProps {
 }
 
 const TASK_PREFIX = "task:";
+const HOLIDAY_PREFIX = "holiday:";
 
 function handleMove(arg: EventDropArg | EventResizeDoneArg, onEventMove: CalendarViewProps["onEventMove"]) {
   const { event, oldEvent } = arg;
@@ -114,6 +118,7 @@ const CalendarView = function CalendarView({
   initialView,
   weekends,
   showDoneTasks,
+  holidays = [],
   onCalendarApi,
   onRangeChange,
   onViewChange,
@@ -178,6 +183,16 @@ const CalendarView = function CalendarView({
           extendedProps: { order: 0 },
           classNames: id === highlightId ? ["is-landed"] : [],
         })),
+        ...holidays.map((h) => ({
+          id: `${HOLIDAY_PREFIX}${h.date}:${h.title}`,
+          title: h.title,
+          start: h.date,
+          end: h.end,
+          allDay: true,
+          editable: false,
+          classNames: h.observance ? ["cal-holiday", "is-observance"] : ["cal-holiday"],
+          extendedProps: { kind: "holiday", order: -1 },
+        })),
         // Dated tasks sit in the all-day row as checklist chips, after the day's events. Finished ones
         // only when asked for ("Show completed tasks"). Moved from Tasks, not dragged here.
         ...tasks.filter((t) => showDoneTasks || !t.done).map((t) => ({
@@ -191,6 +206,10 @@ const CalendarView = function CalendarView({
         })),
       ]}
       eventContent={renderContent}
+      eventDidMount={(arg) => {
+        // Holiday names are long and the chip truncates them; the full name shows on hover.
+        if (arg.event.id.startsWith(HOLIDAY_PREFIX)) arg.el.title = arg.event.title;
+      }}
       eventOrder="order,start,-duration,allDay,title"
       datesSet={(arg: DatesSetArg) => {
         onRangeChange({ start: arg.startStr, end: arg.endStr });
@@ -203,6 +222,12 @@ const CalendarView = function CalendarView({
       }}
       eventClick={(arg: EventClickArg) => {
         arg.jsEvent.preventDefault();
+        // A holiday is a label on the day, so clicking it acts like clicking that day.
+        if (arg.event.id.startsWith(HOLIDAY_PREFIX)) {
+          const start = arg.event.start!;
+          onDateSelect({ start: start.toISOString(), end: addDays(start, 1).toISOString(), allDay: true }, pointFrom(arg.el, arg.jsEvent));
+          return;
+        }
         const at = pointFrom(arg.el, arg.jsEvent);
         if (arg.event.id.startsWith(TASK_PREFIX)) onTaskClick(arg.event.id.slice(TASK_PREFIX.length), at);
         else onEventClick(arg.event.id, at);

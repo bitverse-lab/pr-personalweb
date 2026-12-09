@@ -12,6 +12,7 @@ export const CALENDAR_SHORTCUTS: { keys: string[]; label: string }[] = [
   { keys: ["Y"], label: "Year view" },
   { keys: ["A"], label: "Schedule view" },
   { keys: ["X"], label: "4-day view" },
+  { keys: ["/"], label: "Search events" },
   { keys: ["?"], label: "Show this list" },
 ];
 
