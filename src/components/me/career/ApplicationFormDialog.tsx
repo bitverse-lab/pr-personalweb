@@ -7,6 +7,7 @@ import { useToast } from "@/components/shared/ToastProvider";
 import type { ApplicationStatus, WorkMode } from "@/db/schema/career";
 import type { ApplicationDto } from "@/features/career/types";
 import DialogShell from "@/components/shared/DialogShell";
+import StarRating from "./StarRating";
 
 interface ApplicationFormDialogProps {
   application?: ApplicationDto;
@@ -34,6 +35,8 @@ export default function ApplicationFormDialog({
   const [salaryRange, setSalaryRange] = useState(application?.salaryRange ?? "");
   const [appliedAt, setAppliedAt] = useState(application?.appliedAt ?? "");
   const [notes, setNotes] = useState(application?.notes ?? "");
+  const [excitement, setExcitement] = useState<number | null>(application?.excitement ?? null);
+  const [followUpOn, setFollowUpOn] = useState(application?.followUpOn ?? "");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -52,6 +55,8 @@ export default function ApplicationFormDialog({
             salaryRange,
             appliedAt: appliedAt || null,
             notes,
+            excitement,
+            followUpOn: followUpOn || null,
           })
         : await createApplication({
             companyName,
@@ -63,6 +68,8 @@ export default function ApplicationFormDialog({
             salaryRange: salaryRange || undefined,
             appliedAt: appliedAt || undefined,
             notes: notes || undefined,
+            excitement: excitement ?? undefined,
+            followUpOn: followUpOn || undefined,
           });
       if (!result.ok) {
         setError(result.error);
@@ -179,6 +186,22 @@ export default function ApplicationFormDialog({
               className="form-control"
               value={salaryRange}
               onChange={(e) => setSalaryRange(e.target.value)}
+            />
+          </div>
+        </div>
+        <div className="row">
+          <div className="col-md-6 mb-3">
+            <span className="form-label d-block" aria-hidden>Excitement</span>
+            <StarRating value={excitement} onChange={setExcitement} label="Excitement" />
+          </div>
+          <div className="col-md-6 mb-3">
+            <label className="form-label" htmlFor="app-followUpOn">Follow up on</label>
+            <input id="app-followUpOn"
+              name="followUpOn"
+              type="date"
+              className="form-control"
+              value={followUpOn}
+              onChange={(e) => setFollowUpOn(e.target.value)}
             />
           </div>
         </div>

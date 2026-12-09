@@ -88,6 +88,25 @@ test("details panel: change the stage from the dropdown, then undo", async ({ ow
   await expect(panel).toHaveCount(0);
 });
 
+test("details panel: rate excitement and set a follow-up date", async ({ ownerPage: page }) => {
+  await page.goto("/me/career");
+  await page.getByRole("button", { name: role, exact: true }).click();
+  const panel = page.getByRole("complementary", { name: "Application details" });
+  await panel.getByRole("radio", { name: "4 stars" }).click();
+  await expect(page.getByText("Rated 4 of 5")).toBeVisible(SLOW);
+  const card = page.locator(".pl-card", { hasText: role });
+  await expect(card.getByRole("img", { name: "Excitement: 4 of 5" })).toBeVisible(SLOW);
+  await expect(panel.getByRole("radio", { name: "4 stars" })).toHaveAttribute("aria-checked", "true");
+
+  await panel.getByLabel("Follow up on").fill("2099-01-01");
+  await expect(card.getByText("Follow up Jan 1")).toBeVisible(SLOW);
+  // A follow-up date that has arrived turns into the nudge.
+  await panel.getByLabel("Follow up on").fill("2020-01-01");
+  await expect(card.locator(".pl-pill--nudge")).toBeVisible(SLOW);
+  await panel.getByLabel("Follow up on").fill("");
+  await expect(card.locator(".pl-pill")).toHaveCount(0, SLOW);
+});
+
 test("board: + on a column adds straight into that stage", async ({ ownerPage: page }) => {
   const second = `E2E · Designer ${tag}`;
   await page.goto("/me/career");

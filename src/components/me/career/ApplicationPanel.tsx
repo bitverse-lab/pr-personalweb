@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { FiCalendar, FiDollarSign, FiEdit2, FiExternalLink, FiMapPin, FiMaximize2, FiSend, FiX } from "react-icons/fi";
+import { createContext, useContext, useEffect, useState, useTransition, type ReactNode } from "react";
+import { FiBell, FiCalendar, FiDollarSign, FiEdit2, FiExternalLink, FiMapPin, FiMaximize2, FiSend, FiStar, FiX } from "react-icons/fi";
 import ApplicationFormDialog from "./ApplicationFormDialog";
 import StageSelect from "./StageSelect";
+import StarRating from "./StarRating";
+import { updateApplication } from "@/features/career/actions";
+import { useToast } from "@/components/shared/ToastProvider";
 import { untilLabel } from "@/features/career/insights";
 import type { ApplicationStatus } from "@/db/schema/career";
 import type { ApplicationDto } from "@/features/career/types";
@@ -18,6 +21,51 @@ const PanelContext = createContext<CareerPanelApi>({ open: () => {}, add: () => 
 
 /** Cards and rows call `open(id)` to show an application on the right; columns call `add(status)`. */
 export const useCareerPanel = () => useContext(PanelContext);
+
+/** Excitement and follow-up date, saved the moment they change. */
+function QuickFields({ application }: { application: ApplicationDto }) {
+  const [pending, startTransition] = useTransition();
+  const toast = useToast();
+  const save = (patch: { excitement?: number | null; followUpOn?: string | null }, done: string) =>
+    startTransition(async () => {
+      const result = await updateApplication({ id: application.id, ...patch });
+      if (result.ok) toast.success(done);
+      else toast.error(result.error);
+    });
+
+  return (
+    <>
+      <div>
+        <dt><FiStar aria-hidden /> Excitement</dt>
+        <dd>
+          <StarRating
+            value={application.excitement}
+            disabled={pending}
+            onChange={(excitement) => save({ excitement }, excitement ? `Rated ${excitement} of 5` : "Rating cleared")}
+          />
+        </dd>
+      </div>
+      <div>
+        <dt><label htmlFor="panel-follow-up" className="d-inline-flex align-items-center gap-2 m-0"><FiBell aria-hidden /> Follow up on</label></dt>
+        <dd>
+          <input
+            id="panel-follow-up"
+            type="date"
+            className="form-control form-control-sm"
+            // Keyed by the saved value below, so the field resets to whatever the server holds.
+            defaultValue={application.followUpOn ?? ""}
+            disabled={pending}
+            onChange={(e) => {
+              // Typing a date fires on every segment; a half-typed year ("0002") is not a choice yet.
+              if (e.target.value && e.target.value < "2000") return;
+              save({ followUpOn: e.target.value || null }, e.target.value ? "Follow-up set" : "Follow-up cleared");
+            }}
+          />
+        </dd>
+      </div>
+    </>
+  );
+}
 
 const workModeLabel = (mode: string) => mode[0].toUpperCase() + mode.slice(1);
 
@@ -85,6 +133,7 @@ export default function CareerPanelProvider({
             />
 
             <dl className="career-facts">
+              <QuickFields key={`${application.id}:${application.excitement}:${application.followUpOn}`} application={application} />
               {interview && (
                 <div>
                   <dt><FiCalendar aria-hidden /> Next interview</dt>

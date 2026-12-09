@@ -207,7 +207,7 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
               <>
                 <p className="career-board-hint">Drag a card to change its stage. Click the role for details, or + to add one to a stage.</p>
                 <PipelineBoard
-                  key={shown.map((a) => `${a.id}:${a.status}`).join("|")}
+                  key={shown.map((a) => `${a.id}:${a.status}:${new Date(a.updatedAt).getTime()}`).join("|")}
                   applications={shown}
                   nextInterviews={nextInterviews}
                   nowIso={now.toISOString()}

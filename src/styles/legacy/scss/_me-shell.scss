@@ -1893,7 +1893,7 @@ $career-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 .app-stage-n { color: $a11y-muted; font-variant-numeric: tabular-nums; }
 .career-table {
     font-size: 13.5px;
-    th { font-size: 12px; font-weight: 600; color: $a11y-muted; white-space: nowrap; text-transform: none; letter-spacing: normal; }
+    th { white-space: nowrap; }
     td { color: $dark; }
 }
 .career-sort {
@@ -1905,6 +1905,9 @@ $career-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     background: none;
     color: inherit;
     font: inherit;
+    // Reboot resets buttons to no transform; the workspace's table headers are uppercase.
+    letter-spacing: inherit;
+    text-transform: inherit;
     &:hover { color: $dark; }
 }
 .career-table-role { padding: 0; border: 0; background: none; text-align: left; font-weight: 600; color: $dark; &:hover { color: $primary; text-decoration: underline; } }
@@ -2156,3 +2159,27 @@ $career-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     color: $a11y-muted;
     svg { width: 12px; height: 12px; }
 }
+
+// ---- Career: excitement stars ----
+.star-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: rgba($dark, 0.25);
+    svg.is-on, .is-on svg { color: $a11y-warning; fill: currentColor; }
+    button {
+        display: inline-grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: inherit;
+        font-size: 16px;
+        &:hover:not(:disabled) { background: rgba($dark, 0.05); }
+    }
+}
+.star-rating--sm { gap: 1px; font-size: 11px; }
+.pl-card .star-rating { margin-top: 6px; }

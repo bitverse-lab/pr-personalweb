@@ -3,17 +3,19 @@
 import { useState } from "react";
 import { FiArrowDown, FiArrowUp, FiClock } from "react-icons/fi";
 import StageSelect from "./StageSelect";
+import StarRating from "./StarRating";
 import { useCareerPanel } from "./ApplicationPanel";
 import { ALL_STATUSES } from "@/features/career/status";
 import { daysSince, followUpDue, shortAge } from "@/features/career/insights";
 import type { ApplicationDto } from "@/features/career/types";
 
-type SortKey = "role" | "company" | "stage" | "applied" | "updated";
+type SortKey = "role" | "company" | "stage" | "excitement" | "applied" | "updated";
 
 const COLUMNS: { key: SortKey; label: string }[] = [
   { key: "role", label: "Role" },
   { key: "company", label: "Company" },
   { key: "stage", label: "Stage" },
+  { key: "excitement", label: "Excitement" },
   { key: "applied", label: "Applied" },
   { key: "updated", label: "Last activity" },
 ];
@@ -23,6 +25,7 @@ const value = (a: ApplicationDto, key: SortKey): string | number => {
     case "role": return a.roleTitle.toLowerCase();
     case "company": return a.companyName.toLowerCase();
     case "stage": return ALL_STATUSES.indexOf(a.status);
+    case "excitement": return a.excitement ?? 0;
     // Never-applied rows sink to the bottom when sorting newest first.
     case "applied": return a.appliedAt ?? "";
     case "updated": return new Date(a.updatedAt).getTime();
@@ -53,7 +56,7 @@ export default function ApplicationTable({ applications, nowIso }: { application
                   <button
                     type="button"
                     className="career-sort"
-                    onClick={() => setSort({ key: c.key, desc: on ? !sort.desc : c.key === "applied" || c.key === "updated" })}
+                    onClick={() => setSort({ key: c.key, desc: on ? !sort.desc : c.key === "applied" || c.key === "updated" || c.key === "excitement" })}
                   >
                     {c.label}
                     {on && (sort.desc ? <FiArrowDown aria-hidden /> : <FiArrowUp aria-hidden />)}
@@ -85,6 +88,9 @@ export default function ApplicationTable({ applications, nowIso }: { application
                 </td>
                 <td style={{ minWidth: 140 }}>
                   <StageSelect key={a.status} id={a.id} status={a.status} companyName={a.companyName} label={`Stage of ${a.roleTitle}`} />
+                </td>
+                <td className="text-nowrap">
+                  <StarRating value={a.excitement} small />
                 </td>
                 <td className="text-nowrap">
                   {a.appliedAt ? new Date(`${a.appliedAt}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "–"}

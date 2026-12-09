@@ -22,6 +22,13 @@
       "when": 1796812774405,
       "tag": "0002_calendar_recurrence",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796838930333,
+      "tag": "0003_career_excitement_followup",
+      "breakpoints": true
     }
   ]
 }

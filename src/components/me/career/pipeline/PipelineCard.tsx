@@ -1,7 +1,8 @@
 "use client";
 
 import { useDraggable } from "@dnd-kit/core";
-import { FiCalendar, FiClock, FiMapPin } from "react-icons/fi";
+import { FiBell, FiCalendar, FiClock, FiMapPin } from "react-icons/fi";
+import StarRating from "../StarRating";
 import { useCareerPanel } from "../ApplicationPanel";
 import { daysSince, followUpDue, shortAge, stageStart, untilLabel } from "@/features/career/insights";
 import type { ApplicationDto } from "@/features/career/types";
@@ -33,6 +34,7 @@ export function PipelineCardBody({ application, nextInterview, now }: { applicat
           {[application.location, application.workMode && application.workMode[0].toUpperCase() + application.workMode.slice(1)].filter(Boolean).join(" · ")}
         </div>
       )}
+      {application.excitement && <StarRating value={application.excitement} small />}
       <div className="pl-foot">
         {nextInterview ? (
           <span className="pl-pill pl-pill--interview">
@@ -41,6 +43,10 @@ export function PipelineCardBody({ application, nextInterview, now }: { applicat
         ) : nudge !== null ? (
           <span className="pl-pill pl-pill--nudge" title="No reply for a while: a short follow-up email often helps">
             <FiClock aria-hidden /> Follow up · {shortAge(nudge)}
+          </span>
+        ) : application.followUpOn ? (
+          <span className="pl-pill pl-pill--interview" title="Follow-up date you set">
+            <FiBell aria-hidden /> Follow up {new Date(`${application.followUpOn}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
           </span>
         ) : (
           <span className="pl-age" title="Time in this stage">
