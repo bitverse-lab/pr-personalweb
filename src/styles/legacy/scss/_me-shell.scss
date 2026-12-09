@@ -951,6 +951,40 @@ $soft-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 .cal-strip-num { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .cal-strip-dot { width: 4px; height: 4px; border-radius: 50%; background: transparent; &.is-busy { background: $primary; } }
 
+// ---- Month picker (beside the grid) ----
+.cal-mini { margin-bottom: 16px; padding: 12px 10px 8px; background: $white; border-radius: 12px; box-shadow: 0 1px 2px rgba($dark, 0.06); }
+.cal-mini-head { display: flex; align-items: center; gap: 2px; margin: 0 2px 6px 6px; }
+.cal-mini-title { flex: 1; font-size: 14px; font-weight: 600; color: $dark; }
+.cal-mini-nav { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; color: $a11y-muted; }
+.cal-mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; text-align: center; }
+.cal-mini-wd { font-size: 11px; color: $a11y-muted; padding-bottom: 2px; }
+.cal-mini-day {
+    position: relative;
+    justify-self: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $dark;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.15s;
+    // The days the grid shows read as one band, like a highlighted week.
+    &.is-shown { background: var(--app-primary-soft); }
+    &.is-busy::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: $primary; }
+    &.is-today { background: $primary; color: $white; font-weight: 600; &::after { background: $white; } }
+}
+@media (hover: hover) {
+    .cal-mini-nav:hover { background: rgba($dark, 0.06); }
+    .cal-mini-day:not(.is-today):hover { background: rgba($dark, 0.08); }
+}
+
+// ---- Quick-add times ----
+.cal-pop-times { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 13px; }
+.cal-pop-day { flex-basis: 100%; color: $a11y-muted; }
+.cal-pop-times .form-select { width: auto; flex: 1 1 0; min-width: 0; font-size: 13px; padding-top: 3px; padding-bottom: 3px; }
+
 // ---- Shortcuts list ----
 .cal-keys > div { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba($dark, 0.06); }
 .cal-keys > div:last-child { border-bottom: 0; }

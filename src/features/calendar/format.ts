@@ -79,3 +79,51 @@ export function formatWhen(start: Date, end: Date, allDay: boolean): string {
   if (dayKey(start) === dayKey(end)) return `${day(start)} · ${time(start)} – ${time(end)}`;
   return `${day(start)} ${time(start)} – ${day(end)} ${time(end)}`;
 }
+
+/** A span picked on the grid, as the quick-add card edits it. */
+export interface DateSelection {
+  start: string;
+  end: string;
+  allDay: boolean;
+}
+
+const MINUTE = 60_000;
+const atMinutes = (day: Date, minutes: number) => new Date(startOfDay(day).getTime() + minutes * MINUTE);
+export const minutesOfDay = (d: Date) => d.getHours() * 60 + d.getMinutes();
+
+/**
+ * Change a picked span the way the quick-add card offers it: the day stays, a new start keeps the
+ * length, a new end never lands before the start, and leaving all-day picks a one-hour slot at 9.
+ */
+export function retime(sel: DateSelection, change: { start?: number; end?: number; allDay?: boolean }): DateSelection {
+  const start = new Date(sel.start);
+  const end = new Date(sel.end);
+  if (change.allDay === true) {
+    const day = startOfDay(start);
+    return { start: day.toISOString(), end: addDays(day, 1).toISOString(), allDay: true };
+  }
+  if (change.allDay === false) {
+    const from = atMinutes(start, 9 * 60);
+    return { start: from.toISOString(), end: new Date(from.getTime() + 60 * MINUTE).toISOString(), allDay: false };
+  }
+  if (change.start !== undefined) {
+    const from = atMinutes(start, change.start);
+    return { start: from.toISOString(), end: new Date(from.getTime() + (end.getTime() - start.getTime())).toISOString(), allDay: false };
+  }
+  if (change.end !== undefined) {
+    const to = atMinutes(start, change.end);
+    const safe = to > start ? to : new Date(start.getTime() + 15 * MINUTE);
+    return { start: sel.start, end: safe.toISOString(), allDay: false };
+  }
+  return sel;
+}
+
+/** "9:00 AM" for minutes after midnight, in the calendar's English wording. */
+export function formatMinutes(minutes: number): string {
+  return atMinutes(new Date(2000, 0, 1), minutes).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+}
+
+/** "30 min", "1 hr", "1.5 hr": the length shown beside each end time. */
+export function formatLength(minutes: number): string {
+  return minutes < 60 ? `${minutes} min` : `${Number((minutes / 60).toFixed(2))} hr`;
+}

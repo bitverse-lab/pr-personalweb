@@ -2,7 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import { createEvent } from "@/features/calendar/actions";
-import { formatWhen } from "@/features/calendar/format";
+import { formatLength, formatMinutes, formatWhen, minutesOfDay, retime, type DateSelection } from "@/features/calendar/format";
 import type { EventColor } from "@/db/schema/productivity";
 import CalendarPopover from "./CalendarPopover";
 import CategoryPicker from "./CategoryPicker";
@@ -20,18 +20,28 @@ export default function QuickAdd({
   onClose,
   onCreated,
   onMoreOptions,
+  onSelectionChange,
 }: {
-  selection: { start: string; end: string; allDay: boolean };
+  selection: DateSelection;
   at: ScreenPoint;
   onClose: () => void;
   onCreated: (title: string, id?: string) => void;
   onMoreOptions: (values: EventFormValues) => void;
+  /** The times were changed in the card; the grid redraws the picked block to match. */
+  onSelectionChange: (selection: DateSelection) => void;
 }) {
   const [title, setTitle] = useState("");
   const [color, setColor] = useState<EventColor>("blue");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const catLabel = useId();
+  const allDayId = useId();
+  const start = new Date(selection.start);
+  const end = new Date(selection.end);
+  const startMin = minutesOfDay(start);
+  // A span that runs past midnight is edited from the card only as all-day or via More options.
+  const sameDay = !selection.allDay && end.getTime() - start.getTime() <= (24 * 60 - startMin) * 60_000;
+  const endMin = startMin + Math.round((end.getTime() - start.getTime()) / 60_000);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,7 +60,6 @@ export default function QuickAdd({
   return (
     <CalendarPopover at={at} label="Add event" onClose={onClose}>
       <form onSubmit={submit}>
-        <p className="cal-pop-when">{formatWhen(new Date(selection.start), new Date(selection.end), selection.allDay)}</p>
         <label className="visually-hidden" htmlFor="quick-add-title">Event title</label>
         <input
           id="quick-add-title"
@@ -60,7 +69,43 @@ export default function QuickAdd({
           onChange={(e) => setTitle(e.target.value)}
           maxLength={200}
           autoComplete="off"
+          data-autofocus
         />
+        {sameDay ? (
+          <div className="cal-pop-times">
+            <span className="cal-pop-day">{start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span>
+            <label className="visually-hidden" htmlFor="quick-add-start">Starts</label>
+            <select id="quick-add-start" className="form-select form-select-sm" value={startMin} onChange={(e) => onSelectionChange(retime(selection, { start: Number(e.target.value) }))}>
+              {/* Every quarter hour, the same steps as dragging on the grid. */}
+              {Array.from({ length: 96 }, (_, i) => i * 15).map((m) => (
+                <option key={m} value={m}>{formatMinutes(m)}</option>
+              ))}
+            </select>
+            <span aria-hidden>–</span>
+            <label className="visually-hidden" htmlFor="quick-add-end">Ends</label>
+            <select id="quick-add-end" className="form-select form-select-sm" value={endMin} onChange={(e) => onSelectionChange(retime(selection, { end: Number(e.target.value) }))}>
+              {Array.from({ length: 96 }, (_, i) => (i + 1) * 15)
+                .filter((m) => m > startMin)
+                .concat(endMin % 15 === 0 ? [] : [endMin])
+                .sort((a, b) => a - b)
+                .map((m) => (
+                  <option key={m} value={m}>{`${formatMinutes(m % 1440)} (${formatLength(m - startMin)})`}</option>
+                ))}
+            </select>
+          </div>
+        ) : (
+          <p className="cal-pop-when">{formatWhen(start, end, selection.allDay)}</p>
+        )}
+        <div className="form-check mb-2">
+          <input
+            id={allDayId}
+            type="checkbox"
+            className="form-check-input"
+            checked={selection.allDay}
+            onChange={(e) => onSelectionChange(retime(selection, { allDay: e.target.checked }))}
+          />
+          <label className="form-check-label small" htmlFor={allDayId}>All day</label>
+        </div>
         <span id={catLabel} className="visually-hidden">Category</span>
         <CategoryPicker value={color} onChange={setColor} labelledBy={catLabel} />
         <ConflictNote start={selection.start} end={selection.end} allDay={selection.allDay} />

@@ -2,18 +2,19 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
-import { FiChevronLeft, FiChevronRight, FiPlus, FiX, FiCommand } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiPlus, FiX, FiCommand, FiSidebar } from "react-icons/fi";
 import EventFormDialog, { type EventFormValues } from "./EventFormDialog";
 import QuickAdd from "./QuickAdd";
 import { EventPeek, TaskPeek } from "./EventPeek";
 import AgendaPanel from "./AgendaPanel";
 import WeekStrip from "./WeekStrip";
+import MonthPicker from "./MonthPicker";
 import ShortcutsDialog from "./ShortcutsDialog";
 import { getCalendarRange, createEvent, moveEvent, deleteEvent } from "@/features/calendar/actions";
 import { completeTask, reopenTask } from "@/features/tasks/actions";
 import { toCalendarEventInput } from "@/features/calendar/mappers";
 import { EVENT_CATEGORY, EVENT_COLOR_KEYS, EVENT_COLORS } from "@/features/calendar/colors";
-import { addDays, dayKey, localIso, startOfDay, type CalendarTask } from "@/features/calendar/format";
+import { addDays, dayKey, localIso, startOfDay, type CalendarTask, type DateSelection } from "@/features/calendar/format";
 import { useToast } from "@/components/shared/ToastProvider";
 import type { EventColor } from "@/db/schema/productivity";
 import type { CalendarApi, CalendarEventInput, CalendarViewMode, EventMove, ScreenPoint } from "./CalendarView";
@@ -51,12 +52,13 @@ const savedId = (data: unknown) => (data as { id?: string } | null)?.id;
 const VIEW_OPTIONS: { value: CalendarViewMode; label: string; key: string }[] = [
   { value: "dayGridMonth", label: "Month", key: "m" },
   { value: "timeGridWeek", label: "Week", key: "w" },
+  { value: "timeGridFourDay", label: "4 days", key: "x" },
   { value: "timeGridDay", label: "Day", key: "d" },
   { value: "listWeek", label: "List", key: "l" },
 ];
 
 // Per-viewer conveniences only; the page works the same with storage blocked.
-const STORE = { view: "cal:view", hidden: "cal:hidden", tasks: "cal:tasks", hint: "cal:hint-dismissed" };
+const STORE = { view: "cal:view", hidden: "cal:hidden", tasks: "cal:tasks", hint: "cal:hint-dismissed", weekends: "cal:weekends", side: "cal:side" };
 const read = (key: string) => {
   try {
     return window.localStorage.getItem(key);
@@ -91,9 +93,14 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
   const [isPhone, setIsPhone] = useState(false);
   const [hidden, setHidden] = useState<Set<EventColor>>(new Set());
   const [showTasks, setShowTasks] = useState(true);
+  const [weekends, setWeekends] = useState(true);
+  const [sideOpen, setSideOpen] = useState(true);
+  const [shown, setShown] = useState<{ start: Date; end: Date } | null>(null);
   const [hintOpen, setHintOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  const [quickAdd, setQuickAdd] = useState<{ selection: { start: string; end: string; allDay: boolean }; at: ScreenPoint } | null>(null);
+  const [quickAdd, setQuickAdd] = useState<{ selection: DateSelection; at: ScreenPoint } | null>(null);
+  // True while the card itself re-selects on the grid, so that echo keeps the card where it is.
+  const resyncing = useRef(false);
   const [peek, setPeek] = useState<Peek | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [showKeys, setShowKeys] = useState(false);
@@ -121,6 +128,8 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
     const hiddenRaw = read(STORE.hidden);
     if (hiddenRaw) setHidden(new Set(hiddenRaw.split(",").filter((c): c is EventColor => (EVENT_COLOR_KEYS as readonly string[]).includes(c))));
     setShowTasks(read(STORE.tasks) !== "0");
+    setWeekends(read(STORE.weekends) !== "0");
+    setSideOpen(read(STORE.side) !== "0");
     setHintOpen(read(STORE.hint) !== "1");
   }, [calendarApi]);
 
@@ -318,6 +327,35 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
     });
     replay("nav-filter");
   };
+  const toggleWeekends = () => {
+    setWeekends((v) => {
+      write(STORE.weekends, v ? "0" : "1");
+      return !v;
+    });
+    replay("nav-filter");
+  };
+  const toggleSide = () => {
+    setSideOpen((v) => {
+      write(STORE.side, v ? "0" : "1");
+      return !v;
+    });
+  };
+  // The grid's column changes width without a window resize, which FullCalendar would not notice.
+  useEffect(() => {
+    calendarApi?.updateSize();
+  }, [sideOpen, calendarApi]);
+
+  const closeQuickAdd = () => {
+    calendarApi?.unselect();
+    setQuickAdd(null);
+  };
+  const reselect = (selection: DateSelection) => {
+    setQuickAdd((q) => q && { ...q, selection });
+    resyncing.current = true;
+    calendarApi?.select(selection);
+    resyncing.current = false;
+  };
+
   const visibleEvents = useMemo(() => events.filter((e) => !hidden.has(e.color ?? "blue")), [events, hidden]);
   const busyDays = useMemo(() => {
     const days = new Set<string>();
@@ -359,7 +397,7 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
 
   return (
     <div className="row g-4">
-      <div className="col-xxl-9">
+      <div className={sideOpen ? "col-xxl-9" : "col-12"}>
         <div className="card rounded shadow-sm cal-card">
           <div className="card-body">
             <div className="cal-toolbar d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
@@ -402,6 +440,16 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
                 <button type="button" className="btn btn-sm btn-outline-primary border-0 d-none d-md-inline-flex" onClick={() => setShowKeys(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
                   <FiCommand aria-hidden />
                 </button>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-primary border-0 d-none d-xxl-inline-flex"
+                  onClick={toggleSide}
+                  aria-pressed={sideOpen}
+                  aria-label={sideOpen ? "Hide side panel" : "Show side panel"}
+                  title={sideOpen ? "Hide side panel" : "Show side panel"}
+                >
+                  <FiSidebar aria-hidden />
+                </button>
               </div>
             </div>
 
@@ -416,6 +464,11 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
                 <span className="cal-cat-dot cal-cat-dot--task" aria-hidden />
                 Tasks
               </button>
+              {!isPhone && (
+                <button type="button" className={`cal-filter${weekends ? "" : " is-off"}`} aria-pressed={weekends} onClick={toggleWeekends}>
+                  Weekends
+                </button>
+              )}
             </div>
 
             {hintOpen && (
@@ -452,15 +505,18 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
                 events={visibleEvents}
                 tasks={showTasks ? tasks : []}
                 initialView={view}
+                // Phones pick single days from the strip, so a hidden Saturday would show an empty list.
+                weekends={weekends || isPhone}
                 onRangeChange={refetch}
-                onViewChange={({ title, type, currentStart }) => {
+                onViewChange={({ title, type, currentStart, currentEnd }) => {
                   setRangeTitle(title);
                   setView(type);
                   setViewStart(currentStart);
+                  setShown({ start: currentStart, end: currentEnd });
                 }}
                 onDateSelect={(selection, at) => {
-                  calendarApi?.unselect();
-                  setQuickAdd({ selection, at });
+                  // The block stays on the grid while the card is open, the way a draft event shows.
+                  setQuickAdd((prev) => ({ selection, at: resyncing.current && prev ? prev.at : at }));
                 }}
                 onEventClick={(id, at) => setPeek({ kind: "event", id, at })}
                 onTaskClick={(id, at) => setPeek({ kind: "task", id, at })}
@@ -472,7 +528,20 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
         </div>
       </div>
 
-      <div className="col-xxl-3">
+      {/* Hiding is a wide-screen choice: below xxl the panel stacks under the grid and has no toggle. */}
+      <div className={sideOpen ? "col-xxl-3" : "col-xxl-3 d-xxl-none"}>
+        {!isPhone && (
+          <MonthPicker
+            anchor={viewStart}
+            shown={view === "dayGridMonth" ? null : shown}
+            busyDays={busyDays}
+            onPick={(d) => {
+              const v = calendarApi?.view;
+              if (v && (d < v.activeStart || d >= v.activeEnd)) replay(d > v.activeStart ? "nav-next" : "nav-prev");
+              calendarApi?.gotoDate(d);
+            }}
+          />
+        )}
         <AgendaPanel
           now={now}
           events={agenda.events.filter((e) => !hidden.has(e.color ?? "blue"))}
@@ -487,15 +556,16 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
         <QuickAdd
           selection={quickAdd.selection}
           at={quickAdd.at}
-          onClose={() => setQuickAdd(null)}
+          onClose={closeQuickAdd}
+          onSelectionChange={reselect}
           onCreated={(title, id) => {
-            setQuickAdd(null);
+            closeQuickAdd();
             land(id);
             toast.success(`"${title}" added`);
             refreshAll();
           }}
           onMoreOptions={(values) => {
-            setQuickAdd(null);
+            closeQuickAdd();
             setDialog({ values });
           }}
         />

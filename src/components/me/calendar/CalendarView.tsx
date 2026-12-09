@@ -13,7 +13,7 @@ import { eventColorHex } from "@/features/calendar/colors";
 import type { EventColor } from "@/db/schema/productivity";
 import type { CalendarTask } from "@/features/calendar/format";
 
-export type CalendarViewMode = "dayGridMonth" | "timeGridWeek" | "timeGridDay" | "listWeek" | "listDay";
+export type CalendarViewMode = "dayGridMonth" | "timeGridWeek" | "timeGridFourDay" | "timeGridDay" | "listWeek" | "listDay";
 
 export interface CalendarEventInput {
   id: string;
@@ -47,10 +47,12 @@ export interface CalendarViewProps {
   highlightId?: string | null;
   tasks: CalendarTask[];
   initialView: CalendarViewMode;
+  /** Saturday and Sunday columns; off gives a five-day working week. */
+  weekends: boolean;
   onCalendarApi: (api: CalendarApi | null) => void;
   onRangeChange: (range: { start: string; end: string }) => void;
   /** The visible range as FullCalendar words it ("November 2026"), plus the view and its first day. */
-  onViewChange?: (view: { title: string; type: CalendarViewMode; currentStart: Date }) => void;
+  onViewChange?: (view: { title: string; type: CalendarViewMode; currentStart: Date; currentEnd: Date }) => void;
   onDateSelect: (selection: { start: string; end: string; allDay: boolean }, at: ScreenPoint) => void;
   onEventClick: (eventId: string, at: ScreenPoint) => void;
   onTaskClick: (taskId: string, at: ScreenPoint) => void;
@@ -106,6 +108,7 @@ const CalendarView = function CalendarView({
   highlightId,
   tasks,
   initialView,
+  weekends,
   onCalendarApi,
   onRangeChange,
   onViewChange,
@@ -140,9 +143,15 @@ const CalendarView = function CalendarView({
       dayMaxEvents={3}
       nowIndicator
       fixedWeekCount={false}
-      views={{ timeGrid: { dayHeaderFormat: { weekday: "short", day: "numeric" } } }}
+      views={{
+        timeGrid: { dayHeaderFormat: { weekday: "short", day: "numeric" } },
+        timeGridFourDay: { type: "timeGrid", duration: { days: 4 } },
+      }}
+      weekends={weekends}
       selectable
       selectMirror
+      // The picked block stays drawn while the quick-add card (outside the grid) is in use.
+      unselectCancel=".cal-pop"
       editable
       eventStartEditable
       eventDurationEditable
@@ -175,7 +184,7 @@ const CalendarView = function CalendarView({
       eventOrder="order,start,-duration,allDay,title"
       datesSet={(arg: DatesSetArg) => {
         onRangeChange({ start: arg.startStr, end: arg.endStr });
-        onViewChange?.({ title: arg.view.title, type: arg.view.type as CalendarViewMode, currentStart: arg.view.currentStart });
+        onViewChange?.({ title: arg.view.title, type: arg.view.type as CalendarViewMode, currentStart: arg.view.currentStart, currentEnd: arg.view.currentEnd });
         setTimeGrid(arg.view.type.startsWith("timeGrid"));
       }}
       select={(arg) => {

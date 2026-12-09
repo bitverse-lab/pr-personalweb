@@ -8,6 +8,7 @@ export const CALENDAR_SHORTCUTS: { keys: string[]; label: string }[] = [
   { keys: ["←", "→"], label: "Previous / next period" },
   { keys: ["M"], label: "Month view" },
   { keys: ["W"], label: "Week view" },
+  { keys: ["X"], label: "4-day view" },
   { keys: ["D"], label: "Day view" },
   { keys: ["L"], label: "List view" },
   { keys: ["?"], label: "Show this list" },
