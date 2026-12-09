@@ -165,6 +165,42 @@ export function movingAverage(points: WeightPoint[], windowDays = 7): Map<string
   return out;
 }
 
+export interface WeightTrend {
+  /** Latest smoothed (7-day average) weight: the number to watch, not the scale's daily noise. */
+  trendKg: number;
+  /** kg per week over the last four weeks, negative when losing; null with under a week of data. */
+  ratePerWeek: number | null;
+  /** When the trend line meets the target at the current rate; null when not heading there. */
+  etaDate: string | null;
+}
+
+/**
+ * Happy Scale-style read-out: least-squares slope of the smoothed weight over the last 28 days,
+ * projected forward to the target. Projections past two years are dropped as meaningless.
+ */
+export function weightTrend(points: { date: string; average: number }[], targetKg: number | null, today: string): WeightTrend | null {
+  if (points.length === 0) return null;
+  const trendKg = points[points.length - 1].average;
+  const recent = points.filter((p) => p.date >= addDays(today, -27));
+  const first = recent[0]?.date;
+  if (!first || recent.length < 2 || daysBetween(first, recent[recent.length - 1].date) < 7) {
+    return { trendKg, ratePerWeek: null, etaDate: null };
+  }
+  const xs = recent.map((p) => daysBetween(first, p.date));
+  const mx = xs.reduce((s, x) => s + x, 0) / xs.length;
+  const my = recent.reduce((s, p) => s + p.average, 0) / recent.length;
+  const slope =
+    xs.reduce((s, x, i) => s + (x - mx) * (recent[i].average - my), 0) / xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+
+  let etaDate: string | null = null;
+  const togo = targetKg === null ? 0 : targetKg - trendKg;
+  if (togo !== 0 && slope !== 0 && Math.sign(togo) === Math.sign(slope)) {
+    const days = Math.ceil(togo / slope);
+    if (days <= 730) etaDate = addDays(today, days);
+  }
+  return { trendKg, ratePerWeek: round1(slope * 7), etaDate };
+}
+
 /** Share of the way from start to target (0–100, clamped). */
 export function goalProgress(startKg: number, currentKg: number, targetKg: number): number | null {
   const total = targetKg - startKg;

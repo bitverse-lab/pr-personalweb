@@ -1,20 +1,58 @@
 import { expect, test } from "./support/owner";
 
-// Checks the Health pages against the live database. Only the forgotten-workout test writes, and it
-// deletes its own row.
+// Checks the Health pages against the live database. The quick-log and forgotten-workout tests write,
+// and delete their own rows.
 test.skip(!!process.env.CI, "reads the live database; run locally with pnpm test:e2e");
 test.describe.configure({ timeout: 120_000 });
 
 const SLOW = { timeout: 30_000 };
 
-test("overview shows progress rings for goals that are set", async ({ ownerPage: page }) => {
+test("overview shows today's rings and the trends", async ({ ownerPage: page }) => {
   await page.goto("/me/health");
-  await expect(page.getByText("Workouts this week")).toBeVisible(SLOW);
-  await expect(page.getByRole("img", { name: /% of target/ }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible(SLOW);
+  await expect(page.getByRole("img", { name: /^Calories: / })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Workouts: / })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Trends" })).toBeVisible();
+});
+
+test("quick log adds water and a weigh-in from the overview", async ({ ownerPage: page }) => {
+  const { openSql, findOwner } = await import("./support/owner-db");
+  const sql = openSql();
+  const owner = await findOwner(sql);
+  const [{ now: started }] = await sql`select now()`;
+  // Logging weight overwrites that day's entry; only try it when the owner has none around today.
+  const [{ n: nearby }] = await sql`
+    select count(*)::int as n from weight_entry
+    where user_id = ${owner.id} and date between current_date - 1 and current_date + 1`;
+  try {
+    await page.goto("/me/health");
+    await page.getByRole("button", { name: "+250 ml" }).click();
+    await expect(page.getByText("+250 ml water")).toBeVisible(SLOW);
+    if (nearby === 0) {
+      await page.getByLabel("Weight").fill("71.3");
+      await page.getByRole("button", { name: "Log", exact: true }).click();
+      await expect(page.getByText("Logged 71.3 kg")).toBeVisible(SLOW);
+      await expect(page.locator(".health-trend-line")).toContainText("71.3 kg", SLOW);
+    }
+  } finally {
+    await sql`delete from water_entry where user_id = ${owner.id} and created_at >= ${started}`;
+    if (nearby === 0) await sql`delete from weight_entry where user_id = ${owner.id} and created_at >= ${started}`;
+    await sql.end();
+  }
+});
+
+test("weight page leads with the trend and keeps the log form short", async ({ ownerPage: page }) => {
+  await page.goto("/me/health/weight");
+  await expect(page.getByText("Trend weight")).toBeVisible(SLOW);
+  await expect(page.getByLabel(/Body fat/)).toHaveCount(0);
+  await page.getByRole("button", { name: "+ Body fat, note" }).click();
+  await expect(page.getByLabel(/Body fat/)).toBeVisible();
 });
 
 test("weight entries start with the last two weeks and unfold", async ({ ownerPage: page }) => {
   await page.goto("/me/health/weight");
+  await expect(page.getByText("Trend weight")).toBeVisible(SLOW);
+  if (await page.getByText("No weight entries yet").isVisible()) test.skip(true, "no weight entries to list");
   const rows = page.locator("table").last().locator("tbody tr");
   await expect(rows.first()).toBeVisible(SLOW);
   const more = page.getByRole("button", { name: /Show all \d+ entries/ });

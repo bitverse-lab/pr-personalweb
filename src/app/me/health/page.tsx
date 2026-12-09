@@ -1,27 +1,48 @@
 import Link from "next/link";
-import { FiArrowRight, FiEdit3, FiTarget } from "react-icons/fi";
-import HealthStat from "@/components/me/health/HealthStat";
+import { FiArrowRight, FiTarget } from "react-icons/fi";
+import TodayRings from "@/components/me/health/TodayRings";
+import QuickLog from "@/components/me/health/QuickLog";
 import WeeklyBarChart from "@/components/me/health/WeeklyBarChart";
 import CalorieHistoryChart from "@/components/me/health/nutrition/CalorieHistoryChart";
-import DaySummary from "@/components/me/health/nutrition/DaySummary";
-import WaterTracker from "@/components/me/health/nutrition/WaterTracker";
-import StartWorkoutButton from "@/components/me/health/workouts/StartWorkoutButton";
 import WeightChart from "@/components/me/health/weight/WeightChart";
 import { getHealthDashboard } from "@/features/health/dashboard-actions";
+import { weightTrend } from "@/features/health/calc";
 import { fmtDate, fmtDelta } from "@/features/health/format";
-import { fmtVolume } from "@/features/health/workout-meta";
-import NumberFlow from "@number-flow/react";
+
+const n = (v: number) => Math.round(v).toLocaleString("en-US");
+
+function TrendCard({ title, href, children }: { title: string; href: string; children: React.ReactNode }) {
+  return (
+    <div className="col-lg-4">
+      <div className="card rounded shadow-sm h-100">
+        <div className="card-body">
+          <div className="d-flex justify-content-between align-items-center mb-2">
+            <h3 className="health-card-h">{title}</h3>
+            <Link href={href} className="small d-inline-flex align-items-center gap-1">
+              Details <FiArrowRight aria-hidden />
+            </Link>
+          </div>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const Empty = ({ children }: { children: React.ReactNode }) => <p className="health-empty">{children}</p>;
 
 export default async function HealthPage() {
   const d = await getHealthDashboard();
-  const { day, weight, workouts, weekly } = d;
-  const remaining = day.targets.calories !== null ? day.targets.calories - day.totals.calories : null;
+  const { day, weight, workouts, weekly, today } = d;
+  const t = day.targets;
+  const trend = weightTrend(weight.chart, weight.target?.weightKg ?? null, today);
+  const remaining = t.calories !== null ? t.calories - day.totals.calories : null;
 
   return (
     <>
       {!d.hasGoals && (
         <div className="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <span>Set your goals to see targets, remaining calories and progress on this page.</span>
+          <span>Set your goals to see targets and progress rings on this page.</span>
           <Link href="/me/health/goals" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1">
             <FiTarget /> Set goals
           </Link>
@@ -38,122 +59,74 @@ export default async function HealthPage() {
         </div>
       )}
 
-      <div className="row row-cols-2 row-cols-lg-4 g-2 mb-4">
-        <HealthStat
-          label="Calories today"
-          value={day.targets.calories ? <><NumberFlow value={day.totals.calories} /> / {day.targets.calories}</> : <NumberFlow value={day.totals.calories} />}
-          hint={remaining === null ? "kcal eaten" : remaining >= 0 ? `${remaining} kcal remaining` : `${Math.abs(remaining)} kcal over`}
-          progress={day.targets.calories ? day.totals.calories / day.targets.calories : null}
-          overIsBad
-        />
-        <HealthStat
-          label="Weight"
-          value={weight.latest ? `${weight.latest.weightKg} kg` : "—"}
-          hint={weight.sevenDayAverage ? `7-day avg ${weight.sevenDayAverage} kg (${fmtDelta(weight.weekDelta)} vs last week)` : "no entries this week"}
-        />
-        <HealthStat
-          label="Workouts this week"
-          value={workouts.week.target ? <><NumberFlow value={workouts.week.count} /> / {workouts.week.target}</> : <NumberFlow value={workouts.week.count} />}
-          hint={`${workouts.streak}-day streak`}
-          progress={workouts.week.target ? workouts.week.count / workouts.week.target : null}
-        />
-        <HealthStat
-          label="Water today"
-          value={<NumberFlow value={day.waterMl} suffix=" ml" />}
-          hint={day.targets.waterMl ? `of ${day.targets.waterMl} ml` : "set a goal in Goals"}
-          progress={day.targets.waterMl ? day.waterMl / day.targets.waterMl : null}
-        />
-      </div>
-
-      <div className="row g-3 mb-4">
-        <div className="col-lg-8">
-          <DaySummary day={day} />
-          <div className="card rounded shadow-sm">
-            <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center mb-2">
-                <h6 className="mb-0">Weight — last 30 days</h6>
-                <Link href="/me/health/weight" className="small">Details</Link>
-              </div>
-              {weight.chart.length === 0 ? (
-                <p className="text-muted small mb-0">Log your weight to see the trend and averages.</p>
-              ) : (
-                <WeightChart data={weight.chart} targetKg={weight.target?.weightKg ?? null} />
-              )}
-            </div>
+      <section className="card rounded shadow-sm mb-4" aria-labelledby="today-h">
+        <div className="card-body">
+          <div className="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+            <h2 id="today-h" className="health-today-h">Today</h2>
+            <span className="text-muted small">{fmtDate(today, { weekday: "long", month: "long", day: "numeric" })}</span>
           </div>
+          <TodayRings
+            rings={[
+              {
+                label: "Calories",
+                value: `${n(day.totals.calories)} kcal`,
+                of: remaining === null ? "no target set" : remaining >= 0 ? `${n(remaining)} left of ${n(t.calories!)}` : `${n(-remaining)} over ${n(t.calories!)}`,
+                progress: t.calories ? day.totals.calories / t.calories : null,
+                overIsBad: true,
+              },
+              {
+                label: "Protein",
+                value: `${n(day.totals.protein)} g`,
+                of: t.protein ? `of ${n(t.protein)} g` : "no target set",
+                progress: t.protein ? day.totals.protein / t.protein : null,
+              },
+              {
+                label: "Water",
+                value: `${n(day.waterMl)} ml`,
+                of: t.waterMl ? `of ${n(t.waterMl)} ml` : "no target set",
+                progress: t.waterMl ? day.waterMl / t.waterMl : null,
+              },
+              {
+                label: "Workouts",
+                value: `${workouts.week.count} this week`,
+                of: workouts.week.target ? `of ${workouts.week.target} · ${workouts.streak}-day streak` : `${workouts.streak}-day streak`,
+                progress: workouts.week.target ? workouts.week.count / workouts.week.target : null,
+              },
+            ]}
+          />
+          <QuickLog today={today} lastWeight={weight.latest?.weightKg ?? null} activeWorkoutId={workouts.active?.id ?? null} />
         </div>
-        <div className="col-lg-4">
-          <WaterTracker date={day.date} totalMl={day.waterMl} targetMl={day.targets.waterMl} entries={day.waterEntries} />
-          <div className="card rounded shadow-sm mb-3">
-            <div className="card-body">
-              <h6 className="mb-3">Quick actions</h6>
-              <div className="d-grid gap-2">
-                <Link href="/me/health/weight" className="btn btn-outline-primary btn-sm d-inline-flex align-items-center justify-content-center gap-1">
-                  <FiEdit3 /> Log weight
-                </Link>
-                <Link href="/me/health/nutrition" className="btn btn-outline-primary btn-sm d-inline-flex align-items-center justify-content-center gap-1">
-                  <FiEdit3 /> Log a meal
-                </Link>
-                {workouts.active ? (
-                  <Link href={`/me/health/workouts/${workouts.active.id}`} className="btn btn-primary btn-sm">Resume workout</Link>
-                ) : (
-                  <StartWorkoutButton className="btn btn-primary btn-sm d-inline-flex align-items-center justify-content-center gap-1" />
-                )}
-              </div>
-            </div>
-          </div>
-          <div className="card rounded shadow-sm">
-            <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center mb-2">
-                <h6 className="mb-0">Top lifts</h6>
-                <Link href="/me/health/workouts" className="small">All records</Link>
-              </div>
-              {workouts.records.length === 0 ? (
-                <p className="text-muted small mb-0">Finish a workout with weights to see your best lifts.</p>
-              ) : (
-                <ul className="list-unstyled mb-0">
-                  {workouts.records.slice(0, 3).map((r) => (
-                    <li key={r.exerciseId} className="d-flex justify-content-between py-1 border-top">
-                      <span>{r.name}</span>
-                      <span className="text-muted small">
-                        {r.maxWeight ? `${r.maxWeight.weightKg} kg × ${r.maxWeight.reps}` : "—"}
-                        {r.maxWeight && <span className="d-none d-md-inline"> · {fmtDate(r.maxWeight.date)}</span>}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+      </section>
 
+      <h2 className="health-section-h">Trends</h2>
       <div className="row g-3">
-        <div className="col-lg-4">
-          <div className="card rounded shadow-sm h-100">
-            <div className="card-body">
-              <h6 className="mb-2">Calories — last 14 days</h6>
-              <CalorieHistoryChart data={day.history} target={day.targets.calories} />
-            </div>
-          </div>
-        </div>
-        <div className="col-lg-4">
-          <div className="card rounded shadow-sm h-100">
-            <div className="card-body">
-              <h6 className="mb-2">Workouts per week</h6>
-              <WeeklyBarChart data={weekly} dataKey="count" label="Workouts" unit="workouts" target={workouts.week.target} />
-            </div>
-          </div>
-        </div>
-        <div className="col-lg-4">
-          <div className="card rounded shadow-sm h-100">
-            <div className="card-body">
-              <h6 className="mb-2">Weekly volume</h6>
-              <WeeklyBarChart data={weekly} dataKey="volumeKg" label="Volume" unit="kg" />
-              <p className="text-muted small mt-2 mb-0">This week: {fmtVolume(workouts.week.volumeKg)}</p>
-            </div>
-          </div>
-        </div>
+        <TrendCard title="Weight" href="/me/health/weight">
+          {trend ? (
+            <>
+              <p className="health-trend-line">
+                <strong>{trend.trendKg} kg</strong> trend
+                {trend.ratePerWeek !== null && <span> · {fmtDelta(trend.ratePerWeek)} / week</span>}
+              </p>
+              <WeightChart data={weight.chart} targetKg={weight.target?.weightKg ?? null} height={190} compact />
+            </>
+          ) : (
+            <Empty>Log your weight to see the trend.</Empty>
+          )}
+        </TrendCard>
+        <TrendCard title="Calories · 14 days" href="/me/health/nutrition">
+          {day.history.some((h) => h.calories > 0) ? (
+            <CalorieHistoryChart data={day.history} target={t.calories} />
+          ) : (
+            <Empty>Log a meal to see your daily calories.</Empty>
+          )}
+        </TrendCard>
+        <TrendCard title="Workouts per week" href="/me/health/workouts">
+          {weekly.some((w) => w.count > 0) ? (
+            <WeeklyBarChart data={weekly} dataKey="count" label="Workouts" unit="workouts" target={workouts.week.target} />
+          ) : (
+            <Empty>Finish a workout to see your weekly rhythm.</Empty>
+          )}
+        </TrendCard>
       </div>
     </>
   );
