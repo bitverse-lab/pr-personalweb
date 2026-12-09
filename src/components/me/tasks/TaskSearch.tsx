@@ -46,7 +46,8 @@ export default function TaskSearch({
         id={id}
         name="q"
         type="search"
-        className="form-control form-control-sm ps-4"
+        className="form-control form-control-sm"
+        style={{ paddingLeft: 32 }}
         placeholder={placeholder}
         value={value}
         onChange={(e) => setValue(e.target.value)}

@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { completeTask, reopenTask } from "@/features/tasks/actions";
 import { recurrenceNextLabel } from "@/features/tasks/dates";
 import { useToast } from "@/components/shared/ToastProvider";
-import type { TaskStatus } from "@/db/schema/productivity";
+import type { TaskPriority, TaskStatus } from "@/db/schema/productivity";
 
 /**
  * A round check that ticks instantly (the server catches up), with Undo on the toast so a
@@ -14,12 +14,15 @@ export default function TaskCheckbox({
   taskId,
   status,
   title,
+  priority,
   onChange,
   onSaved,
 }: {
   taskId: string;
   status: TaskStatus;
   title?: string;
+  /** Rings the circle in the priority colour, as Todoist does; the row still says it in words. */
+  priority?: TaskPriority | null;
   /** Lets the row reflect the new state (strike-through) before the list re-renders. */
   onChange?: (done: boolean) => void;
   /** After the server has the change, for lists that reload themselves. */
@@ -54,7 +57,7 @@ export default function TaskCheckbox({
   return (
     <input
       type="checkbox"
-      className="form-check-input task-check"
+      className={`form-check-input task-check${priority ? ` task-check--${priority}` : ""}`}
       checked={checked}
       onChange={() => apply(!checked)}
       disabled={isPending}

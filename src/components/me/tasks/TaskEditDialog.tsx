@@ -25,6 +25,25 @@ interface TaskEditDialogProps {
 }
 
 export default function TaskEditDialog({ initialValues, onClose }: TaskEditDialogProps) {
+  return (
+    <DialogShell title="Edit task" onClose={onClose}>
+      <TaskEditForm initialValues={initialValues} onCancel={onClose} onSaved={onClose} />
+    </DialogShell>
+  );
+}
+
+/** The edit fields plus the checklist, shared by the dialog (board) and the side panel (list). */
+export function TaskEditForm({
+  initialValues,
+  onCancel,
+  onSaved,
+  idPrefix = "te",
+}: {
+  initialValues: TaskEditValues;
+  onCancel: () => void;
+  onSaved: () => void;
+  idPrefix?: string;
+}) {
   const [title, setTitle] = useState(initialValues.title);
   const [description, setDescription] = useState(initialValues.description ?? "");
   const [dueDate, setDueDate] = useState(initialValues.dueDate ?? "");
@@ -56,17 +75,17 @@ export default function TaskEditDialog({ initialValues, onClose }: TaskEditDialo
         setError(result.error);
         return;
       }
-      onClose();
+      onSaved();
     });
   };
 
   return (
-    <DialogShell title="Edit task" onClose={onClose}>
+    <>
       <form onSubmit={handleSubmit}>
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
         <div className="mb-3">
-          <label className="form-label" htmlFor="te-title">Title</label>
-          <input id="te-title"
+          <label className="form-label" htmlFor={`${idPrefix}-title`}>Title</label>
+          <input id={`${idPrefix}-title`}
             name="title"
             className="form-control"
             value={title}
@@ -75,8 +94,8 @@ export default function TaskEditDialog({ initialValues, onClose }: TaskEditDialo
           />
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor="te-description">Description</label>
-          <textarea id="te-description"
+          <label className="form-label" htmlFor={`${idPrefix}-description`}>Description</label>
+          <textarea id={`${idPrefix}-description`}
             name="description"
             className="form-control"
             rows={2}
@@ -86,8 +105,8 @@ export default function TaskEditDialog({ initialValues, onClose }: TaskEditDialo
         </div>
         <div className="row">
           <div className="col-6 mb-3">
-            <label className="form-label" htmlFor="te-dueDate">Due date</label>
-            <input id="te-dueDate"
+            <label className="form-label" htmlFor={`${idPrefix}-dueDate`}>Due date</label>
+            <input id={`${idPrefix}-dueDate`}
               name="dueDate"
               type="date"
               className="form-control"
@@ -96,8 +115,8 @@ export default function TaskEditDialog({ initialValues, onClose }: TaskEditDialo
             />
           </div>
           <div className="col-6 mb-3">
-            <label className="form-label" htmlFor="te-priority">Priority</label>
-            <select id="te-priority"
+            <label className="form-label" htmlFor={`${idPrefix}-priority`}>Priority</label>
+            <select id={`${idPrefix}-priority`}
               name="priority"
               className="form-select"
               value={priority}
@@ -110,19 +129,19 @@ export default function TaskEditDialog({ initialValues, onClose }: TaskEditDialo
             </select>
           </div>
           <div className="col-12 mb-3">
-            <label className="form-label" htmlFor="te-repeat">Repeat</label>
-            <select id="te-repeat" className="form-select" value={recurrence} onChange={(e) => setRecurrence(e.target.value as TaskRecurrence | "")} aria-describedby="te-repeat-help">
+            <label className="form-label" htmlFor={`${idPrefix}-repeat`}>Repeat</label>
+            <select id={`${idPrefix}-repeat`} className="form-select" value={recurrence} onChange={(e) => setRecurrence(e.target.value as TaskRecurrence | "")} aria-describedby={`${idPrefix}-repeat-help`}>
               <option value="">Does not repeat</option>
               {RECURRENCES.map((r) => (
                 <option key={r} value={r}>{recurrenceLabel(r, dueDate || null)}</option>
               ))}
             </select>
-            <div id="te-repeat-help" className="form-text">Ticking it off schedules the next one.</div>
+            <div id={`${idPrefix}-repeat-help`} className="form-text">Ticking it off schedules the next one.</div>
           </div>
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor="te-tags">Tags</label>
-          <input id="te-tags"
+          <label className="form-label" htmlFor={`${idPrefix}-tags`}>Tags</label>
+          <input id={`${idPrefix}-tags`}
             name="tags"
             className="form-control"
             placeholder="comma, separated, tags"
@@ -131,7 +150,7 @@ export default function TaskEditDialog({ initialValues, onClose }: TaskEditDialo
           />
         </div>
         <div className="d-flex justify-content-end gap-2">
-          <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose} disabled={isPending}>
+          <button type="button" className="btn btn-outline-primary btn-sm" onClick={onCancel} disabled={isPending}>
             Cancel
           </button>
           <button type="submit" className="btn btn-primary btn-sm" disabled={isPending || !title.trim()}>
@@ -141,6 +160,6 @@ export default function TaskEditDialog({ initialValues, onClose }: TaskEditDialo
       </form>
       <hr />
       <SubtaskChecklist taskId={initialValues.id} initial={initialValues.subtasks ?? []} />
-    </DialogShell>
+    </>
   );
 }
