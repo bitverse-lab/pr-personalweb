@@ -1,19 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
-import { FiChevronLeft, FiChevronRight, FiPlus, FiX, FiCommand } from "react-icons/fi";
+import { FiCheckSquare, FiChevronLeft, FiChevronRight, FiHelpCircle, FiMenu, FiPlus, FiSearch, FiX } from "react-icons/fi";
 import EventFormDialog, { type EventFormValues } from "./EventFormDialog";
 import QuickAdd from "./QuickAdd";
 import { EventPeek, TaskPeek } from "./EventPeek";
-import AgendaPanel from "./AgendaPanel";
+import TasksPanel from "./TasksPanel";
+import { EventSearch } from "./EventSearch";
+import ViewMenu, { type ViewOption } from "./ViewMenu";
+import CreateMenu from "./CreateMenu";
 import WeekStrip from "./WeekStrip";
+import MonthPicker from "./MonthPicker";
 import ShortcutsDialog from "./ShortcutsDialog";
-import { getCalendarRange, createEvent, moveEvent, deleteEvent } from "@/features/calendar/actions";
+import { getCalendarRange, getHolidays, createEvent, moveEvent, deleteEvent, skipOccurrence } from "@/features/calendar/actions";
+import { expandSeries } from "@/features/calendar/recurrence";
+import type { Holiday } from "@/features/calendar/holidays";
 import { completeTask, reopenTask } from "@/features/tasks/actions";
 import { toCalendarEventInput } from "@/features/calendar/mappers";
 import { EVENT_CATEGORY, EVENT_COLOR_KEYS, EVENT_COLORS } from "@/features/calendar/colors";
-import { addDays, dayKey, localIso, startOfDay, type CalendarTask } from "@/features/calendar/format";
+import { dayKey, type CalendarTask, type DateSelection } from "@/features/calendar/format";
 import { useToast } from "@/components/shared/ToastProvider";
 import type { EventColor } from "@/db/schema/productivity";
 import type { CalendarApi, CalendarEventInput, CalendarViewMode, EventMove, ScreenPoint } from "./CalendarView";
@@ -48,15 +54,18 @@ const ANIMS = ["nav-next", "nav-prev", "nav-view", "nav-today", "nav-filter"] as
 type Anim = (typeof ANIMS)[number];
 const savedId = (data: unknown) => (data as { id?: string } | null)?.id;
 
-const VIEW_OPTIONS: { value: CalendarViewMode; label: string; key: string }[] = [
-  { value: "dayGridMonth", label: "Month", key: "m" },
-  { value: "timeGridWeek", label: "Week", key: "w" },
+// Google Calendar's order and keys, so the habit carries over.
+const VIEW_OPTIONS: ViewOption[] = [
   { value: "timeGridDay", label: "Day", key: "d" },
-  { value: "listWeek", label: "List", key: "l" },
+  { value: "timeGridWeek", label: "Week", key: "w" },
+  { value: "dayGridMonth", label: "Month", key: "m" },
+  { value: "multiMonthYear", label: "Year", key: "y" },
+  { value: "listSchedule", label: "Schedule", key: "a" },
+  { value: "timeGridFourDay", label: "4 days", key: "x" },
 ];
 
 // Per-viewer conveniences only; the page works the same with storage blocked.
-const STORE = { view: "cal:view", hidden: "cal:hidden", tasks: "cal:tasks", hint: "cal:hint-dismissed" };
+const STORE = { view: "cal:view", hidden: "cal:hidden", tasks: "cal:tasks", hint: "cal:hint-dismissed", weekends: "cal:weekends", side: "cal:side", tasksPanel: "cal:tasks-panel", doneTasks: "cal:done-tasks", holidays: "cal:holidays" };
 const read = (key: string) => {
   try {
     return window.localStorage.getItem(key);
@@ -78,33 +87,45 @@ type Dialog = { values: EventFormValues; heading?: string };
 interface CalendarShellProps {
   initialEvents: CalendarEventInput[];
   initialRange: { start: string; end: string };
+  /** The owner's calendar day ("YYYY-MM-DD"), for task due labels. */
+  today: string;
 }
 
-export default function CalendarShell({ initialEvents, initialRange }: CalendarShellProps) {
+export default function CalendarShell({ initialEvents, initialRange, today }: CalendarShellProps) {
   const [calendarApi, setCalendarApi] = useState<CalendarApi | null>(null);
   const [rangeTitle, setRangeTitle] = useState("");
   const [viewStart, setViewStart] = useState<Date>(() => new Date());
+  // Stored events: a repeating one is a single row here, drawn as occurrences via `drawn` below.
   const [events, setEvents] = useState<CalendarEventInput[]>(initialEvents);
+  const [visibleRange, setVisibleRange] = useState(initialRange);
   const [tasks, setTasks] = useState<CalendarTask[]>([]);
-  const [agenda, setAgenda] = useState<{ events: CalendarEventInput[]; tasks: CalendarTask[] }>({ events: [], tasks: [] });
   const [view, setView] = useState<CalendarViewMode>("dayGridMonth");
   const [isPhone, setIsPhone] = useState(false);
   const [hidden, setHidden] = useState<Set<EventColor>>(new Set());
   const [showTasks, setShowTasks] = useState(true);
+  const [weekends, setWeekends] = useState(true);
+  const [sideOpen, setSideOpen] = useState(true);
+  const [tasksOpen, setTasksOpen] = useState(false);
+  const [tasksVersion, setTasksVersion] = useState(0);
+  const [showDoneTasks, setShowDoneTasks] = useState(false);
+  // Indonesian public holidays, on by default as in Google Calendar; fetched once, when first shown.
+  const [showHolidays, setShowHolidays] = useState(true);
+  const [holidays, setHolidays] = useState<Holiday[] | null>(null);
+  const [shown, setShown] = useState<{ start: Date; end: Date } | null>(null);
   const [hintOpen, setHintOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  const [quickAdd, setQuickAdd] = useState<{ selection: { start: string; end: string; allDay: boolean }; at: ScreenPoint } | null>(null);
+  const [quickAdd, setQuickAdd] = useState<{ selection: DateSelection; at: ScreenPoint } | null>(null);
   const [peek, setPeek] = useState<Peek | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  // The event picked from search, shown in the peek until the new range's data arrives.
+  const [searchHit, setSearchHit] = useState<CalendarEventInput | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [showKeys, setShowKeys] = useState(false);
-  // Separate pending flags: only a range load dims the grid; a background agenda refresh never does.
+  // Separate pending flags: only a range load dims the grid; a mutation in the background never does.
   const [isPending, startTransition] = useTransition();
   const [isRangePending, startRange] = useTransition();
   const [landedId, setLandedId] = useState<string | null>(null);
-  const [tickedTaskId, setTickedTaskId] = useState<string | null>(null);
-  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
   const animRef = useRef<HTMLDivElement>(null);
-  const segRef = useRef<HTMLDivElement>(null);
   const currentRange = useRef(initialRange);
   const toast = useToast();
 
@@ -121,29 +142,26 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
     const hiddenRaw = read(STORE.hidden);
     if (hiddenRaw) setHidden(new Set(hiddenRaw.split(",").filter((c): c is EventColor => (EVENT_COLOR_KEYS as readonly string[]).includes(c))));
     setShowTasks(read(STORE.tasks) !== "0");
+    setWeekends(read(STORE.weekends) !== "0");
+    // Narrow screens start with the sidebar folded away, as a drawer behind the menu button.
+    setSideOpen(!window.matchMedia("(max-width: 1199.98px)").matches && read(STORE.side) !== "0");
+    setTasksOpen(read(STORE.tasksPanel) === "1" && !window.matchMedia("(max-width: 1199.98px)").matches);
+    setShowDoneTasks(read(STORE.doneTasks) === "1");
+    setShowHolidays(read(STORE.holidays) !== "0");
     setHintOpen(read(STORE.hint) !== "1");
   }, [calendarApi]);
 
-  // Countdowns in the agenda stay honest without a reload.
+  // Countdowns in the event card stay honest without a reload.
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(timer);
   }, []);
 
-  const refreshAgenda = useCallback(() => {
-    const from = startOfDay(new Date());
-    const range = { start: localIso(from), end: localIso(addDays(from, 7)) };
-    void getCalendarRange(range).then(({ events: rows, tasks: dated }) =>
-      setAgenda({ events: rows.map(toCalendarEventInput), tasks: dated })
-    );
-  }, []);
-
-  useEffect(() => refreshAgenda(), [refreshAgenda]);
-
   // FullCalendar fires datesSet again on every resize and height change; only a new range needs data.
   const loadedRange = useRef("");
   const refetch = (range: { start: string; end: string }, force = false) => {
     currentRange.current = range;
+    setVisibleRange((prev) => (prev.start === range.start && prev.end === range.end ? prev : range));
     const key = `${range.start}|${range.end}`;
     if (!force && key === loadedRange.current) return;
     loadedRange.current = key;
@@ -156,7 +174,8 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
 
   const refreshAll = () => {
     refetch(currentRange.current, true);
-    refreshAgenda();
+    window.dispatchEvent(new Event("cal:reminders-changed"));
+    setTasksVersion((v) => v + 1);
   };
 
   // Restart a one-shot animation: drop any running one, force a reflow, add the new class. The
@@ -203,14 +222,6 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
     window.setTimeout(() => setLandedId((cur) => (cur === id ? null : cur)), 4000);
   };
 
-  // The view switcher highlight slides to the chosen option instead of jumping.
-  useLayoutEffect(() => {
-    const group = segRef.current;
-    const active = group?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!group || !active) return;
-    setPill({ left: active.offsetLeft, width: active.offsetWidth });
-  }, [view, isPhone]);
-
   const newEventValues = (): EventFormValues => {
     const start = new Date();
     start.setMinutes(0, 0, 0);
@@ -229,6 +240,8 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
         end: values.end,
         allDay: values.allDay,
         color: values.color,
+        recurrence: values.recurrence ?? null,
+        reminderMinutes: values.reminderMinutes ?? null,
       });
       if (!result.ok) {
         toast.error(result.error);
@@ -244,15 +257,38 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
     toast.success("Event deleted", { action: { label: "Undo", onClick: () => restore(values) } });
   };
 
-  const deleteFromPeek = (event: CalendarEventInput) => {
+  // "one" removes a single occurrence of a repeating event; anything else deletes the stored event.
+  const deleteFromPeek = (event: CalendarEventInput, scope: "one" | "all") => {
     setPeek(null);
     startTransition(async () => {
-      const result = await deleteEvent(event.id);
+      if (scope === "one" && event.seriesId && event.occurrence) {
+        const skip = (on: boolean) => skipOccurrence({ id: event.seriesId, occurrence: event.occurrence, skip: on });
+        const result = await skip(true);
+        if (!result.ok) {
+          toast.error(result.error);
+          return;
+        }
+        toast.success("Event deleted", {
+          action: {
+            label: "Undo",
+            onClick: () =>
+              startTransition(async () => {
+                const back = await skip(false);
+                if (!back.ok) toast.error(back.error);
+                refreshAll();
+              }),
+          },
+        });
+        refreshAll();
+        return;
+      }
+      const row = stored(event);
+      const result = await deleteEvent(row.id);
       if (!result.ok) {
         toast.error(result.error);
         return;
       }
-      handleDeleted({ ...event });
+      handleDeleted({ ...row });
       refreshAll();
     });
   };
@@ -291,10 +327,6 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
         return;
       }
       setPeek(null);
-      if (!task.done) {
-        setTickedTaskId(task.id);
-        window.setTimeout(() => setTickedTaskId(null), 900);
-      }
       toast.success(task.done ? "Task reopened" : "Task done");
       refreshAll();
     });
@@ -318,16 +350,86 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
     });
     replay("nav-filter");
   };
-  const visibleEvents = useMemo(() => events.filter((e) => !hidden.has(e.color ?? "blue")), [events, hidden]);
+  const toggleWeekends = () => {
+    setWeekends((v) => {
+      write(STORE.weekends, v ? "0" : "1");
+      return !v;
+    });
+    replay("nav-filter");
+  };
+  const narrow = () => window.matchMedia("(max-width: 1199.98px)").matches;
+  // On wide screens the choice is remembered; on narrow ones the panels are drawers that just close.
+  const toggleSide = () => {
+    setSideOpen((v) => {
+      if (!narrow()) write(STORE.side, v ? "0" : "1");
+      return !v;
+    });
+  };
+  const toggleTasksPanel = (force?: boolean) => {
+    setTasksOpen((v) => {
+      const next = force ?? !v;
+      if (!narrow()) write(STORE.tasksPanel, next ? "1" : "0");
+      return next;
+    });
+  };
+  useEffect(() => {
+    if (!showHolidays || holidays) return;
+    let live = true;
+    getHolidays().then((rows) => live && setHolidays(rows));
+    return () => {
+      live = false;
+    };
+  }, [showHolidays, holidays]);
+  const toggleHolidays = () => {
+    setShowHolidays((v) => {
+      write(STORE.holidays, v ? "0" : "1");
+      return !v;
+    });
+    replay("nav-filter");
+  };
+  const toggleDoneTasks = () => {
+    setShowDoneTasks((v) => {
+      write(STORE.doneTasks, v ? "0" : "1");
+      return !v;
+    });
+  };
+  // Shrinking past the wide layout turns the panels into drawers; they start closed, as on load.
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1199.98px)");
+    const onChange = () => {
+      if (!mq.matches) return;
+      setSideOpen(false);
+      setTasksOpen(false);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // The grid's column changes width without a window resize, which FullCalendar would not notice.
+  useEffect(() => {
+    calendarApi?.updateSize();
+  }, [sideOpen, tasksOpen, calendarApi]);
+
+  const closeQuickAdd = () => {
+    calendarApi?.unselect();
+    setQuickAdd(null);
+  };
+  const reselect = (selection: DateSelection) => {
+    setQuickAdd((q) => q && { ...q, selection });
+    calendarApi?.select(selection);
+  };
+
+  const drawn = useMemo(() => expandSeries(events, new Date(visibleRange.start), new Date(visibleRange.end)), [events, visibleRange]);
+  const visibleEvents = useMemo(() => drawn.filter((e) => !hidden.has(e.color ?? "blue")), [drawn, hidden]);
   const busyDays = useMemo(() => {
     const days = new Set<string>();
-    for (const e of events) days.add(dayKey(new Date(e.start)));
+    for (const e of drawn) days.add(dayKey(new Date(e.start)));
     for (const t of tasks) if (!t.done) days.add(t.dueDate);
     return days;
-  }, [events, tasks]);
+  }, [drawn, tasks]);
 
   // ---- Keyboard ----
-  const anyOverlay = Boolean(quickAdd || peek || dialog || showKeys);
+  const anyOverlay = Boolean(quickAdd || peek || dialog || showKeys || searchOpen);
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey || anyOverlay) return;
@@ -340,8 +442,9 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
       else if (event.key === "t" || event.key === "T") goToday();
       else if (event.key === "ArrowLeft") goPrev();
       else if (event.key === "ArrowRight") goNext();
-      else if (event.key === "n" || event.key === "N") setDialog({ values: newEventValues() });
+      else if (event.key === "n" || event.key === "N" || event.key === "c" || event.key === "C") setDialog({ values: newEventValues() });
       else if (event.key === "?") setShowKeys(true);
+      else if (event.key === "/") setSearchOpen(true);
       else return;
       event.preventDefault();
     };
@@ -349,153 +452,220 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
     return () => document.removeEventListener("keydown", handler);
   });
 
-  const peekEvent = peek?.kind === "event" ? (events.find((e) => e.id === peek.id) ?? agenda.events.find((e) => e.id === peek.id)) : undefined;
-  const peekTask = peek?.kind === "task" ? (tasks.find((t) => t.id === peek.id) ?? agenda.tasks.find((t) => t.id === peek.id)) : undefined;
+  const peekEvent =
+    peek?.kind === "event" ? (drawn.find((e) => e.id === peek.id) ?? (searchHit?.id === peek.id ? searchHit : undefined)) : undefined;
+  // Edits and copies act on the stored event, the whole series for a repeating one.
+  const stored = (e: CalendarEventInput): CalendarEventInput => {
+    if (!e.seriesId) return e;
+    const row = events.find((x) => x.id === e.seriesId);
+    return row ?? { ...e, id: e.seriesId, seriesId: undefined, occurrence: undefined };
+  };
+  const peekTask = peek?.kind === "task" ? tasks.find((t) => t.id === peek.id) : undefined;
 
   const dismissHint = () => {
     setHintOpen(false);
     write(STORE.hint, "1");
   };
 
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
+
+  const pickDate = (d: Date) => {
+    const v = calendarApi?.view;
+    if (v && (d < v.activeStart || d >= v.activeEnd)) replay(d > v.activeStart ? "nav-next" : "nav-prev");
+    calendarApi?.gotoDate(d);
+    if (narrow()) setSideOpen(false);
+  };
+
   return (
-    <div className="row g-4">
-      <div className="col-xxl-9">
-        <div className="card rounded shadow-sm cal-card">
-          <div className="card-body">
-            <div className="cal-toolbar d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-              <div className="d-flex align-items-center gap-3">
-                <div className="btn-group">
-                  <button type="button" className="btn btn-sm btn-outline-primary" onClick={goPrev} disabled={!calendarApi} aria-label="Previous" title="Previous (←)">
-                    <FiChevronLeft />
-                  </button>
-                  <button type="button" className="btn btn-sm btn-outline-primary" onClick={goToday} disabled={!calendarApi} title="Today (T)">
-                    Today
-                  </button>
-                  <button type="button" className="btn btn-sm btn-outline-primary" onClick={goNext} disabled={!calendarApi} aria-label="Next" title="Next (→)">
-                    <FiChevronRight />
-                  </button>
-                </div>
-                <h2 className="cal-title" aria-live="polite">{rangeTitle}</h2>
-              </div>
+    <div className={`card rounded shadow-sm cal-card cal-app${sideOpen ? " is-side-open" : ""}${tasksOpen ? " is-tasks-open" : ""}`}>
+      <header className="cal-head">
+        <button type="button" className="cal-icon-btn" onClick={toggleSide} aria-expanded={sideOpen} aria-controls="cal-side" aria-label="Main menu" title="Main menu">
+          <FiMenu aria-hidden />
+        </button>
+        <button type="button" className="btn btn-sm btn-outline-primary cal-today" onClick={goToday} disabled={!calendarApi} title={`Today (T) · ${new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}`}>
+          Today
+        </button>
+        <button type="button" className="cal-icon-btn" onClick={goPrev} disabled={!calendarApi} aria-label="Previous period" title="Previous (←)">
+          <FiChevronLeft aria-hidden />
+        </button>
+        <button type="button" className="cal-icon-btn" onClick={goNext} disabled={!calendarApi} aria-label="Next period" title="Next (→)">
+          <FiChevronRight aria-hidden />
+        </button>
+        <h2 className="cal-title" aria-live="polite">{rangeTitle}</h2>
+        <div className="cal-head-end">
+          {searchOpen ? (
+            <EventSearch
+              onClose={closeSearch}
+              onPick={(ev, at) => {
+                setSearchOpen(false);
+                setSearchHit(ev);
+                pickDate(new Date(ev.start));
+                setPeek({ kind: "event", id: ev.id, at });
+              }}
+            />
+          ) : (
+            <button type="button" className="cal-icon-btn" onClick={() => setSearchOpen(true)} disabled={!calendarApi} aria-label="Search events" title="Search (/)">
+              <FiSearch aria-hidden />
+            </button>
+          )}
+          <button type="button" className="cal-icon-btn d-none d-md-inline-flex" onClick={() => setShowKeys(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+            <FiHelpCircle aria-hidden />
+          </button>
+          {!isPhone && (
+            <ViewMenu
+              view={view}
+              options={VIEW_OPTIONS}
+              onPick={changeView}
+              toggles={[
+                { label: "Show weekends", on: weekends, onToggle: toggleWeekends },
+                { label: "Show completed tasks", on: showDoneTasks, onToggle: toggleDoneTasks },
+              ]}
+            />
+          )}
+          <button
+            type="button"
+            className={`cal-icon-btn${tasksOpen ? " is-on" : ""}`}
+            onClick={() => toggleTasksPanel()}
+            aria-pressed={tasksOpen}
+            aria-label="Tasks"
+            title={tasksOpen ? "Hide tasks" : "Show tasks"}
+          >
+            <FiCheckSquare aria-hidden />
+          </button>
+        </div>
+      </header>
 
-              <div className="d-flex align-items-center gap-2">
-                {!isPhone && (
-                  <div className="btn-group cal-seg" role="group" aria-label="View" ref={segRef}>
-                    {pill && <span className="cal-seg-pill" style={{ transform: `translateX(${pill.left - 3}px)`, width: pill.width }} aria-hidden />}
-                    {VIEW_OPTIONS.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        className={`btn btn-sm ${view === option.value ? "btn-primary" : "btn-outline-primary"}`}
-                        aria-pressed={view === option.value}
-                        title={`${option.label} (${option.key.toUpperCase()})`}
-                        onClick={() => changeView(option.value)}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <button type="button" className="btn btn-sm btn-primary d-flex align-items-center gap-1" title="New event (N)" onClick={() => setDialog({ values: newEventValues() })}>
-                  <FiPlus /> New event
-                </button>
-                <button type="button" className="btn btn-sm btn-outline-primary border-0 d-none d-md-inline-flex" onClick={() => setShowKeys(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
-                  <FiCommand aria-hidden />
-                </button>
-              </div>
-            </div>
+      <aside id="cal-side" className="cal-side" aria-label="Calendar sidebar">
+        <CreateMenu onEvent={() => setDialog({ values: newEventValues() })} onTask={() => toggleTasksPanel(true)} />
+        {!isPhone && <MonthPicker anchor={viewStart} shown={view === "dayGridMonth" || view === "multiMonthYear" ? null : shown} busyDays={busyDays} onPick={pickDate} />}
+        <section className="cal-cals" aria-labelledby="cal-cals-h">
+          <h3 id="cal-cals-h" className="cal-cals-h">My calendars</h3>
+          {EVENT_COLOR_KEYS.map((c) => (
+            <label key={c} className="cal-cal">
+              <input type="checkbox" checked={!hidden.has(c)} onChange={() => toggleCategory(c)} style={{ ["--cal" as string]: EVENT_COLORS[c] }} />
+              <span>{EVENT_CATEGORY[c]}</span>
+            </label>
+          ))}
+          <label className="cal-cal">
+            <input type="checkbox" checked={showTasks} onChange={toggleTasks} style={{ ["--cal" as string]: "var(--app-primary)" }} />
+            <span>Tasks</span>
+          </label>
+        </section>
+        <section className="cal-cals" aria-labelledby="cal-other-h">
+          <h3 id="cal-other-h" className="cal-cals-h">Other calendars</h3>
+          <label className="cal-cal">
+            <input type="checkbox" checked={showHolidays} onChange={toggleHolidays} style={{ ["--cal" as string]: "var(--app-holiday)" }} />
+            <span>Holidays in Indonesia</span>
+          </label>
+          {showHolidays && holidays?.length === 0 && <p className="cal-cals-note">Holidays could not be loaded right now.</p>}
+        </section>
+      </aside>
+      {/* On narrow screens an open panel is a drawer; a tap beside it closes it. */}
+      {(sideOpen || tasksOpen) && (
+        <div
+          className="cal-scrim"
+          onClick={() => {
+            setSideOpen(false);
+            setTasksOpen(false);
+          }}
+          aria-hidden
+        />
+      )}
 
-            <div className="cal-filters" role="group" aria-label="Show categories">
-              {EVENT_COLOR_KEYS.map((c) => (
-                <button key={c} type="button" className={`cal-filter${hidden.has(c) ? " is-off" : ""}`} aria-pressed={!hidden.has(c)} onClick={() => toggleCategory(c)}>
-                  <span className="cal-cat-dot" style={{ background: EVENT_COLORS[c] }} aria-hidden />
-                  {EVENT_CATEGORY[c]}
-                </button>
-              ))}
-              <button type="button" className={`cal-filter${showTasks ? "" : " is-off"}`} aria-pressed={showTasks} onClick={toggleTasks}>
-                <span className="cal-cat-dot cal-cat-dot--task" aria-hidden />
-                Tasks
-              </button>
-            </div>
-
-            {hintOpen && (
-              <div className="cal-hint" role="note">
-                <span>
-                  <strong>Tip:</strong>{" "}
-                  {isPhone
-                    ? "pick a day below to see its plan, then tap New event to add one."
-                    : "click a day to add an event, drag across hours to block time, drag an event to move it. Press ? for shortcuts."}
-                </span>
-                <button type="button" className="btn btn-sm btn-outline-primary border-0" onClick={dismissHint} aria-label="Dismiss tip">
-                  <FiX aria-hidden />
-                </button>
-              </div>
-            )}
-
-            {isPhone && (
-              <WeekStrip
-                selected={viewStart}
-                busyDays={busyDays}
-                onPick={(d) => {
-                  if (dayKey(d) !== dayKey(viewStart)) replay(d > viewStart ? "nav-next" : "nav-prev");
-                  calendarApi?.gotoDate(d);
-                  if (view !== "listDay") changeView("listDay");
-                }}
-              />
-            )}
-
-            <div className={isRangePending ? "cal-grid is-loading" : "cal-grid"}>
-              <div className="cal-anim" ref={animRef}>
-              <CalendarView
-                highlightId={landedId}
-                onCalendarApi={handleCalendarApi}
-                events={visibleEvents}
-                tasks={showTasks ? tasks : []}
-                initialView={view}
-                onRangeChange={refetch}
-                onViewChange={({ title, type, currentStart }) => {
-                  setRangeTitle(title);
-                  setView(type);
-                  setViewStart(currentStart);
-                }}
-                onDateSelect={(selection, at) => {
-                  calendarApi?.unselect();
-                  setQuickAdd({ selection, at });
-                }}
-                onEventClick={(id, at) => setPeek({ kind: "event", id, at })}
-                onTaskClick={(id, at) => setPeek({ kind: "task", id, at })}
-                onEventMove={handleMove}
-              />
-              </div>
-            </div>
+      <main className="cal-main">
+        {hintOpen && (
+          <div className="cal-hint" role="note">
+            <span>
+              <strong>Tip:</strong>{" "}
+              {isPhone
+                ? "pick a day below to see its plan, then tap + to add an event."
+                : "drag across hours to add an event, drag an event to move it, click a date to open that day. Press ? for shortcuts."}
+            </span>
+            <button type="button" className="btn btn-sm btn-outline-primary border-0" onClick={dismissHint} aria-label="Dismiss tip">
+              <FiX aria-hidden />
+            </button>
+          </div>
+        )}
+        {isPhone && (
+          <WeekStrip
+            selected={viewStart}
+            busyDays={busyDays}
+            onPick={(d) => {
+              if (dayKey(d) !== dayKey(viewStart)) replay(d > viewStart ? "nav-next" : "nav-prev");
+              calendarApi?.gotoDate(d);
+              if (view !== "listDay") changeView("listDay");
+            }}
+          />
+        )}
+        <div className={isRangePending ? "cal-grid is-loading" : "cal-grid"}>
+          <div className="cal-anim" ref={animRef}>
+            <CalendarView
+              highlightId={landedId}
+              onCalendarApi={handleCalendarApi}
+              events={visibleEvents}
+              tasks={showTasks ? tasks : []}
+              initialView={view}
+              // Phones pick single days from the strip, so a hidden Saturday would show an empty list.
+              weekends={weekends || isPhone}
+              showDoneTasks={showDoneTasks}
+              holidays={showHolidays && holidays ? holidays : undefined}
+              onRangeChange={refetch}
+              onViewChange={({ title, type, currentStart, currentEnd }) => {
+                setRangeTitle(title);
+                setView(type);
+                setViewStart(currentStart);
+                setShown({ start: currentStart, end: currentEnd });
+              }}
+              onDateSelect={(selection, at) => {
+                // The block stays on the grid while the card is open, the way a draft event shows. A pick
+                // made by the card itself (no pointer) keeps the card where it is.
+                setQuickAdd((prev) => {
+                  const where = at ?? prev?.at;
+                  return where ? { selection, at: where } : prev;
+                });
+              }}
+              onEventClick={(id, at) => setPeek({ kind: "event", id, at })}
+              onTaskClick={(id, at) => setPeek({ kind: "task", id, at })}
+              onEventMove={handleMove}
+            />
           </div>
         </div>
-      </div>
+      </main>
 
-      <div className="col-xxl-3">
-        <AgendaPanel
-          now={now}
-          events={agenda.events.filter((e) => !hidden.has(e.color ?? "blue"))}
-          tasks={showTasks ? agenda.tasks : []}
-          tickedTaskId={tickedTaskId}
-          onEventClick={(id, at) => setPeek({ kind: "event", id, at })}
-          onTaskClick={(id, at) => setPeek({ kind: "task", id, at })}
+      {isPhone && (
+        <button type="button" className="cal-fab" onClick={() => setDialog({ values: newEventValues() })} aria-label="New event">
+          <FiPlus aria-hidden />
+        </button>
+      )}
+
+      {tasksOpen && (
+        <TasksPanel
+          today={today}
+          version={tasksVersion}
+          onChanged={() => refetch(currentRange.current, true)}
+          onClose={() => toggleTasksPanel(false)}
         />
-      </div>
+      )}
 
       {quickAdd && (
         <QuickAdd
           selection={quickAdd.selection}
           at={quickAdd.at}
-          onClose={() => setQuickAdd(null)}
+          onClose={closeQuickAdd}
+          onSelectionChange={reselect}
+          onTaskCreated={(title) => {
+            closeQuickAdd();
+            toast.success(`Task "${title}" added`);
+            refreshAll();
+          }}
           onCreated={(title, id) => {
-            setQuickAdd(null);
+            closeQuickAdd();
             land(id);
             toast.success(`"${title}" added`);
             refreshAll();
           }}
           onMoreOptions={(values) => {
-            setQuickAdd(null);
+            closeQuickAdd();
             setDialog({ values });
           }}
         />
@@ -509,13 +679,13 @@ export default function CalendarShell({ initialEvents, initialRange }: CalendarS
           onClose={() => setPeek(null)}
           onEdit={() => {
             setPeek(null);
-            setDialog({ values: { ...peekEvent } });
+            setDialog({ values: { ...stored(peekEvent) } });
           }}
           onDuplicate={() => {
             setPeek(null);
-            setDialog({ values: { ...peekEvent, id: undefined, title: `${peekEvent.title} (copy)` }, heading: "Duplicate event" });
+            setDialog({ values: { ...stored(peekEvent), id: undefined, title: `${peekEvent.title} (copy)` }, heading: "Duplicate event" });
           }}
-          onDelete={() => deleteFromPeek(peekEvent)}
+          onDelete={(scope) => deleteFromPeek(peekEvent, scope)}
         />
       )}
 

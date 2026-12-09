@@ -3,13 +3,16 @@
 import DialogShell from "@/components/shared/DialogShell";
 
 export const CALENDAR_SHORTCUTS: { keys: string[]; label: string }[] = [
-  { keys: ["N"], label: "New event" },
+  { keys: ["N", "C"], label: "New event" },
   { keys: ["T"], label: "Jump to today" },
   { keys: ["←", "→"], label: "Previous / next period" },
-  { keys: ["M"], label: "Month view" },
-  { keys: ["W"], label: "Week view" },
   { keys: ["D"], label: "Day view" },
-  { keys: ["L"], label: "List view" },
+  { keys: ["W"], label: "Week view" },
+  { keys: ["M"], label: "Month view" },
+  { keys: ["Y"], label: "Year view" },
+  { keys: ["A"], label: "Schedule view" },
+  { keys: ["X"], label: "4-day view" },
+  { keys: ["/"], label: "Search events" },
   { keys: ["?"], label: "Show this list" },
 ];
 

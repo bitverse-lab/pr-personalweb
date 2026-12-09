@@ -15,6 +15,13 @@
       "when": 1794404335569,
       "tag": "0001_cv_files",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796812774405,
+      "tag": "0002_calendar_recurrence",
+      "breakpoints": true
     }
   ]
 }

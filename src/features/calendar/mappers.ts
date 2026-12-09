@@ -13,6 +13,9 @@ interface EventRow {
   endAt: Date;
   allDay: boolean;
   color: EventColor | null;
+  recurrence?: string | null;
+  exdates?: string[];
+  reminderMinutes?: number | null;
 }
 
 export function toEventPreview(event: EventRow): EventPreview {
@@ -30,5 +33,8 @@ export function toCalendarEventInput(event: EventRow): CalendarEventInput {
     end: event.endAt.toISOString(),
     allDay: event.allDay,
     color: event.color,
+    recurrence: event.recurrence ?? null,
+    exdates: event.exdates ?? [],
+    reminderMinutes: event.reminderMinutes ?? null,
   };
 }

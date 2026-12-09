@@ -11,7 +11,7 @@ import { dueLabel } from "./TaskMeta";
  * The due date doubles as a reschedule button: Today, Tomorrow, Next Monday, a picked date, or
  * none. Rescheduling is the most common edit a task gets, so it should not need the edit dialog.
  */
-export default function DueMenu({ taskId, due, today, done }: { taskId: string; due: string | null; today: string; done: boolean }) {
+export default function DueMenu({ taskId, due, today, done, onSaved }: { taskId: string; due: string | null; today: string; done: boolean; onSaved?: () => void }) {
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -48,6 +48,7 @@ export default function DueMenu({ taskId, due, today, done }: { taskId: string; 
         toast.error(result.error);
         return;
       }
+      onSaved?.();
       toast.success(next ? `Due ${dueInfo(next, today).label.toLowerCase()}` : "Due date removed", {
         action: {
           label: "Undo",
@@ -55,6 +56,7 @@ export default function DueMenu({ taskId, due, today, done }: { taskId: string; 
             startTransition(async () => {
               const back = await updateTask({ id: taskId, dueDate: due });
               if (!back.ok) toast.error(back.error);
+              else onSaved?.();
             }),
         },
       });

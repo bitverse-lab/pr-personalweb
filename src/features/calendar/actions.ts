@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, unstable_cache } from "next/cache";
 import { requireUserId } from "@/server/auth";
 import { calendarService } from "@/server/services/calendar-service";
 import { taskService } from "@/server/services/task-service";
@@ -11,10 +11,14 @@ import {
   moveEventSchema,
   eventIdSchema,
   conflictCheckSchema,
+  eventSearchSchema,
+  occurrenceSchema,
   type CalendarRange,
 } from "./schema";
 import type { ActionResult } from "@/types/action-result";
 import type { CalendarTask } from "./format";
+import { toCalendarEventInput } from "./mappers";
+import { HOLIDAY_FEED_URL, parseHolidays, type Holiday } from "./holidays";
 
 function revalidateCalendar() {
   revalidatePath("/me/calendar");
@@ -55,6 +59,46 @@ export async function checkEventConflicts(
   return { ok: true, data: rows.map((e) => ({ id: e.id, title: e.title, start: e.startAt.toISOString(), end: e.endAt.toISOString() })) };
 }
 
+export async function searchEvents(query: unknown) {
+  const userId = await requireUserId();
+  const parsed = eventSearchSchema.safeParse(query);
+  if (!parsed.success) return [];
+  const rows = await calendarService.search(userId, parsed.data);
+  return rows.map(toCalendarEventInput);
+}
+
+// The feed changes a few times a year; a day-old copy is fine. Inside the cache a failure throws, so
+// it is never stored, and the caller turns it into "no holidays" rather than a broken calendar.
+const loadHolidays = unstable_cache(
+  async () => {
+    const res = await fetch(HOLIDAY_FEED_URL, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`Holiday feed answered ${res.status}`);
+    const holidays = parseHolidays(await res.text());
+    if (holidays.length === 0) throw new Error("Holiday feed had no holidays");
+    return holidays;
+  },
+  ["calendar-holidays-id"],
+  { revalidate: 86_400 }
+);
+
+// Events whose notification may come up soon. The window is wide (reminders reach a day ahead);
+// the browser expands repeats and decides what is due.
+export async function getReminderEvents() {
+  const userId = await requireUserId();
+  const now = Date.now();
+  const rows = await calendarService.withReminders(userId, new Date(now - 3_600_000).toISOString(), new Date(now + 2 * 86_400_000).toISOString());
+  return rows.map(toCalendarEventInput);
+}
+
+export async function getHolidays(): Promise<Holiday[]> {
+  await requireUserId();
+  try {
+    return await loadHolidays();
+  } catch {
+    return [];
+  }
+}
+
 // --- Mutations ---
 
 export async function createEvent(input: unknown): Promise<ActionResult<unknown>> {
@@ -79,6 +123,17 @@ export async function updateEvent(input: unknown): Promise<ActionResult<unknown>
   if (!event) return { ok: false, error: "Event not found" };
   revalidateCalendar();
   return { ok: true, data: event };
+}
+
+/** Deletes (skip) or restores one occurrence of a repeating event. */
+export async function skipOccurrence(input: unknown): Promise<ActionResult<null>> {
+  const userId = await requireUserId();
+  const parsed = occurrenceSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  const event = await calendarService.skipOccurrence(userId, parsed.data.id, parsed.data.occurrence, parsed.data.skip);
+  if (!event) return { ok: false, error: "Event not found" };
+  revalidateCalendar();
+  return { ok: true, data: null };
 }
 
 export async function moveEvent(input: unknown): Promise<ActionResult<unknown>> {

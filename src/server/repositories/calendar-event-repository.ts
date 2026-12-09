@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, gte, lt, lte, ne } from "drizzle-orm";
+import { and, asc, eq, gt, gte, ilike, isNotNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { calendarEvents } from "@/db/schema";
 import type { EventColor } from "@/db/schema/productivity";
@@ -11,20 +11,38 @@ export interface CalendarEventValues {
   end: string;
   allDay?: boolean;
   color?: EventColor | null;
+  recurrence?: string | null;
+  reminderMinutes?: number | null;
 }
 
 export const calendarEventRepository = {
   // Overlap semantics, not a naive BETWEEN: an event that starts before the visible
-  // range but ends inside it (or spans across it entirely) must still show up.
+  // range but ends inside it (or spans across it entirely) must still show up. A repeating event that
+  // began before the range end may have occurrences inside it; the client expands those.
   findManyByUserInRange(userId: string, start: string, end: string, limit?: number) {
     return db.query.calendarEvents.findMany({
       where: and(
         eq(calendarEvents.userId, userId),
         lte(calendarEvents.startAt, new Date(end)),
-        gte(calendarEvents.endAt, new Date(start))
+        or(gte(calendarEvents.endAt, new Date(start)), isNotNull(calendarEvents.recurrence))
       ),
       orderBy: [asc(calendarEvents.startAt)],
       limit,
+    });
+  },
+
+  // Events with a reminder that may start in [start, end): one-offs by their start, repeating ones
+  // whenever they began before the end.
+  findWithReminders(userId: string, start: string, end: string) {
+    return db.query.calendarEvents.findMany({
+      where: and(
+        eq(calendarEvents.userId, userId),
+        isNotNull(calendarEvents.reminderMinutes),
+        lt(calendarEvents.startAt, new Date(end)),
+        or(gte(calendarEvents.startAt, new Date(start)), isNotNull(calendarEvents.recurrence))
+      ),
+      orderBy: [asc(calendarEvents.startAt)],
+      limit: 200,
     });
   },
 
@@ -41,6 +59,19 @@ export const calendarEventRepository = {
       ),
       orderBy: [asc(calendarEvents.startAt)],
       limit: 3,
+    });
+  },
+
+  // Title, place or notes containing the text. `pattern` is already a LIKE pattern with its
+  // wildcards escaped; see calendarService.search.
+  search(userId: string, pattern: string, limit: number) {
+    return db.query.calendarEvents.findMany({
+      where: and(
+        eq(calendarEvents.userId, userId),
+        or(ilike(calendarEvents.title, pattern), ilike(calendarEvents.location, pattern), ilike(calendarEvents.description, pattern))
+      ),
+      orderBy: [asc(calendarEvents.startAt)],
+      limit,
     });
   },
 
@@ -62,6 +93,8 @@ export const calendarEventRepository = {
         endAt: new Date(values.end),
         allDay: values.allDay ?? false,
         color: values.color ?? null,
+        recurrence: values.recurrence ?? null,
+        reminderMinutes: values.reminderMinutes ?? null,
       })
       .returning()
       .then((rows) => rows[0]);
@@ -78,9 +111,27 @@ export const calendarEventRepository = {
         ...(values.end !== undefined && { endAt: new Date(values.end) }),
         ...(values.allDay !== undefined && { allDay: values.allDay }),
         ...(values.color !== undefined && { color: values.color }),
+        ...(values.recurrence !== undefined && { recurrence: values.recurrence }),
+        ...(values.reminderMinutes !== undefined && { reminderMinutes: values.reminderMinutes }),
         updatedAt: new Date(),
       })
       .where(and(eq(calendarEvents.id, id), eq(calendarEvents.userId, userId)))
+      .returning()
+      .then((rows) => rows[0] ?? null);
+  },
+
+  // One statement, so two quick deletes of different occurrences cannot overwrite each other.
+  setSkipped(id: string, userId: string, occurrence: string, skip: boolean) {
+    const value = sql`to_jsonb(${occurrence}::text)`;
+    return db
+      .update(calendarEvents)
+      .set({
+        exdates: skip
+          ? sql`case when ${calendarEvents.exdates} @> ${value} then ${calendarEvents.exdates} else ${calendarEvents.exdates} || ${value} end`
+          : sql`${calendarEvents.exdates} - ${occurrence}::text`,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(calendarEvents.id, id), eq(calendarEvents.userId, userId), isNotNull(calendarEvents.recurrence)))
       .returning()
       .then((rows) => rows[0] ?? null);
   },

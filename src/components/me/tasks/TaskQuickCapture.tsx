@@ -13,7 +13,8 @@ import type { TaskPriority, TaskRecurrence } from "@/db/schema/productivity";
  * underneath as chips; clicking a chip drops that reading. "More" opens the explicit fields,
  * which win over anything typed.
  */
-export default function TaskQuickCapture({ today }: { today: string }) {
+/** `onSaved` lets a page that does not re-render from the server (the calendar) reload its list. */
+export default function TaskQuickCapture({ today, onSaved }: { today: string; onSaved?: () => void }) {
   const [title, setTitle] = useState("");
   const [more, setMore] = useState(false);
   const [description, setDescription] = useState("");
@@ -66,6 +67,7 @@ export default function TaskQuickCapture({ today }: { today: string }) {
       }
       toast.success(repeat ? `Added · ${recurrenceLabel(repeat, due ?? null).toLowerCase()}` : due ? `Added · due ${dueInfo(due, today).label.toLowerCase()}` : "Task added");
       reset();
+      onSaved?.();
     });
   };
 

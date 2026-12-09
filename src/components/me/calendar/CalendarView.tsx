@@ -7,13 +7,15 @@ import type { EventResizeDoneArg } from "@fullcalendar/interaction";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
+import multiMonthPlugin from "@fullcalendar/multimonth";
 import interactionPlugin from "@fullcalendar/interaction";
 import { FiCheckSquare, FiSquare } from "react-icons/fi";
 import { eventColorHex } from "@/features/calendar/colors";
 import type { EventColor } from "@/db/schema/productivity";
-import type { CalendarTask } from "@/features/calendar/format";
+import { addDays, type CalendarTask } from "@/features/calendar/format";
+import type { Holiday } from "@/features/calendar/holidays";
 
-export type CalendarViewMode = "dayGridMonth" | "timeGridWeek" | "timeGridDay" | "listWeek" | "listDay";
+export type CalendarViewMode = "dayGridMonth" | "timeGridWeek" | "timeGridFourDay" | "timeGridDay" | "multiMonthYear" | "listSchedule" | "listDay";
 
 export interface CalendarEventInput {
   id: string;
@@ -24,6 +26,14 @@ export interface CalendarEventInput {
   end: string;
   allDay: boolean;
   color?: EventColor | null;
+  /** RRULE of a repeating event (see features/calendar/recurrence.ts); null for a one-off. */
+  recurrence?: string | null;
+  /** Starts (ISO) of occurrences deleted one by one. */
+  exdates?: string[];
+  reminderMinutes?: number | null;
+  /** On a drawn occurrence of a repeating event: the stored event's id and this occurrence's start. */
+  seriesId?: string;
+  occurrence?: string;
 }
 
 /** Where on screen something happened, so a popover can open beside it. */
@@ -47,17 +57,25 @@ export interface CalendarViewProps {
   highlightId?: string | null;
   tasks: CalendarTask[];
   initialView: CalendarViewMode;
+  /** Saturday and Sunday columns; off gives a five-day working week. */
+  weekends: boolean;
+  /** Ticked-off tasks stay on the grid, struck through. */
+  showDoneTasks: boolean;
+  /** Public holidays, drawn first in the all-day row; not clickable or draggable. */
+  holidays?: Holiday[];
   onCalendarApi: (api: CalendarApi | null) => void;
   onRangeChange: (range: { start: string; end: string }) => void;
   /** The visible range as FullCalendar words it ("November 2026"), plus the view and its first day. */
-  onViewChange?: (view: { title: string; type: CalendarViewMode; currentStart: Date }) => void;
-  onDateSelect: (selection: { start: string; end: string; allDay: boolean }, at: ScreenPoint) => void;
+  onViewChange?: (view: { title: string; type: CalendarViewMode; currentStart: Date; currentEnd: Date }) => void;
+  /** `at` is null when the pick came from code (the quick-add card re-selecting), not a pointer. */
+  onDateSelect: (selection: { start: string; end: string; allDay: boolean }, at: ScreenPoint | null) => void;
   onEventClick: (eventId: string, at: ScreenPoint) => void;
   onTaskClick: (taskId: string, at: ScreenPoint) => void;
   onEventMove: (move: EventMove, revert: () => void) => void;
 }
 
 const TASK_PREFIX = "task:";
+const HOLIDAY_PREFIX = "holiday:";
 
 function handleMove(arg: EventDropArg | EventResizeDoneArg, onEventMove: CalendarViewProps["onEventMove"]) {
   const { event, oldEvent } = arg;
@@ -106,6 +124,9 @@ const CalendarView = function CalendarView({
   highlightId,
   tasks,
   initialView,
+  weekends,
+  showDoneTasks,
+  holidays = [],
   onCalendarApi,
   onRangeChange,
   onViewChange,
@@ -131,7 +152,7 @@ const CalendarView = function CalendarView({
   return (
     <FullCalendar
       ref={calendarRef}
-      plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
+      plugins={[dayGridPlugin, timeGridPlugin, listPlugin, multiMonthPlugin, interactionPlugin]}
       initialView={initialView}
       headerToolbar={false}
       height={timeGrid ? 760 : "auto"}
@@ -140,28 +161,52 @@ const CalendarView = function CalendarView({
       dayMaxEvents={3}
       nowIndicator
       fixedWeekCount={false}
-      views={{ timeGrid: { dayHeaderFormat: { weekday: "short", day: "numeric" } } }}
+      views={{
+        timeGrid: { dayHeaderFormat: { weekday: "short", day: "numeric" } },
+        timeGridFourDay: { type: "timeGrid", duration: { days: 4 } },
+        // Schedule: a running list from the chosen day, a month at a time.
+        listSchedule: { type: "list", duration: { days: 30 } },
+        multiMonthYear: { multiMonthMaxColumns: 4, multiMonthMinWidth: 210, dayMaxEvents: 1 },
+      }}
+      // Day numbers and headers open that day, as in a paper planner's index.
+      navLinks
+      weekends={weekends}
       selectable
       selectMirror
+      // The picked block stays drawn while the quick-add card (outside the grid) is in use.
+      unselectCancel=".cal-pop"
       editable
       eventStartEditable
       eventDurationEditable
       events={[
-        ...events.map(({ id, title, start, end, allDay, color }) => ({
+        ...events.map(({ id, title, start, end, allDay, color, seriesId }) => ({
           id,
           title,
           start,
           end,
           allDay,
+          // shortcut: an occurrence of a repeating event cannot be dragged; it is edited as a series.
+          // Upgrade with a "this event / all events" choice on drop if moving one occurrence is wanted.
+          ...(seriesId && { editable: false }),
           // A tint of the event colour reads as a label, not a shout; the full colour stays on the edge bar.
           backgroundColor: `color-mix(in srgb, ${eventColorHex(color)} 14%, white)`,
           borderColor: eventColorHex(color),
           extendedProps: { order: 0 },
           classNames: id === highlightId ? ["is-landed"] : [],
         })),
-        // Open dated tasks sit in the all-day row as checklist chips, after the day's events; finished
-        // ones would only crowd the grid (the agenda still shows today's). Moved from Tasks, not dragged here.
-        ...tasks.filter((t) => !t.done).map((t) => ({
+        ...holidays.map((h) => ({
+          id: `${HOLIDAY_PREFIX}${h.date}:${h.title}`,
+          title: h.title,
+          start: h.date,
+          end: h.end,
+          allDay: true,
+          editable: false,
+          classNames: h.observance ? ["cal-holiday", "is-observance"] : ["cal-holiday"],
+          extendedProps: { kind: "holiday", order: -1 },
+        })),
+        // Dated tasks sit in the all-day row as checklist chips, after the day's events. Finished ones
+        // only when asked for ("Show completed tasks"). Moved from Tasks, not dragged here.
+        ...tasks.filter((t) => showDoneTasks || !t.done).map((t) => ({
           id: `${TASK_PREFIX}${t.id}`,
           title: t.title,
           start: t.dueDate,
@@ -172,18 +217,28 @@ const CalendarView = function CalendarView({
         })),
       ]}
       eventContent={renderContent}
+      eventDidMount={(arg) => {
+        // Holiday names are long and the chip truncates them; the full name shows on hover.
+        if (arg.event.id.startsWith(HOLIDAY_PREFIX)) arg.el.title = arg.event.title;
+      }}
       eventOrder="order,start,-duration,allDay,title"
       datesSet={(arg: DatesSetArg) => {
         onRangeChange({ start: arg.startStr, end: arg.endStr });
-        onViewChange?.({ title: arg.view.title, type: arg.view.type as CalendarViewMode, currentStart: arg.view.currentStart });
+        onViewChange?.({ title: arg.view.title, type: arg.view.type as CalendarViewMode, currentStart: arg.view.currentStart, currentEnd: arg.view.currentEnd });
         setTimeGrid(arg.view.type.startsWith("timeGrid"));
       }}
       select={(arg) => {
         // Full instants, never startStr: an all-day selection's startStr is a bare "2027-02-15".
-        onDateSelect({ start: arg.start.toISOString(), end: arg.end.toISOString(), allDay: arg.allDay }, pointFrom(null, arg.jsEvent));
+        onDateSelect({ start: arg.start.toISOString(), end: arg.end.toISOString(), allDay: arg.allDay }, arg.jsEvent ? pointFrom(null, arg.jsEvent) : null);
       }}
       eventClick={(arg: EventClickArg) => {
         arg.jsEvent.preventDefault();
+        // A holiday is a label on the day, so clicking it acts like clicking that day.
+        if (arg.event.id.startsWith(HOLIDAY_PREFIX)) {
+          const start = arg.event.start!;
+          onDateSelect({ start: start.toISOString(), end: addDays(start, 1).toISOString(), allDay: true }, pointFrom(arg.el, arg.jsEvent));
+          return;
+        }
         const at = pointFrom(arg.el, arg.jsEvent);
         if (arg.event.id.startsWith(TASK_PREFIX)) onTaskClick(arg.event.id.slice(TASK_PREFIX.length), at);
         else onEventClick(arg.event.id, at);
