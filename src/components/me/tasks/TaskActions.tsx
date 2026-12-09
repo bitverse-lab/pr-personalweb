@@ -9,24 +9,27 @@ import type { SubtaskDto } from "@/features/tasks/subtask-actions";
 
 export type TaskActionsTask = Omit<DeletableTask, "subtasks"> & { subtasks: SubtaskDto[] };
 
-export default function TaskActions({ task }: { task: TaskActionsTask }) {
+/** onOpen: the list edits in its side panel; without it (board) the dialogs open instead. */
+export default function TaskActions({ task, onOpen }: { task: TaskActionsTask; onOpen?: () => void }) {
   const [detailOpen, setDetailOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
 
   return (
     <>
+      {!onOpen && (
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-primary border-0"
+          onClick={() => setDetailOpen(true)}
+          aria-label="View task details"
+        >
+          <FiEye />
+        </button>
+      )}
       <button
         type="button"
         className="btn btn-sm btn-outline-primary border-0"
-        onClick={() => setDetailOpen(true)}
-        aria-label="View task details"
-      >
-        <FiEye />
-      </button>
-      <button
-        type="button"
-        className="btn btn-sm btn-outline-primary border-0"
-        onClick={() => setEditOpen(true)}
+        onClick={() => (onOpen ? onOpen() : setEditOpen(true))}
         aria-label="Edit task"
       >
         <FiEdit2 />

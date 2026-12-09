@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { FiChevronDown, FiChevronRight } from "react-icons/fi";
+import { FiChevronDown, FiChevronRight, FiPlus } from "react-icons/fi";
 import TaskListItem from "./TaskListItem";
+import TaskQuickCapture from "./TaskQuickCapture";
+import { addDaysTo, type TaskGroupKey } from "@/features/tasks/dates";
 import type { TaskActionsTask } from "./TaskActions";
-import type { TaskGroupKey } from "@/features/tasks/dates";
 import type { TaskStatus } from "@/db/schema/productivity";
 import AnimatedList from "@/components/shared/AnimatedList";
 
@@ -15,12 +16,17 @@ export default function TaskGroups({
   groups,
   today,
   doneOpen,
+  presetTag,
 }: {
   groups: { key: TaskGroupKey; label: string; tasks: Row[] }[];
   today: string;
   doneOpen: boolean;
+  presetTag?: string;
 }) {
   const [showDone, setShowDone] = useState(doneOpen);
+  const [adding, setAdding] = useState<TaskGroupKey | null>(null);
+  // Groups that name one day (or none) can take a new task in place, Todoist-style.
+  const presetFor: Partial<Record<TaskGroupKey, string | undefined>> = { today, tomorrow: addDaysTo(today, 1), nodate: undefined };
 
   return (
     <div className="task-groups">
@@ -50,6 +56,22 @@ export default function TaskGroups({
                 ))}
               </AnimatedList>
             )}
+            {group.key in presetFor &&
+              (adding === group.key ? (
+                <div className="task-add-inline">
+                  <TaskQuickCapture
+                    today={today}
+                    presetDue={presetFor[group.key]}
+                    presetTag={presetTag}
+                    inputId={`task-add-${group.key}`}
+                    onClose={() => setAdding(null)}
+                  />
+                </div>
+              ) : (
+                <button type="button" className="task-add-btn" onClick={() => setAdding(group.key)}>
+                  <FiPlus aria-hidden /> Add task<span className="visually-hidden"> to {group.label}</span>
+                </button>
+              ))}
           </section>
         );
       })}

@@ -1348,38 +1348,99 @@ $cal-tasks-w: 320px;
 .cal-skeleton-ev { width: 85%; height: 16px; }
 
 // ---------------------------------------------------------------------------
-// Tasks: summary tiles, smart capture, grouped list, due menu, board.
+// Tasks: lists sidebar, smart capture, grouped list, details panel, due menu, board.
 // ---------------------------------------------------------------------------
 $task-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-// ---- Summary ----
-.task-summary {
+// ---- App layout: lists sidebar, the list, the task's details (Todoist + TickTick) ----
+$task-side-w: 232px;
+$task-detail-w: 360px;
+.task-app {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 16px;
-    @media (max-width: 767.98px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    grid-template-columns: $task-side-w minmax(0, 1fr);
+    grid-template-areas: "side main";
+    min-height: 480px;
+    overflow: hidden; // the narrow-screen details drawer slides inside the card
 }
-.task-summary-tile {
+.task-side { grid-area: side; padding: 16px 10px; border-right: 1px solid rgba($dark, 0.07); }
+.task-main { grid-area: main; min-width: 0; padding: 4px 20px 20px; }
+.task-detail { grid-area: detail; padding: 4px 16px 20px; overflow-y: auto; }
+@media (min-width: 1200px) {
+    .task-app.is-detail-open { grid-template-columns: $task-side-w minmax(0, 1fr) $task-detail-w; grid-template-areas: "side main detail"; }
+    .task-detail { border-left: 1px solid rgba($dark, 0.07); }
+    .task-scrim { display: none; }
+}
+@media (max-width: 1199.98px) {
+    .task-detail {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 20;
+        width: min(380px, 92%);
+        background: $white;
+        box-shadow: 0 18px 48px -16px rgba($dark, 0.32);
+        animation: task-drawer-in 0.25s $task-ease;
+    }
+    .task-scrim { position: absolute; inset: 0; z-index: 19; background: rgba($dark, 0.18); }
+}
+@keyframes task-drawer-in { from { transform: translateX(40px); opacity: 0; } }
+// Phones and small tablets: the lists become a scrolling row of pills above the list.
+@media (max-width: 991.98px) {
+    .task-app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "main"; }
+    .task-side { display: flex; gap: 6px; padding: 12px; overflow-x: auto; border-right: 0; border-bottom: 1px solid rgba($dark, 0.07); }
+    .task-side .task-nav { display: flex; gap: 6px; }
+    .task-side-h { display: none; }
+    .task-nav-item { white-space: nowrap; border: 1px solid rgba($dark, 0.1); border-radius: 999px !important; padding: 5px 12px !important; }
+    .task-main { padding: 4px 12px 16px; }
+}
+
+.task-nav { list-style: none; margin: 0; padding: 0; }
+.task-nav-item {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 14px 16px;
-    border-radius: 14px;
-    background: $white;
-    border: 1px solid rgba($dark, 0.05);
-    box-shadow: 0 1px 2px rgba($dark, 0.04);
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
     color: $dark;
+    font-size: 14px;
     text-decoration: none;
-    transition: transform 0.18s $task-ease, box-shadow 0.18s $task-ease;
-    &:is(a):hover { transform: translateY(-1px); box-shadow: 0 8px 20px -12px rgba($dark, 0.25); color: $dark; }
+    transition: background-color 0.15s ease;
+    &:hover { background: rgba($dark, 0.05); color: $dark; }
+    &.is-active { background: var(--app-primary-soft); color: var(--app-on-primary-soft); font-weight: 600; }
 }
-.task-summary-n { font-size: 26px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.task-summary-l { font-size: 13px; color: $a11y-muted; }
-.task-summary-tile--overdue:not(.is-zero) .task-summary-n { color: $a11y-danger; }
-.task-summary-tile--today:not(.is-zero) .task-summary-n { color: $primary; }
-.task-summary-tile--done:not(.is-zero) .task-summary-n { color: $a11y-success; }
-.task-summary-tile.is-zero .task-summary-n { color: rgba($dark, 0.35); }
+.task-nav-icon { flex: none; font-size: 16px; color: $a11y-muted; }
+.task-nav-icon--today { color: $a11y-warning; }
+.task-nav-icon--upcoming { color: $primary; }
+.task-nav-icon--done { color: $a11y-success; }
+.task-nav-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.task-nav-count { font-size: 12px; color: $a11y-muted; font-variant-numeric: tabular-nums; &.is-alert { color: $a11y-danger; font-weight: 600; } }
+.task-side-h { margin: 18px 0 4px 10px; font-size: 12px !important; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: $a11y-muted; }
+
+.task-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 61px; margin-bottom: 8px; }
+.task-head-title { flex: 1 1 auto; margin: 0; font-size: 20px !important; font-weight: 600; color: $dark; }
+.task-head-tag { color: $a11y-muted; font-weight: 500; }
+
+.task-detail-head { display: flex; align-items: center; gap: 4px; min-height: 57px; margin-bottom: 8px; border-bottom: 1px solid rgba($dark, 0.07); }
+.task-detail-h { flex: 1 1 auto; margin: 0; font-size: 16px !important; font-weight: 600; color: $dark; }
+
+// "+ Add task" at the foot of a group; opens the same smart capture in place.
+.task-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    padding: 6px 4px;
+    border: 0;
+    background: none;
+    color: $a11y-muted;
+    font-size: 14px;
+    svg { color: $primary; }
+    &:hover { color: $primary; }
+}
+.task-add-inline { margin-top: 8px; padding: 10px; border: 1px solid rgba($dark, 0.1); border-radius: 12px; }
+.task-capture--inline .task-capture-row .form-control, .task-capture--inline .task-capture-row .btn { height: 38px; }
 
 // ---- Capture ----
 .task-capture-row { display: flex; align-items: center; gap: 8px; position: relative; }
@@ -1427,7 +1488,6 @@ $task-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     @media (max-width: 767.98px) { grid-template-columns: 1fr 1fr; .task-capture-notes { grid-column: 1 / -1; } }
 }
 
-.task-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
 .task-filter-note { margin: 12px 0 0; font-size: 13px; color: $a11y-muted; }
 
 // ---- Groups ----
@@ -1468,6 +1528,8 @@ $task-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 .task-row-body { flex: 1 1 auto; min-width: 0; }
 .task-title { display: block; color: $dark; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; background: linear-gradient(currentColor, currentColor) 0 55% / 0 1px no-repeat; transition: color 0.25s ease, background-size 0.3s $task-ease; }
 .task-row.is-done .task-title { color: $a11y-muted; background-size: 100% 1px; }
+// In the list the title is the button that opens the details panel.
+button.task-title { width: 100%; padding: 0; border: 0; background-color: transparent; text-align: left; cursor: pointer; &:hover { color: $primary; } }
 .task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 3px; font-size: 12.5px; }
 .task-row-subs { padding: 0 4px 10px 40px; }
 .task-row-actions { display: flex; gap: 2px; opacity: 0; transition: opacity 0.15s ease; }
@@ -1489,6 +1551,10 @@ $task-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s $task-ease;
     &:hover { border-color: $primary; }
     &:checked { background-color: $a11y-success; border-color: $a11y-success; animation: task-pop 0.35s $task-ease; }
+    // Priority rings the circle (Todoist); the flag beside the title says it in words too.
+    &.task-check--high:not(:checked) { border: 2px solid $a11y-danger; background-color: rgba($a11y-danger, 0.08); }
+    &.task-check--medium:not(:checked) { border: 2px solid $a11y-warning; background-color: rgba($a11y-warning, 0.08); }
+    &.task-check--low:not(:checked) { border: 2px solid $primary; background-color: rgba($primary, 0.06); }
 }
 @keyframes task-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 

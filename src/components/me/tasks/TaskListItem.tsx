@@ -9,6 +9,7 @@ import SubtaskProgress from "./SubtaskProgress";
 import SubtaskToggleList, { useSubtaskItems } from "./SubtaskToggleList";
 import DueMenu from "./DueMenu";
 import { PriorityFlag, RepeatBadge } from "./TaskMeta";
+import { useOpenTask } from "./TaskDetailPanel";
 import type { TaskStatus } from "@/db/schema/productivity";
 
 /**
@@ -19,20 +20,23 @@ export default function TaskListItem({ task, today }: { task: TaskActionsTask & 
   const [expanded, setExpanded] = useState(false);
   const [done, setDone] = useState(task.status === "done");
   const { items, toggle } = useSubtaskItems(task.subtasks);
+  const openTask = useOpenTask();
   useEffect(() => setDone(task.status === "done"), [task.status]);
 
   return (
     <li className={`task-row${done ? " is-done" : ""}`}>
       <div className="task-row-main">
-        <TaskCheckbox taskId={task.id} status={task.status} title={task.title} onChange={setDone} />
+        <TaskCheckbox taskId={task.id} status={task.status} title={task.title} priority={task.priority} onChange={setDone} />
         <div className="task-row-body">
-          <span className="task-title">{task.title}</span>
+          <button type="button" className="task-title" onClick={() => openTask(task.id)} title="Open details">
+            {task.title}
+          </button>
           <div className="task-meta">
             <DueMenu taskId={task.id} due={task.dueDate} today={today} done={done} />
             {task.recurrence && <RepeatBadge rule={task.recurrence} due={task.dueDate} />}
             {task.priority && <PriorityFlag priority={task.priority} />}
             {task.tags.map((tag) => (
-              <Link key={tag} href={`/me/tasks?q=${encodeURIComponent(tag)}`} className="task-tag" title={`Show tasks tagged ${tag}`}>
+              <Link key={tag} href={`/me/tasks?tag=${encodeURIComponent(tag)}`} className="task-tag" title={`Show tasks tagged ${tag}`}>
                 #{tag}
               </Link>
             ))}
@@ -57,7 +61,7 @@ export default function TaskListItem({ task, today }: { task: TaskActionsTask & 
           </div>
         </div>
         <div className="task-row-actions">
-          <TaskActions task={task} />
+          <TaskActions task={task} onOpen={() => openTask(task.id)} />
         </div>
       </div>
       {expanded && items.length > 0 && (
