@@ -22,10 +22,10 @@ import {
   FiUser,
   FiShield,
   FiDatabase,
-  FiMenu,
   FiSearch,
   FiX,
   FiLogOut,
+  FiGrid,
 } from "react-icons/fi";
 
 interface NavItem {
@@ -92,6 +92,17 @@ function isActive(pathname: string, href: string): boolean {
   return href === "/me" ? pathname === "/me" : pathname.startsWith(href);
 }
 
+const ALL_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+
+// Phones get an app-style bottom bar: the four places used daily, plus "More" for the rest.
+const BOTTOM_ITEMS = ["/me", "/me/tasks", "/me/calendar", "/me/health"].map((href) => ALL_ITEMS.find((i) => i.href === href)!);
+
+// The longest matching href names the page, so /me/settings/profile reads "Profile", not "Settings".
+function pageTitle(pathname: string): string {
+  const match = ALL_ITEMS.filter((i) => isActive(pathname, i.href)).sort((a, b) => b.href.length - a.href.length)[0];
+  return match?.label ?? "Personal OS";
+}
+
 function SearchButton({ onOpen }: { onOpen?: () => void }) {
   return (
     <button
@@ -103,7 +114,7 @@ function SearchButton({ onOpen }: { onOpen?: () => void }) {
       }}
       aria-label="Search and commands (Ctrl+K)"
     >
-      <FiSearch aria-hidden /> <span className="flex-grow-1">Search…</span> <kbd className="small">Ctrl K</kbd>
+      <FiSearch aria-hidden /> <span className="flex-grow-1">Search…</span> <kbd className="small d-none d-lg-inline">Ctrl K</kbd>
     </button>
   );
 }
@@ -166,9 +177,30 @@ export default function MeSidebar({ user, signOutAction, unreadMessages = 0 }: M
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
     document.addEventListener("keydown", onKey);
-    document.querySelector<HTMLElement>(".me-drawer a")?.focus();
+    // The close button, not the first link: a focused link reads as the selected section.
+    document.querySelector<HTMLElement>(".me-drawer .me-icon-btn")?.focus();
     return () => document.removeEventListener("keydown", onKey);
   }, [isOpen]);
+
+  // Large-title pattern: the page's own h1 is the title; the app bar shows one only once that h1
+  // has scrolled under it. Pages render late (loading.tsx, streaming), hence the mutation observer.
+  const [showTitle, setShowTitle] = useState(false);
+  useEffect(() => {
+    const main = document.getElementById("me-main");
+    if (!main) return;
+    const update = () => {
+      const h1 = main.querySelector("h1");
+      setShowTitle(!h1 || h1.getBoundingClientRect().bottom < 56);
+    };
+    update();
+    const mo = new MutationObserver(update);
+    mo.observe(main, { childList: true, subtree: true });
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      mo.disconnect();
+      window.removeEventListener("scroll", update);
+    };
+  }, [pathname]);
 
   return (
     <>
@@ -181,30 +213,49 @@ export default function MeSidebar({ user, signOutAction, unreadMessages = 0 }: M
         <UserFooter user={user} signOutAction={signOutAction} />
       </aside>
 
-      <header className="me-topbar d-lg-none d-flex align-items-center justify-content-between px-3">
-        <span className="me-sidebar-brand mb-0">Personal OS</span>
-        <span className="d-flex gap-2">
-          <button type="button" className="btn btn-sm btn-outline-primary" aria-label="Search and commands" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}>
-            <FiSearch />
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-primary"
-            onClick={() => setIsOpen((open) => !open)}
-            aria-label={isOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isOpen}
-          >
-            {isOpen ? <FiX /> : <FiMenu />}
-          </button>
-        </span>
+      <header className="me-topbar d-lg-none">
+        <div className={`me-topbar-title${showTitle ? "" : " is-hidden"}`}>{pageTitle(pathname)}</div>
+        <button type="button" className="me-icon-btn" aria-label="Search and commands" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}>
+          <FiSearch aria-hidden />
+        </button>
       </header>
+
+      <nav className="me-bottom-nav d-lg-none" aria-label="Main navigation">
+        {BOTTOM_ITEMS.map((item) => (
+          <Link key={item.href} href={item.href} className="me-bottom-link" aria-current={isActive(pathname, item.href) ? "page" : undefined}>
+            <span className="me-bottom-icon"><item.icon aria-hidden /></span>
+            {item.label}
+          </Link>
+        ))}
+        <button
+          type="button"
+          className="me-bottom-link"
+          aria-current={!isOpen && !BOTTOM_ITEMS.some((i) => isActive(pathname, i.href)) ? "page" : undefined}
+          aria-expanded={isOpen}
+          aria-label={unreadMessages > 0 ? `More, ${unreadMessages} unread message${unreadMessages === 1 ? "" : "s"}` : "More"}
+          onClick={() => setIsOpen((open) => !open)}
+        >
+          <span className="me-bottom-icon">
+            <FiGrid aria-hidden />
+            {unreadMessages > 0 && <span className="me-bottom-dot" aria-hidden />}
+          </span>
+          More
+        </button>
+      </nav>
 
       {isOpen && (
         <>
           <div role="presentation" className="me-drawer-backdrop d-lg-none" onClick={() => setIsOpen(false)} />
           <aside className="me-drawer d-lg-none d-flex flex-column" role="dialog" aria-modal="true" aria-label="Navigation menu">
-            <div className="me-sidebar-brand">Personal OS</div>
-            <nav aria-label="Main navigation" className="flex-grow-1 overflow-auto">
+            <div className="me-drawer-handle" aria-hidden />
+            <div className="d-flex align-items-center justify-content-between mb-2">
+              <div className="me-sidebar-brand pb-0">Personal OS</div>
+              <button type="button" className="me-icon-btn" aria-label="Close menu" onClick={() => setIsOpen(false)}>
+                <FiX aria-hidden />
+              </button>
+            </div>
+            <SearchButton onOpen={() => setIsOpen(false)} />
+            <nav aria-label="All sections" className="flex-grow-1 overflow-auto">
               <NavLinks pathname={pathname} onNavigate={() => setIsOpen(false)} unread={unreadMessages} />
             </nav>
             <UserFooter user={user} signOutAction={signOutAction} />

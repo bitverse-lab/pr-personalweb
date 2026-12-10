@@ -40,7 +40,7 @@ export default function RestTimer({
       className="card shadow"
       role="timer"
       aria-live="off"
-      style={{ position: "fixed", bottom: 16, left: "50%", transform: "translateX(-50%)", zIndex: 1040, width: "min(440px, calc(100vw - 32px))" }}
+      style={{ position: "fixed", bottom: "calc(16px + var(--me-bottom-nav-h, 0px))", left: "50%", transform: "translateX(-50%)", zIndex: 1040, width: "min(440px, calc(100vw - 32px))" }}
     >
       <div className="card-body py-2 d-flex align-items-center gap-2 flex-wrap justify-content-center">
         <strong className={finished ? "text-success" : ""} style={{ fontSize: 22, minWidth: 64, fontVariantNumeric: "tabular-nums" }}>

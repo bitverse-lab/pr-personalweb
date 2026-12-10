@@ -74,10 +74,14 @@ Layout: `src/db/schema/`, `src/server/repositories/`, `src/server/services/`,
 
 ## Design constraint
 
-The visual design is the Fronter Bootstrap template, chosen at the start of the project and
-**fixed**. The workspace deliberately reuses the public site's tokens so `/me` reads as the
-same site, not a separate admin panel. Do not introduce another design system, a CSS framework,
-a component library, or a redesign. Polish within the template.
+The structure is the Fronter Bootstrap template: Bootstrap 5 grid and components, the template
+SCSS, and shared tokens so `/me` reads as the same site, not a separate admin panel. Do not
+introduce another design system, CSS framework or component library.
+
+Since 2026-12-10 the owner allows changing the **visual identity** inside that structure (fonts,
+palette, radii, shadows, dark mode, motion) by editing tokens, and an **app-style shell on phones**
+for `/me` (top app bar, bottom navigation, bottom sheets, FABs; Material 3 patterns). Desktop keeps
+the sidebar layout. Change identity through tokens, never per-component hex values.
 
 `Fronter_ReactJs/` is the purchased template kept locally as reference only. It is
 git-ignored and must not be committed or redistributed.
