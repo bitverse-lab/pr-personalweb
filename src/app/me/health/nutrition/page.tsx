@@ -24,8 +24,10 @@ export default async function NutritionPage({ searchParams }: { searchParams: Pr
         <div className="col-lg-4">
           <WaterTracker date={day.date} totalMl={day.waterMl} targetMl={day.targets.waterMl} entries={day.waterEntries} />
           <div className="card rounded shadow-sm">
+            <div className="card-header">
+              <h6 className="card-title">14 hari terakhir</h6>
+            </div>
             <div className="card-body">
-              <h6 className="mb-2">14 hari terakhir</h6>
               <CalorieHistoryChart data={day.history} target={day.targets.calories} />
             </div>
           </div>

@@ -28,8 +28,10 @@ export default async function DataSettingsPage() {
       </div>
 
       <div className="card rounded shadow-sm mb-3">
+        <div className="card-header">
+          <h6 className="card-title">Apa yang tersimpan</h6>
+        </div>
         <div className="card-body">
-          <h6 className="mb-3">Apa yang tersimpan</h6>
           <div className="table-responsive">
             <table className="table table-sm align-middle mb-0">
               <thead>

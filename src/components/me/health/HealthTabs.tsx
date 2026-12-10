@@ -15,14 +15,14 @@ const TABS = [
 export default function HealthTabs() {
   const pathname = usePathname();
   return (
-    <nav className="nav nav-pills flex-nowrap overflow-auto mb-4 pb-1" aria-label="Bagian kesehatan">
+    <nav className="nav me-tabs flex-nowrap overflow-auto mb-4" aria-label="Bagian kesehatan">
       {TABS.map((tab) => {
         const active = tab.exact ? pathname === tab.href : pathname.startsWith(tab.href);
         return (
           <Link
             key={tab.href}
             href={tab.href}
-            className={`nav-link text-nowrap ${active ? "active" : "text-dark"}`}
+            className={`nav-link text-nowrap${active ? " active" : ""}`}
             aria-current={active ? "page" : undefined}
           >
             {tab.label}

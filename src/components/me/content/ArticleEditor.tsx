@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import MeCrumbs from "@/components/me/MeCrumbs";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { FiArchive, FiArrowLeft, FiCheck, FiCircle, FiExternalLink, FiGlobe, FiLoader, FiAlertCircle, FiRotateCw, FiTrash2 } from "react-icons/fi";
+import { FiArchive, FiCheck, FiCircle, FiExternalLink, FiGlobe, FiLoader, FiAlertCircle, FiRotateCw, FiTrash2 } from "react-icons/fi";
 import { useRouter } from "next/navigation";
 import { deleteArticle, restoreArticle, saveArticle, setArticleStatus } from "@/features/content/article-actions";
 import { countWords, docToPlainText, readingMinutes, slugify } from "@/features/content/richtext";
@@ -167,9 +168,7 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
     <>
       <h1 className="visually-hidden">Ubah artikel: {title.trim() || "Tanpa judul"}</h1>
       <div className="art-topbar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <Link href="/me/articles" className="text-muted small d-inline-flex align-items-center gap-1">
-          <FiArrowLeft /> Semua artikel
-        </Link>
+        <MeCrumbs trail={[{ href: "/me/articles", label: "Artikel" }]} current={title.trim() || "Tanpa judul"} />
         <div className="d-flex align-items-center gap-3">
           <span title="Ctrl+S langsung menyimpan">
             <SaveIndicator status={saveStatus} error={error} savedAt={savedAt} onRetry={() => void flush()} />
@@ -246,11 +245,11 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
 
         <div className="col-lg-4">
           <div className="card rounded shadow-sm mb-3">
+            <div className="card-header flex-wrap">
+              <h6 className="card-title">Penerbitan</h6>
+              <ArticleStatusBadge status={status} />
+            </div>
             <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center mb-3">
-                <h6 className="mb-0">Penerbitan</h6>
-                <ArticleStatusBadge status={status} />
-              </div>
               {status !== "published" && (
                 <ul className="list-unstyled small mb-3 art-checklist" aria-label="Sebelum terbit">
                   {checklist.map((c) => (
@@ -300,8 +299,10 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
           </div>
 
           <div className="card rounded shadow-sm">
+            <div className="card-header">
+              <h6 className="card-title">Detail</h6>
+            </div>
             <div className="card-body">
-              <h6 className="mb-3">Detail</h6>
               <div className="mb-3">
                 <label className="form-label small mb-1" htmlFor="article-slug">Slug URL</label>
                 <div className="input-group input-group-sm has-validation">

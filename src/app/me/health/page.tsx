@@ -15,13 +15,13 @@ function TrendCard({ title, href, children }: { title: string; href: string; chi
   return (
     <div className="col-lg-4">
       <div className="card rounded shadow-sm h-100">
+        <div className="card-header flex-wrap">
+          <h3 className="card-title health-card-h">{title}</h3>
+          <Link href={href} className="small d-inline-flex align-items-center gap-1">
+            Detail <FiArrowRight aria-hidden />
+          </Link>
+        </div>
         <div className="card-body">
-          <div className="d-flex justify-content-between align-items-center mb-2">
-            <h3 className="health-card-h">{title}</h3>
-            <Link href={href} className="small d-inline-flex align-items-center gap-1">
-              Detail <FiArrowRight aria-hidden />
-            </Link>
-          </div>
           {children}
         </div>
       </div>
@@ -60,11 +60,11 @@ export default async function HealthPage() {
       )}
 
       <section className="card rounded shadow-sm mb-4" aria-labelledby="today-h">
+        <div className="card-header flex-wrap gap-2">
+          <h2 id="today-h" className="card-title health-today-h">Hari ini</h2>
+          <span className="text-muted small">{fmtDate(today, { weekday: "long", month: "long", day: "numeric" })}</span>
+        </div>
         <div className="card-body">
-          <div className="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
-            <h2 id="today-h" className="health-today-h">Hari ini</h2>
-            <span className="text-muted small">{fmtDate(today, { weekday: "long", month: "long", day: "numeric" })}</span>
-          </div>
           <TodayRings
             rings={[
               {

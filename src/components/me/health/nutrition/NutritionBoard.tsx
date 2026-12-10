@@ -93,18 +93,18 @@ export default function NutritionBoard({
         {meals.map((meal) => (
           <div className="col-12 col-xl-6" key={meal.mealType}>
             <div className="card rounded shadow-sm h-100">
-              <div className="card-body">
-                <div className="d-flex justify-content-between align-items-center mb-2">
-                  <div>
-                    <h6 className="mb-0">{MEAL_LABEL[meal.mealType]}</h6>
-                    <span className="text-muted small">
-                      {meal.totals.calories} kkal · P {meal.totals.protein} · K {meal.totals.carbs} · L {meal.totals.fat}
-                    </span>
-                  </div>
-                  <button type="button" className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" onClick={() => setAdding(meal.mealType)}>
-                    <FiPlus /> Tambah makanan
-                  </button>
+              <div className="card-header flex-wrap">
+                <div>
+                  <h6 className="card-title">{MEAL_LABEL[meal.mealType]}</h6>
+                  <span className="text-muted small">
+                    {meal.totals.calories} kkal · P {meal.totals.protein} · K {meal.totals.carbs} · L {meal.totals.fat}
+                  </span>
                 </div>
+                <button type="button" className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" onClick={() => setAdding(meal.mealType)}>
+                  <FiPlus /> Tambah makanan
+                </button>
+              </div>
+              <div className="card-body">
                 {meal.items.length === 0 ? (
                   <p className="text-muted small mb-0">Belum ada catatan.</p>
                 ) : (

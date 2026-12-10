@@ -78,8 +78,10 @@ export default function GoalsForm({ initial, currentWeightKg, today }: { initial
   return (
     <form onSubmit={submit}>
       <div className="card rounded shadow-sm mb-4">
+        <div className="card-header">
+          <h6 className="card-title">Tentang kamu</h6>
+        </div>
         <div className="card-body">
-          <h6 className="mb-3">Tentang kamu</h6>
           <div className="row g-3">
             {field("Tinggi (cm)", "heightCm", { type: "number", step: "0.1", min: 80, max: 260 })}
             <div className="col-6 col-md-4">
@@ -104,8 +106,10 @@ export default function GoalsForm({ initial, currentWeightKg, today }: { initial
       </div>
 
       <div className="card rounded shadow-sm mb-4">
+        <div className="card-header">
+          <h6 className="card-title">Target berat</h6>
+        </div>
         <div className="card-body">
-          <h6 className="mb-3">Target berat</h6>
           <div className="row g-3">
             <div className="col-6 col-md-4">
               <label className="form-label small mb-1" htmlFor="g-goal">Target</label>
@@ -122,15 +126,15 @@ export default function GoalsForm({ initial, currentWeightKg, today }: { initial
       </div>
 
       <div className="card rounded shadow-sm mb-4">
+        <div className="card-header flex-wrap gap-2">
+          <h6 className="card-title">Target harian</h6>
+          {estimate && (
+            <button type="button" className="btn btn-sm btn-outline-primary" onClick={applySuggestion}>
+              Pakai saran
+            </button>
+          )}
+        </div>
         <div className="card-body">
-          <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-            <h6 className="mb-0">Target harian</h6>
-            {estimate && (
-              <button type="button" className="btn btn-sm btn-outline-primary" onClick={applySuggestion}>
-                Pakai saran
-              </button>
-            )}
-          </div>
           {estimate ? (
             <p className="small text-muted">
               Berdasarkan {currentWeightKg} kg: BMR <strong>{estimate.bmr}</strong> kkal, pemeliharaan (TDEE) <strong>{estimate.tdee}</strong> kkal. Saran:{" "}

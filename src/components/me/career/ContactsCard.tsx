@@ -93,13 +93,13 @@ export default function ContactsCard({ applicationId, contacts }: { applicationI
 
   return (
     <div className="card rounded shadow-sm mb-3">
+      <div className="card-header flex-wrap">
+        <h6 className="card-title">Kontak</h6>
+        <button type="button" className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1" onClick={() => setOpen(true)}>
+          <FiUserPlus /> Tambah
+        </button>
+      </div>
       <div className="card-body">
-        <div className="d-flex align-items-center justify-content-between mb-2">
-          <h6 className="mb-0">Kontak</h6>
-          <button type="button" className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1" onClick={() => setOpen(true)}>
-            <FiUserPlus /> Tambah
-          </button>
-        </div>
         {contacts.length === 0 ? (
           <p className="text-muted small mb-0">Rekruter dan pewawancara yang kamu hubungi akan muncul di sini.</p>
         ) : (

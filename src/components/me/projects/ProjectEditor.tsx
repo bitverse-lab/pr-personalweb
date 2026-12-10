@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import MeCrumbs from "@/components/me/MeCrumbs";
 import { Fragment, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { FiArchive, FiArrowLeft, FiExternalLink, FiGlobe, FiPlus, FiTrash2, FiX } from "react-icons/fi";
+import { FiArchive, FiExternalLink, FiGlobe, FiPlus, FiTrash2, FiX } from "react-icons/fi";
 import { deleteProject, restoreProject, saveProject, setProjectFeatured, setProjectStatus } from "@/features/projects/actions";
 import { EMPTY_DOC, docToPlainText, slugify } from "@/features/content/richtext";
 import { coverage, pickDoc, pickText } from "@/features/content/translations";
@@ -165,9 +166,7 @@ export default function ProjectEditor({ project, categorySuggestions, techSugges
     <>
       <h1 className="visually-hidden">Ubah proyek: {title.trim() || "Proyek tanpa judul"}</h1>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <Link href="/me/projects" className="text-muted small d-inline-flex align-items-center gap-1">
-          <FiArrowLeft /> Semua proyek
-        </Link>
+        <MeCrumbs trail={[{ href: "/me/projects", label: "Proyek" }]} current={title.trim() || "Proyek tanpa judul"} />
         <div className="d-flex align-items-center gap-3">
           <span title="Ctrl+S langsung menyimpan">
             <SaveIndicator status={saveStatus} error={error} savedAt={savedAt} onRetry={() => void flush()} />
@@ -270,8 +269,10 @@ export default function ProjectEditor({ project, categorySuggestions, techSugges
                   </div>
                 </div>
                 <div className="card rounded shadow-sm mb-3">
+                  <div className="card-header">
+                    <h6 className="card-title">Studi kasus (Indonesia)</h6>
+                  </div>
                   <div className="card-body">
-                    <h6 className="mb-2">Studi kasus (Indonesia)</h6>
                     <p className="text-muted small">Kosongkan untuk menampilkan studi kasus bahasa Inggris di /id.</p>
                     <RichEditor initial={project.translations.id?.content ?? EMPTY_DOC} onChange={setIdDoc} placeholder="Apa masalahnya, dan bagaimana Anda menyelesaikannya?" minHeight={320} />
                   </div>
@@ -290,16 +291,20 @@ export default function ProjectEditor({ project, categorySuggestions, techSugges
               </div>
 
               <div className="card rounded shadow-sm mb-3">
+                <div className="card-header">
+                  <h6 className="card-title">Studi kasus</h6>
+                </div>
                 <div className="card-body">
-                  <h6 className="mb-2">Studi kasus</h6>
                   <p className="text-muted small">Jelaskan masalah, pendekatan, arsitektur, dan hasilnya. Judul, daftar, blok kode, dan gambar bisa dipakai.</p>
                   <RichEditor initial={project.content} onChange={setDoc} placeholder="Apa masalahnya, dan bagaimana kamu menyelesaikannya?" minHeight={320} />
                 </div>
               </div>
 
               <div className="card rounded shadow-sm">
+                <div className="card-header">
+                  <h6 className="card-title">Gambar</h6>
+                </div>
                 <div className="card-body">
-                  <h6 className="mb-3">Gambar</h6>
                   <GalleryEditor items={gallery} coverMediaId={coverMediaId} onChange={setGallery} onCoverChange={setCoverMediaId} />
                 </div>
               </div>
@@ -309,11 +314,11 @@ export default function ProjectEditor({ project, categorySuggestions, techSugges
 
         {!preview && <div className="col-lg-4">
           <div className="card rounded shadow-sm mb-3">
+            <div className="card-header flex-wrap">
+              <h6 className="card-title">Penerbitan</h6>
+              <ArticleStatusBadge status={status} />
+            </div>
             <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center mb-3">
-                <h6 className="mb-0">Penerbitan</h6>
-                <ArticleStatusBadge status={status} />
-              </div>
               <div className="d-grid gap-2">
                 {status !== "published" ? (
                   <button type="button" className="btn btn-primary d-inline-flex align-items-center justify-content-center gap-1" disabled={isPending} onClick={() => changeStatus("published")}>
@@ -344,8 +349,10 @@ export default function ProjectEditor({ project, categorySuggestions, techSugges
           </div>
 
           <div className="card rounded shadow-sm mb-3">
+            <div className="card-header">
+              <h6 className="card-title">Detail</h6>
+            </div>
             <div className="card-body">
-              <h6 className="mb-3">Detail</h6>
               <div className="mb-3">
                 <label className="form-label small mb-1" htmlFor="p-slug">Slug URL</label>
                 <div className="input-group input-group-sm has-validation">
@@ -385,13 +392,13 @@ export default function ProjectEditor({ project, categorySuggestions, techSugges
           </div>
 
           <div className="card rounded shadow-sm">
+            <div className="card-header flex-wrap">
+              <h6 className="card-title">Tautan</h6>
+              <button type="button" className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" disabled={links.length >= 8} onClick={() => setLinks([...links, { label: "", url: "" }])}>
+                <FiPlus /> Tambah
+              </button>
+            </div>
             <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center mb-2">
-                <h6 className="mb-0">Tautan</h6>
-                <button type="button" className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" disabled={links.length >= 8} onClick={() => setLinks([...links, { label: "", url: "" }])}>
-                  <FiPlus /> Tambah
-                </button>
-              </div>
               {links.length === 0 && <p className="text-muted small mb-0">Demo, kode sumber, studi kasus, video… (hanya http/https)</p>}
               {links.map((l, i) => (
                 <div className="d-flex gap-1 mb-2" key={i}>

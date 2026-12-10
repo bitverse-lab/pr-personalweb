@@ -32,7 +32,7 @@ test("a rejected reading goes back into the title", async ({ ownerPage: page }) 
   await page.goto("/me/tasks");
   const input = page.getByLabel("Tugas baru");
   await input.fill(`E2E · Next ${tag} friday #e2e`);
-  await page.locator(".task-chips").getByRole("button", { name: /Jum/ }).click();
+  await page.locator(".task-chips").getByRole("button", { name: /Jum|Besok/ }).click(); // Friday reads "Besok" on a Thursday
   await input.press("Enter");
   await expect(row(page, `E2E · Next ${tag} friday`)).toBeVisible(SLOW);
 });

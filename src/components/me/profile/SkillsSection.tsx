@@ -86,11 +86,11 @@ export default function SkillsSection({ items }: { items: Skill[] }) {
 
   return (
     <div className="card rounded shadow-sm">
+      <div className="card-header flex-wrap">
+        <h6 className="card-title">Keahlian</h6>
+        <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={() => setEditing("new")}><FiPlus /> Tambah</button>
+      </div>
       <div className="card-body">
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <h6 className="mb-0">Keahlian</h6>
-          <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={() => setEditing("new")}><FiPlus /> Tambah</button>
-        </div>
         {list.length === 0 ? (
           <EmptyState icon={FiStar} title="Belum ada keahlian" description="Keahlian dikelompokkan menurut kategorinya (layer) di situs publik dan CV. Tingkat kemahiran tetap pribadi." />
         ) : (

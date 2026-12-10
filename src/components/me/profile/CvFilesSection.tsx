@@ -59,8 +59,10 @@ export default function CvFilesSection({ files }: { files: CvFileDto[] }) {
 
   return (
     <div className="card rounded shadow-sm">
+      <div className="card-header">
+        <h6 className="card-title">File CV</h6>
+      </div>
       <div className="card-body">
-        <h6 className="mb-1">File CV</h6>
         <p className="text-muted small mb-3">
           Unggah PDF untuk setiap jenis pekerjaan yang kamu lamar. Pengunjung mengunduhnya di <code>/cv</code>, dan link <code>/for/&lt;role&gt;</code> memberikan yang sesuai. Siapa pun bisa mengunduhnya, jadi jangan cantumkan yang harus tetap pribadi, seperti nomor telepon atau alamat rumah.
         </p>

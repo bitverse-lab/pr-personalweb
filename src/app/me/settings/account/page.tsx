@@ -36,8 +36,10 @@ export default async function AccountSettingsPage() {
       <div className="row g-3">
         <div className="col-lg-6">
           <div className="card rounded shadow-sm h-100">
+            <div className="card-header">
+              <h6 className="card-title">Masuk sebagai</h6>
+            </div>
             <div className="card-body">
-              <h6 className="mb-3">Masuk sebagai</h6>
               <div className="d-flex align-items-center gap-3 mb-3">
                 {user?.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -66,8 +68,10 @@ export default async function AccountSettingsPage() {
 
         <div className="col-lg-6">
           <div className="card rounded shadow-sm h-100">
+            <div className="card-header">
+              <h6 className="card-title">Keamanan</h6>
+            </div>
             <div className="card-body">
-              <h6 className="mb-3">Keamanan</h6>
               <dl className="row mb-0 small">
                 {rows.map((r) => (
                   <div className="row mx-0 px-0 mb-2" key={r.label}>
@@ -85,8 +89,10 @@ export default async function AccountSettingsPage() {
 
         <div className="col-12">
           <div className="card rounded shadow-sm">
+            <div className="card-header">
+              <h6 className="card-title">Penyimpanan file</h6>
+            </div>
             <div className="card-body">
-              <h6 className="mb-3">Penyimpanan file</h6>
               {usage ? (
                 <>
                   <div className="d-flex justify-content-between small text-muted">

@@ -176,13 +176,13 @@ export default function InterviewsCard({
 
   return (
     <div className="card rounded shadow-sm mb-3">
+      <div className="card-header flex-wrap">
+        <h6 className="card-title">Wawancara</h6>
+        <button type="button" className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1" onClick={() => setDialog({})}>
+          <FiPlus /> Jadwal
+        </button>
+      </div>
       <div className="card-body">
-        <div className="d-flex align-items-center justify-content-between mb-2">
-          <h6 className="mb-0">Wawancara</h6>
-          <button type="button" className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1" onClick={() => setDialog({})}>
-            <FiPlus /> Jadwal
-          </button>
-        </div>
         {interviews.length === 0 ? (
           <p className="text-muted small mb-0">Wawancara terjadwal juga muncul di kalender.</p>
         ) : (

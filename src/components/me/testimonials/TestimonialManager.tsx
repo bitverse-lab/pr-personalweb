@@ -126,13 +126,13 @@ export default function TestimonialManager({ items }: { items: TestimonialDto[] 
 
   return (
     <div className="card rounded shadow-sm">
+      <div className="card-header flex-wrap">
+        <h6 className="card-title">Testimoni <span className="text-muted small">({list.filter((t) => t.published).length} published)</span></h6>
+        <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={() => setEditing("new")}>
+          <FiPlus /> Tambah
+        </button>
+      </div>
       <div className="card-body">
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <h6 className="mb-0">Testimoni <span className="text-muted small">({list.filter((t) => t.published).length} published)</span></h6>
-          <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={() => setEditing("new")}>
-            <FiPlus /> Tambah
-          </button>
-        </div>
         {list.length === 0 ? (
           <EmptyState icon={FiMessageSquare} title="Belum ada testimoni" description="Tambahkan kata-kata baik dari rekan atau klien. Baru tampil di beranda publik setelah kamu menerbitkannya." />
         ) : (
