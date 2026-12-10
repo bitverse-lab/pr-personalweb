@@ -241,7 +241,9 @@ $me-sidebar-width: 260px;
 
 .me-main {
     padding: 0 0 var(--me-bottom-nav-h);
+}
 
+.me-body {
     @media (min-width: 992px) {
         margin-left: $me-sidebar-width;
     }
@@ -2221,10 +2223,10 @@ $career-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 // ---- Article editor ----
-// The formatting bar stays reachable in a long article; under the phone top bar below lg.
+// The formatting bar stays reachable in a long article, under the top bar (MeHeader, 70px on desktop).
 .rich-editor .rich-toolbar {
     position: sticky;
-    top: 0;
+    top: 70px;
     z-index: 5;
     background: var(--me-card);
     border-top-left-radius: inherit;

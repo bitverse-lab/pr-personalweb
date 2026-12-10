@@ -210,15 +210,11 @@ export default function MeSidebar({ user, signOutAction, unreadMessages = 0 }: M
   return (
     <>
       <aside className="me-sidebar d-none d-lg-flex flex-column">
-        <div className="me-sidebar-brand d-flex align-items-center">
-          <span className="flex-grow-1">Personal OS</span>
-          <ThemeToggle className="me-icon-btn me-icon-btn--sm" labels={THEME_LABELS} />
-        </div>
-        <SearchButton />
+        {/* Search, theme and the account live in MeHeader on desktop, as in WorldNIC. */}
+        <div className="me-sidebar-brand">Personal OS</div>
         <nav aria-label="Navigasi utama" className="flex-grow-1 overflow-auto">
           <NavLinks pathname={pathname} unread={unreadMessages} />
         </nav>
-        <UserFooter user={user} signOutAction={signOutAction} />
       </aside>
 
       <header className={`me-topbar d-lg-none${showTitle ? " is-scrolled" : ""}`}>

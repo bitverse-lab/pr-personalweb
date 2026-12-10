@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/server/auth";
 import MeSidebar from "@/components/layout/MeSidebar";
+import MeHeader from "@/components/layout/MeHeader";
 import { ToastProvider } from "@/components/shared/ToastProvider";
 import ToastStack from "@/components/shared/ToastStack";
 import TimezoneCookie from "@/components/shared/TimezoneCookie";
@@ -52,9 +53,12 @@ export default async function MeLayout({
             signOutAction={signOutAction}
             unreadMessages={unreadMessages}
           />
-          <main id="me-main" tabIndex={-1} className="me-main">
-            {children}
-          </main>
+          <div className="me-body">
+            <MeHeader user={session.user ?? {}} signOutAction={signOutAction} unreadMessages={unreadMessages} />
+            <main id="me-main" tabIndex={-1} className="me-main">
+              {children}
+            </main>
+          </div>
         </div>
         <ToastStack />
         <ActionErrorWatcher />

@@ -180,3 +180,143 @@
     .form-control, .form-select { border-radius: 10px; font-size: 14px; }
     .form-text { color: var(--me-muted); }
 }
+
+.me-shell {
+    // ---- Top bar: WorldNIC's header (search, theme switch, icons, user chip) ----
+    .me-header {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        align-items: center;
+        gap: 12px;
+        height: 70px;
+        padding: 0 24px;
+        background: var(--me-card);
+        border-bottom: 1px solid var(--me-line);
+    }
+    .me-header-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 300px;
+        height: 42px;
+        padding: 0 12px 0 14px;
+        border: 1px solid var(--me-line);
+        border-radius: 10px;
+        background: var(--me-card);
+        color: var(--me-muted);
+        font-size: 14px;
+        text-align: left;
+        &:hover { border-color: rgba(var(--me-primary-rgb), 0.4); }
+        kbd {
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: var(--me-raised);
+            color: var(--me-muted);
+            font-size: 11px;
+        }
+    }
+    .me-theme-seg {
+        display: inline-flex;
+        padding: 4px;
+        border: 1px solid var(--me-line);
+        border-radius: 10px;
+        background: var(--me-card);
+        button {
+            min-width: 76px;
+            height: 32px;
+            border: 0;
+            border-radius: 7px;
+            background: none;
+            color: var(--me-ink);
+            font-size: 14px;
+        }
+        button.active { background: rgba(var(--me-primary-rgb), 0.12); color: var(--me-primary); font-weight: 500; }
+    }
+    .me-header-icon {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--me-line);
+        border-radius: 10px;
+        color: var(--me-heading);
+        font-size: 18px;
+        &:hover { color: var(--me-primary); border-color: rgba(var(--me-primary-rgb), 0.4); }
+    }
+    .me-header-count {
+        position: absolute;
+        top: -7px;
+        right: -7px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        border-radius: 9px;
+        background: var(--me-primary);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 18px;
+        text-align: center;
+    }
+    // The dark pill, in both themes, as in the template.
+    .me-user-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+        padding: 0 12px 0 6px;
+        border: 0;
+        border-radius: 10px;
+        background: $black;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        img, .me-user-initial { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
+        .me-user-initial {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--me-primary);
+        }
+        .me-user-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    }
+    .me-user-menu {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 8px);
+        width: 240px;
+        padding: 6px;
+        border: 1px solid var(--me-line);
+        border-radius: 12px;
+        background: var(--me-card);
+        box-shadow: var(--me-shadow-lg);
+        z-index: 1030;
+    }
+    .me-user-menu-head { padding: 8px 10px 10px; border-bottom: 1px solid var(--me-line); margin-bottom: 4px; }
+    .me-user-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: var(--me-ink);
+        font-size: 14px;
+        text-align: left;
+        &:hover { background: var(--me-raised); }
+    }
+}
+
+.me-shell {
+    // Out-rank `.me-shell a:not(.btn)`: these links are controls, not inline text links.
+    .me-header a.me-header-icon { color: var(--me-heading); text-decoration: none; }
+    .me-header a.me-header-icon:hover { color: var(--me-primary); }
+    .me-user-menu a.me-user-menu-item { color: var(--me-ink); text-decoration: none; }
+    .card-header a:not(.btn) { text-decoration: none; font-weight: 500; }
+    .card-header a:not(.btn):hover { text-decoration: underline; }
+}
