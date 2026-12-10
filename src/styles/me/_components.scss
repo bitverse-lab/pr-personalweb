@@ -1,0 +1,117 @@
+//
+// _components.scss — WorldNIC's component patterns, rebuilt on the workspace tokens: breadcrumb
+// page titles, bordered card headers, dashboard stat cards, light badges, plain-case table heads
+// and square row-action buttons. Loaded after _shell.scss so these win.
+//
+
+.me-shell {
+    // ---- Page title: breadcrumb trail above the heading ----
+    .me-crumbs {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 6px;
+        padding: 0;
+        list-style: none;
+        font-size: 13px;
+        color: var(--me-muted);
+
+        li { display: inline-flex; align-items: center; gap: 6px; }
+        li + li::before { content: "/"; color: var(--me-muted); opacity: 0.6; }
+        a { color: var(--me-muted); text-decoration: none; }
+        a:hover { color: var(--me-primary); }
+        [aria-current="page"] { color: var(--me-primary); font-weight: 500; }
+    }
+
+    // ---- Cards: a bordered header strip, as in WorldNIC ----
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 20px;
+        background: transparent;
+        border-bottom: 1px solid var(--me-line);
+    }
+    .card-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--me-heading);
+    }
+    .card-header + .card-body { padding-top: 16px; }
+
+    // ---- Dashboard stat cards (StatCard) ----
+    .me-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        @media (max-width: 1199.98px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (max-width: 575.98px) { gap: 12px; }
+    }
+    .me-stat .card-body { padding: 18px 20px; }
+    .me-stat-head { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+    .me-stat-label { font-size: 13.5px; font-weight: 600; color: var(--me-heading); }
+    .me-stat-value {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        margin-top: 10px;
+        font-size: 2rem;
+        font-weight: 500;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        color: var(--me-heading);
+        font-variant-numeric: tabular-nums;
+    }
+    .me-stat-hint { margin-top: 4px; font-size: 12.5px; color: var(--me-muted); }
+    @media (max-width: 575.98px) {
+        .me-stat .card-body { padding: 14px; }
+        .me-stat-value { font-size: 1.5rem; }
+        .me-stat-head .badge { display: none; }
+    }
+
+    // ---- Badges: WorldNIC's small rounded-rectangle "light" pills ----
+    .badge {
+        border-radius: 6px;
+        padding: 0.32rem 0.6rem;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+    }
+    .badge.rounded-pill { border-radius: 999px; }
+
+    // ---- Tables: sentence-case heads in the heading colour, roomy rows ----
+    .table {
+        > thead th {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--me-heading);
+            border-bottom-width: 1px;
+            padding-top: 12px;
+            padding-bottom: 12px;
+            white-space: nowrap;
+        }
+        > tbody td { padding-top: 12px; padding-bottom: 12px; vertical-align: middle; }
+    }
+
+    // ---- Row actions: small square tinted buttons (edit blue, delete red) ----
+    .btn-outline-primary.border-0,
+    .btn-outline-danger.border-0 {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 32px;
+        padding: 0 8px;
+        border-radius: 8px;
+    }
+    .btn-outline-primary.border-0 { background: rgba(var(--me-primary-rgb), 0.1); color: var(--me-primary); }
+    .btn-outline-danger.border-0 { background: rgba(208, 65, 46, 0.1); color: var(--me-danger-text); }
+    .btn-outline-primary.border-0:hover,
+    .btn-outline-primary.border-0:focus-visible { background: var(--me-primary-fill); color: #fff; }
+    .btn-outline-danger.border-0:hover,
+    .btn-outline-danger.border-0:focus-visible { background: #d0412e; color: #fff; }
+}

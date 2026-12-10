@@ -11,7 +11,7 @@ export default async function DataSettingsPage() {
 
   return (
     <div className="container-fluid py-4 px-4">
-      <MePageHeader title="Data" description="Semua yang kamu simpan di sini milikmu. Unduh salinannya kapan saja." backHref="/me/settings" backLabel="Kembali ke Pengaturan" />
+      <MePageHeader title="Data" description="Semua yang kamu simpan di sini milikmu. Unduh salinannya kapan saja." backHref="/me/settings" backLabel="Pengaturan" />
 
       <div className="card rounded shadow-sm mb-3">
         <div className="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">

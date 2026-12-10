@@ -21,7 +21,7 @@ export default function CareerSection({ summary }: { summary?: CareerSummary }) 
   const total = summary ? Object.values(summary.counts).reduce((sum, n) => sum + (n ?? 0), 0) : 0;
 
   return (
-    <OverviewCard title="Pipeline karier" icon={FiBriefcase}>
+    <OverviewCard tone="yellow" title="Pipeline karier" icon={FiBriefcase}>
       {!summary || total === 0 ? (
         <EmptyState
           icon={FiBriefcase}

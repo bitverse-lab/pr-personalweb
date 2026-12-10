@@ -11,7 +11,7 @@ export interface EventPreview {
 
 export default function CalendarSection({ events = [] }: { events?: EventPreview[] }) {
   return (
-    <OverviewCard title="Acara mendatang" icon={FiCalendar}>
+    <OverviewCard tone="red" title="Acara mendatang" icon={FiCalendar}>
       {events.length === 0 ? (
         <EmptyState
           icon={FiCalendar}
