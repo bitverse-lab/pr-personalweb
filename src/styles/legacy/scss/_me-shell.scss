@@ -2405,3 +2405,78 @@ $career-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .star-rating--sm { gap: 1px; font-size: 11px; }
 .pl-card .star-rating { margin-top: 6px; }
+
+// ---- Nav icon tiles: one colour per section so the eye finds a menu by colour before reading ----
+$me-nav-tones: (
+    blue: $primary,
+    info: $info,
+    red: $danger,
+    green: $success,
+    yellow: $yellow,
+    orange: $warning,
+    purple: $purple,
+    lime: $green,
+    slate: $secondary,
+);
+
+.me-nav-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+@each $name, $c in $me-nav-tones {
+    .me-nav-ico--#{$name} { background: rgba($c, 0.13); color: $c; }
+    .me-nav-link.active .me-nav-ico--#{$name} { background: $c; color: $white; }
+}
+
+// ---- Desktop sidebar: dark surface ----
+.me-shell .me-sidebar {
+    background: $black;
+    border-right: 0;
+    color: rgba($white, 0.75);
+
+    .me-sidebar-brand { color: $white; }
+    .me-nav-group-title { color: rgba($white, 0.55); }
+
+    .me-nav-link {
+        color: rgba($white, 0.72);
+        &:hover, &:focus { background: rgba($white, 0.06); color: $white; }
+        &.active { background: rgba($white, 0.1); color: $white; box-shadow: none; }
+        &:focus-visible { outline: 2px solid rgba($white, 0.6); outline-offset: 1px; }
+    }
+
+    // Tiles a little brighter so the colour still reads on the dark surface.
+    @each $name, $c in $me-nav-tones {
+        .me-nav-ico--#{$name} { background: rgba($c, 0.2); color: lighten($c, 18%); }
+        .me-nav-link.active .me-nav-ico--#{$name} { background: $c; color: $white; }
+    }
+
+    > nav {
+        scrollbar-color: rgba($white, 0.2) transparent;
+        &::-webkit-scrollbar-thumb { background: rgba($white, 0.2); }
+    }
+
+    .btn-outline-secondary {
+        background: rgba($white, 0.06);
+        border-color: rgba($white, 0.1);
+        color: rgba($white, 0.7);
+        &:hover, &:focus { background: rgba($white, 0.1); color: $white; }
+        kbd { background: rgba($white, 0.12); color: rgba($white, 0.8); }
+    }
+
+    .border-top { border-color: rgba($white, 0.1) !important; }
+    .text-muted { color: rgba($white, 0.62) !important; }
+
+    .btn-outline-primary {
+        background: rgba($white, 0.08);
+        color: $white;
+        &:hover, &:focus { background: rgba($white, 0.14); color: $white; }
+    }
+}
