@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ThemeToggle from "@/components/shared/ThemeToggle";
+import UserAvatar from "@/components/me/UserAvatar";
 import { OPEN_SEARCH_EVENT } from "@/components/me/CommandPalette";
 import type { IconType } from "react-icons";
 import NumberFlow from "@number-flow/react";
@@ -86,7 +87,7 @@ const NAV_GROUPS: NavGroup[] = [
 ];
 
 interface MeSidebarProps {
-  user: { name?: string | null; email?: string | null };
+  user: { name?: string | null; email?: string | null; image?: string | null };
   unreadMessages?: number;
   signOutAction: () => Promise<void>;
 }
@@ -211,7 +212,13 @@ export default function MeSidebar({ user, signOutAction, unreadMessages = 0 }: M
     <>
       <aside className="me-sidebar d-none d-lg-flex flex-column">
         {/* Search, theme and the account live in MeHeader on desktop, as in WorldNIC. */}
-        <div className="me-sidebar-brand">Personal OS</div>
+        <Link href="/me/settings/profile" className="me-sidebar-user" aria-label={`${user.name || "Pemilik"} — profil`}>
+          <UserAvatar name={user.name || "Pemilik"} image={user.image} size={42} />
+          <span className="me-sidebar-user-text">
+            <span className="me-sidebar-user-name">{user.name || "Pemilik"}</span>
+            <span className="me-sidebar-user-sub">Personal OS</span>
+          </span>
+        </Link>
         <nav aria-label="Navigasi utama" className="flex-grow-1 overflow-auto">
           <NavLinks pathname={pathname} unread={unreadMessages} />
         </nav>

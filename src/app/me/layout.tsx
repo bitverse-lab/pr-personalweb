@@ -11,6 +11,7 @@ import CommandPalette from "@/components/me/CommandPalette";
 import ActionErrorWatcher from "@/components/me/ActionErrorWatcher";
 import ReminderWatcher from "@/components/me/calendar/ReminderWatcher";
 import { getUnreadMessageCount } from "@/features/contact/actions";
+import { getProfile } from "@/lib/data/profile";
 
 // WorldNIC's typeface, self-hosted by next/font; the stylesheet reads it through --font-inter.
 const inter = Inter({
@@ -29,7 +30,13 @@ export default async function MeLayout({
     redirect("/login");
   }
 
-  const unreadMessages = await getUnreadMessageCount().catch(() => 0);
+  const [unreadMessages, profile] = await Promise.all([getUnreadMessageCount().catch(() => 0), getProfile()]);
+  // The Google picture first; the site's About photo when the account has none.
+  const user = {
+    ...session.user,
+    name: session.user?.name || profile.fullName,
+    image: session.user?.image || profile.aboutPhotoUrl,
+  };
 
   async function signOutAction() {
     "use server";
@@ -49,12 +56,12 @@ export default async function MeLayout({
         </a>
         <div className="me-frame">
           <MeSidebar
-            user={session.user ?? {}}
+            user={user}
             signOutAction={signOutAction}
             unreadMessages={unreadMessages}
           />
           <div className="me-body">
-            <MeHeader user={session.user ?? {}} signOutAction={signOutAction} unreadMessages={unreadMessages} />
+            <MeHeader user={user} signOutAction={signOutAction} unreadMessages={unreadMessages} />
             <main id="me-main" tabIndex={-1} className="me-main">
               {children}
             </main>

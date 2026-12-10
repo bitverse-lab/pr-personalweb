@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FiChevronDown, FiInbox, FiLogOut, FiSearch, FiSettings, FiUser } from "react-icons/fi";
 import { OPEN_SEARCH_EVENT } from "@/components/me/CommandPalette";
 import { applyTheme, THEME_KEY, type Theme } from "@/lib/theme";
+import UserAvatar from "@/components/me/UserAvatar";
 
 interface MeHeaderProps {
   user: { name?: string | null; email?: string | null; image?: string | null };
@@ -63,12 +64,7 @@ function UserMenu({ user, signOutAction }: Pick<MeHeaderProps, "user" | "signOut
   return (
     <div className="position-relative" ref={ref}>
       <button type="button" className="me-user-chip" aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
-        {user.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={user.image} alt="" width={30} height={30} referrerPolicy="no-referrer" />
-        ) : (
-          <span className="me-user-initial" aria-hidden>{name.charAt(0).toUpperCase()}</span>
-        )}
+        <UserAvatar name={name} image={user.image} size={30} />
         <span className="me-user-name">{name}</span>
         <FiChevronDown aria-hidden />
       </button>
