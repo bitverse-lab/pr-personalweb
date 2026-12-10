@@ -83,7 +83,7 @@ export default function TaskQuickCapture({
         setError(result.error);
         return;
       }
-      toast.success(repeat ? `Added · ${recurrenceLabel(repeat, due ?? null).toLowerCase()}` : due ? `Added · due ${dueInfo(due, today).label.toLowerCase()}` : "Task added");
+      toast.success(repeat ? `Ditambahkan · ${recurrenceLabel(repeat, due ?? null).toLowerCase()}` : due ? `Ditambahkan · tenggat ${dueInfo(due, today).label.toLowerCase()}` : "Tugas ditambahkan");
       reset();
       onSaved?.();
     });
@@ -105,14 +105,14 @@ export default function TaskQuickCapture({
       {error && <div className="alert alert-danger py-2 small mb-2">{error}</div>}
       <div className="task-capture-row">
         <FiPlus className="task-capture-icon" aria-hidden />
-        <label htmlFor={inputId} className="visually-hidden">New task</label>
+        <label htmlFor={inputId} className="visually-hidden">Tugas baru</label>
         <input
           id={inputId}
           autoFocus={Boolean(onClose)}
           name="title"
           type="text"
           className="form-control"
-          placeholder="Add a task — try “Call mom tomorrow #family !high”"
+          placeholder="Tambah tugas — coba “Telepon ibu besok #keluarga !tinggi”"
           value={title}
           maxLength={200}
           autoComplete="off"
@@ -122,11 +122,11 @@ export default function TaskQuickCapture({
           }}
         />
         <button type="submit" className="btn btn-primary btn-sm" disabled={isPending || !finalTitle}>
-          {isPending ? "Adding…" : "Add"}
+          {isPending ? "Adding…" : "Tambah"}
         </button>
         {onClose && (
           <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose}>
-            Cancel
+            Batal
           </button>
         )}
       </div>
@@ -135,27 +135,27 @@ export default function TaskQuickCapture({
         <div className="task-capture-under">
           {hasReading ? (
             <div className="task-chips" aria-live="polite">
-              <span className="visually-hidden">Understood as:</span>
+              <span className="visually-hidden">Dibaca sebagai:</span>
               {readDue && !dueDate && (
-                <button type="button" className="task-chip" onClick={() => setIgnored((v) => ({ ...v, due: true }))} title="Not a date — keep as text">
+                <button type="button" className="task-chip" onClick={() => setIgnored((v) => ({ ...v, due: true }))} title="Bukan tanggal — biarkan sebagai teks">
                   <FiCalendar aria-hidden /> {dueInfo(readDue, today).label} <FiX aria-hidden className="task-chip-x" />
                   <span className="visually-hidden">(remove)</span>
                 </button>
               )}
               {readRepeat && !recurrence && (
-                <button type="button" className="task-chip" onClick={() => setIgnored((v) => ({ ...v, repeat: true }))} title="Does not repeat — keep as text">
+                <button type="button" className="task-chip" onClick={() => setIgnored((v) => ({ ...v, repeat: true }))} title="Tidak berulang — biarkan sebagai teks">
                   <FiRepeat aria-hidden /> {recurrenceLabel(readRepeat, dueDate || readDue || null)} <FiX aria-hidden className="task-chip-x" />
                   <span className="visually-hidden">(remove)</span>
                 </button>
               )}
               {readPriority && !priority && (
-                <button type="button" className="task-chip" onClick={() => setIgnored((v) => ({ ...v, priority: true }))} title="Not a priority — keep as text">
-                  <FiFlag aria-hidden /> {readPriority} <FiX aria-hidden className="task-chip-x" />
+                <button type="button" className="task-chip" onClick={() => setIgnored((v) => ({ ...v, priority: true }))} title="Bukan prioritas — biarkan sebagai teks">
+                  <FiFlag aria-hidden /> {({ high: "Tinggi", medium: "Sedang", low: "Rendah" } as const)[readPriority]} <FiX aria-hidden className="task-chip-x" />
                   <span className="visually-hidden">(remove)</span>
                 </button>
               )}
               {readTags.map((t) => (
-                <button key={t} type="button" className="task-chip" onClick={() => setIgnored((v) => ({ ...v, tags: [...v.tags, t] }))} title="Not a tag — keep as text">
+                <button key={t} type="button" className="task-chip" onClick={() => setIgnored((v) => ({ ...v, tags: [...v.tags, t] }))} title="Bukan tag — biarkan sebagai teks">
                   <FiHash aria-hidden />
                   {t} <FiX aria-hidden className="task-chip-x" />
                   <span className="visually-hidden">(remove)</span>
@@ -164,11 +164,11 @@ export default function TaskQuickCapture({
             </div>
           ) : (
             <p className="task-capture-hint">
-              Shorthand: <kbd>tomorrow</kbd> <kbd>fri</kbd> <kbd>next week</kbd> for a date, <kbd>daily</kbd> <kbd>every mon</kbd> to repeat, <kbd>#tag</kbd>, <kbd>!high</kbd>
+              Singkatan: <kbd>besok</kbd> <kbd>jumat</kbd> <kbd>minggu depan</kbd> untuk tanggal, <kbd>harian</kbd> <kbd>setiap senin</kbd> untuk mengulang, <kbd>#tag</kbd>, <kbd>!tinggi</kbd>
             </p>
           )}
           <button type="button" className="btn btn-sm btn-outline-primary border-0 ms-auto" aria-expanded={more} onClick={() => setMore((v) => !v)}>
-            {more ? "Fewer options" : "More options"}
+            {more ? "Opsi lebih sedikit" : "Opsi lainnya"}
           </button>
         </div>
       )}
@@ -176,29 +176,29 @@ export default function TaskQuickCapture({
       {more && (
         <div className="task-capture-more">
           <div>
-            <label className="form-label small" htmlFor="tq-due">Due date</label>
+            <label className="form-label small" htmlFor="tq-due">Tenggat</label>
             <input id="tq-due" name="dueDate" type="date" className="form-control form-control-sm" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
           </div>
           <div>
-            <label className="form-label small" htmlFor="tq-priority">Priority</label>
+            <label className="form-label small" htmlFor="tq-priority">Prioritas</label>
             <select id="tq-priority" name="priority" className="form-select form-select-sm" value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority | "")}>
-              <option value="">None</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
+              <option value="">Tidak ada</option>
+              <option value="high">Tinggi</option>
+              <option value="medium">Sedang</option>
+              <option value="low">Rendah</option>
             </select>
           </div>
           <div>
-            <label className="form-label small" htmlFor="tq-repeat">Repeat</label>
+            <label className="form-label small" htmlFor="tq-repeat">Ulangi</label>
             <select id="tq-repeat" className="form-select form-select-sm" value={recurrence} onChange={(e) => setRecurrence(e.target.value as TaskRecurrence | "")}>
-              <option value="">Does not repeat</option>
+              <option value="">Tidak berulang</option>
               {RECURRENCES.map((r) => (
                 <option key={r} value={r}>{recurrenceLabel(r, dueDate || readDue || null)}</option>
               ))}
             </select>
           </div>
           <div className="task-capture-notes">
-            <label className="form-label small" htmlFor="tq-notes">Notes</label>
+            <label className="form-label small" htmlFor="tq-notes">Catatan</label>
             <textarea id="tq-notes" name="description" className="form-control form-control-sm" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
           </div>
         </div>

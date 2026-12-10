@@ -49,8 +49,8 @@ export default function TaskCheckbox({
       onSaved?.();
       // A repeating task says when it comes back; Undo also takes that next one away.
       const upcoming = (result.data as { next?: { dueDate: string | null } | null } | null)?.next;
-      const message = next ? (upcoming?.dueDate ? `Done. Next one ${recurrenceNextLabel(upcoming.dueDate)}` : "Task done") : "Task reopened";
-      toast.success(message, { action: { label: "Undo", onClick: () => apply(!next) } });
+      const message = next ? (upcoming?.dueDate ? `Selesai. Berikutnya ${recurrenceNextLabel(upcoming.dueDate)}` : "Tugas selesai") : "Tugas dibuka lagi";
+      toast.success(message, { action: { label: "Urungkan", onClick: () => apply(!next) } });
     });
   };
 
@@ -61,7 +61,7 @@ export default function TaskCheckbox({
       checked={checked}
       onChange={() => apply(!checked)}
       disabled={isPending}
-      aria-label={title ? `Mark "${title}" ${checked ? "not done" : "done"}` : "Toggle task completion"}
+      aria-label={title ? `Tandai "${title}" ${checked ? "belum selesai" : "selesai"}` : "Ubah status selesai tugas"}
     />
   );
 }

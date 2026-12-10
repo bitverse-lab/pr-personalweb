@@ -13,7 +13,7 @@ export const taskPrioritySchema = z.enum(["low", "medium", "high"]);
 export const taskRecurrenceSchema = z.enum(["daily", "weekdays", "weekly", "monthly"]);
 
 export const createTaskSchema = z.object({
-  title: z.string().trim().min(1, "Title is required").max(200),
+  title: z.string().trim().min(1, "Judul wajib diisi").max(200),
   description: z.string().trim().max(2000).optional(),
   dueDate: z.iso.date().optional(),
   priority: taskPrioritySchema.optional(),

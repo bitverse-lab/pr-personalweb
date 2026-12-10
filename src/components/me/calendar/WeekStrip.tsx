@@ -21,8 +21,8 @@ export default function WeekStrip({
   const today = dayKey(new Date());
 
   return (
-    <div className="cal-strip" role="group" aria-label="Pick a day">
-      <button type="button" className="cal-strip-nav" onClick={() => onPick(addDays(selected, -7))} aria-label="Previous week">
+    <div className="cal-strip" role="group" aria-label="Pilih hari">
+      <button type="button" className="cal-strip-nav" onClick={() => onPick(addDays(selected, -7))} aria-label="Minggu sebelumnya">
         <FiChevronLeft aria-hidden />
       </button>
       {days.map((d) => {
@@ -34,16 +34,16 @@ export default function WeekStrip({
             type="button"
             className={`cal-strip-day${isSel ? " is-sel" : ""}${key === today ? " is-today" : ""}`}
             aria-pressed={isSel}
-            aria-label={d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+            aria-label={d.toLocaleDateString("id-ID", { weekday: "long", month: "long", day: "numeric" })}
             onClick={() => onPick(d)}
           >
-            <span className="cal-strip-wd">{d.toLocaleDateString("en-US", { weekday: "narrow" })}</span>
+            <span className="cal-strip-wd">{d.toLocaleDateString("id-ID", { weekday: "narrow" })}</span>
             <span className="cal-strip-num">{d.getDate()}</span>
             <span className={`cal-strip-dot${busyDays.has(key) ? " is-busy" : ""}`} aria-hidden />
           </button>
         );
       })}
-      <button type="button" className="cal-strip-nav" onClick={() => onPick(addDays(selected, 7))} aria-label="Next week">
+      <button type="button" className="cal-strip-nav" onClick={() => onPick(addDays(selected, 7))} aria-label="Minggu berikutnya">
         <FiChevronRight aria-hidden />
       </button>
     </div>

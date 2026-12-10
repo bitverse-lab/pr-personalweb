@@ -58,15 +58,15 @@ export const setupService = {
     const publishedArticles = [{ n: counts.articles }];
 
     return [
-      { key: "name", label: "Add your name and headline", hint: "Replaces the template's sample content on every public page.", href: "/me/settings/profile", done: !!profile?.displayName?.trim() },
-      { key: "photo", label: "Upload a profile photo", hint: "Shown in your home-page hero; the About photo can be customized separately.", href: "/me/settings/profile", done: !!profile?.photoMediaId },
-      { key: "cv", label: "Add work experience or education", hint: "This is what your CV page and PDF are built from.", href: "/me/settings/profile", done: count(exp) + count(edu) > 0 },
-      { key: "contact", label: "Add your public email and links", hint: "Shown on your Contact page, navbar and footer so people can reach you.", href: "/me/settings/profile", done: !!profile?.publicEmail },
-      { key: "storage", label: "Connect file storage", hint: "Needed for photos, project images and application documents.", href: "/me/media", done: isStorageConfigured() },
-      { key: "project", label: "Publish your first project", hint: "Your portfolio is the core of the public site.", href: "/me/projects", done: count(publishedProjects) > 0 },
-      { key: "article", label: "Publish your first article", hint: "Optional, but great for showing how you think.", href: "/me/articles", done: count(publishedArticles) > 0 },
-      { key: "goals", label: "Set your health goals", hint: "Unlocks calorie targets and progress on the Health pages.", href: "/me/health/goals", done: !!healthGoals && (healthGoals.dailyCalories !== null || healthGoals.targetWeightKg !== null) },
-      { key: "weight", label: "Log your first weight", hint: "Weekly and monthly averages appear automatically.", href: "/me/health/weight", done: count(weight) > 0 },
+      { key: "name", label: "Tambahkan nama dan headline", hint: "Menggantikan konten contoh template di setiap halaman publik.", href: "/me/settings/profile", done: !!profile?.displayName?.trim() },
+      { key: "photo", label: "Unggah foto profil", hint: "Tampil di hero beranda; foto About bisa diatur terpisah.", href: "/me/settings/profile", done: !!profile?.photoMediaId },
+      { key: "cv", label: "Tambahkan pengalaman kerja atau pendidikan", hint: "Halaman CV dan PDF dibuat dari data ini.", href: "/me/settings/profile", done: count(exp) + count(edu) > 0 },
+      { key: "contact", label: "Tambahkan email publik dan tautan", hint: "Tampil di halaman Kontak, navbar, dan footer agar orang bisa menghubungimu.", href: "/me/settings/profile", done: !!profile?.publicEmail },
+      { key: "storage", label: "Hubungkan penyimpanan file", hint: "Dibutuhkan untuk foto, gambar proyek, dan dokumen lamaran.", href: "/me/media", done: isStorageConfigured() },
+      { key: "project", label: "Terbitkan proyek pertamamu", hint: "Portofolio adalah inti situs publik.", href: "/me/projects", done: count(publishedProjects) > 0 },
+      { key: "article", label: "Terbitkan artikel pertamamu", hint: "Opsional, tapi bagus untuk menunjukkan cara berpikirmu.", href: "/me/articles", done: count(publishedArticles) > 0 },
+      { key: "goals", label: "Atur target kesehatan", hint: "Membuka target kalori dan progres di halaman Kesehatan.", href: "/me/health/goals", done: !!healthGoals && (healthGoals.dailyCalories !== null || healthGoals.targetWeightKg !== null) },
+      { key: "weight", label: "Catat berat pertamamu", hint: "Rata-rata mingguan dan bulanan muncul otomatis.", href: "/me/health/weight", done: count(weight) > 0 },
     ];
   },
 };

@@ -21,13 +21,13 @@ export default function CareerSection({ summary }: { summary?: CareerSummary }) 
   const total = summary ? Object.values(summary.counts).reduce((sum, n) => sum + (n ?? 0), 0) : 0;
 
   return (
-    <OverviewCard title="Career Pipeline" icon={FiBriefcase}>
+    <OverviewCard title="Pipeline karier" icon={FiBriefcase}>
       {!summary || total === 0 ? (
         <EmptyState
           icon={FiBriefcase}
-          title="No applications tracked yet"
-          description="Track the roles you're applying to, from first contact to offer."
-          actionLabel="Open Career"
+          title="Belum ada lamaran yang dilacak"
+          description="Lacak posisi yang kamu lamar, dari kontak pertama sampai tawaran."
+          actionLabel="Buka Karier"
           actionHref="/me/career"
         />
       ) : (
@@ -43,9 +43,9 @@ export default function CareerSection({ summary }: { summary?: CareerSummary }) 
               </Link>
             ))}
           </div>
-          <div className="text-muted small mb-1">Upcoming interviews</div>
+          <div className="text-muted small mb-1">Wawancara mendatang</div>
           {summary.interviews.length === 0 ? (
-            <p className="small mb-0">None scheduled.</p>
+            <p className="small mb-0">Belum ada jadwal.</p>
           ) : (
             <ul className="list-unstyled mb-0">
               {summary.interviews.map((interview) => (

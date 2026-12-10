@@ -19,18 +19,18 @@ export default async function WorkoutsPage() {
       {o.active ? (
         <div className="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
           <span>
-            <strong>{o.active.name}</strong> is in progress.
+            <strong>{o.active.name}</strong> sedang berjalan.
           </span>
           <Link href={`/me/health/workouts/${o.active.id}`} className="btn btn-sm btn-warning d-inline-flex align-items-center gap-1">
-            Resume <FiArrowRight />
+            Lanjutkan <FiArrowRight />
           </Link>
         </div>
       ) : (
         <div className="card rounded shadow-sm mb-4">
           <div className="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-              <h6 className="mb-0">Ready to train?</h6>
-              <span className="text-muted small">Start an empty workout, or pick a routine from the Routines tab.</span>
+              <h6 className="mb-0">Siap latihan?</h6>
+              <span className="text-muted small">Mulai latihan kosong, atau pilih rutinitas dari tab Rutinitas.</span>
             </div>
             <StartWorkoutButton />
           </div>
@@ -38,18 +38,18 @@ export default async function WorkoutsPage() {
       )}
 
       <div className="row row-cols-2 row-cols-lg-4 g-2 mb-4">
-        <HealthStat label="This week" value={o.week.target ? `${o.week.count} / ${o.week.target}` : o.week.count} hint="workouts (Mon–Sun)" />
-        <HealthStat label="Volume this week" value={fmtVolume(o.week.volumeKg)} hint="completed working sets" />
-        <HealthStat label="Time this week" value={fmtMinutes(o.week.minutes)} hint="training time" />
-        <HealthStat label="Streak" value={`${o.streak} day${o.streak === 1 ? "" : "s"}`} hint="consecutive workout days" />
+        <HealthStat label="Minggu ini" value={o.week.target ? `${o.week.count} / ${o.week.target}` : o.week.count} hint="latihan (Sen–Min)" />
+        <HealthStat label="Volume minggu ini" value={fmtVolume(o.week.volumeKg)} hint="set kerja selesai" />
+        <HealthStat label="Waktu minggu ini" value={fmtMinutes(o.week.minutes)} hint="waktu latihan" />
+        <HealthStat label="Streak" value={`${o.streak} hari`} hint="hari latihan berturut-turut" />
       </div>
 
       <WorkoutsTabs
         tabs={[
-          { key: "history", label: "History", content: <WorkoutHistory workouts={o.history} /> },
-          { key: "routines", label: "Routines", content: <RoutineManager routines={o.routines} exercises={o.exercises} /> },
-          { key: "records", label: "Records", content: <PrBoard records={o.records} /> },
-          { key: "exercises", label: "Exercises", content: <ExerciseLibrary exercises={o.exercises} /> },
+          { key: "history", label: "Riwayat", content: <WorkoutHistory workouts={o.history} /> },
+          { key: "routines", label: "Rutinitas", content: <RoutineManager routines={o.routines} exercises={o.exercises} /> },
+          { key: "records", label: "Rekor", content: <PrBoard records={o.records} /> },
+          { key: "exercises", label: "Gerakan", content: <ExerciseLibrary exercises={o.exercises} /> },
         ]}
       />
     </>

@@ -96,14 +96,14 @@ function Board() {
  */
 export default function PageSkeleton({ variant = "cards", cards = 3 }: { variant?: SkeletonVariant; cards?: number }) {
   return (
-    <div className="container-fluid py-4 px-4" role="status" aria-busy="true" aria-label="Loading">
+    <div className="container-fluid py-4 px-4" role="status" aria-busy="true" aria-label="Memuat">
       <Line w="min(260px, 60%)" h={28} />
       <Line w="min(420px, 80%)" h={14} className="mb-4" />
       {variant === "cards" && <Cards count={cards} />}
       {variant === "list" && <List count={cards} />}
       {variant === "detail" && <Detail />}
       {variant === "board" && <Board />}
-      <span className="visually-hidden">Loading…</span>
+      <span className="visually-hidden">Memuat…</span>
     </div>
   );
 }

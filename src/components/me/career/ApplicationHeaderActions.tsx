@@ -37,7 +37,7 @@ export default function ApplicationHeaderActions({
         toast.error(result.error);
         return;
       }
-      toast.success(`Moved to ${STATUS_META[next].label}`);
+      toast.success(`Dipindah ke ${STATUS_META[next].label}`);
       router.refresh();
     });
   };
@@ -50,7 +50,7 @@ export default function ApplicationHeaderActions({
         toast.error(result.error);
         return;
       }
-      toast.success("Application deleted");
+      toast.success("Lamaran dihapus");
       router.push("/me/career");
     });
   };
@@ -65,7 +65,7 @@ export default function ApplicationHeaderActions({
           value={status}
           onChange={(e) => handleStatus(e.target.value as ApplicationStatus)}
           disabled={isPending}
-          aria-label="Application stage"
+          aria-label="Tahap lamaran"
         >
           {ALL_STATUSES.map((value) => (
             <option key={value} value={value}>
@@ -74,10 +74,10 @@ export default function ApplicationHeaderActions({
           ))}
         </select>
         <button type="button" className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1" onClick={() => setEditing(true)}>
-          <FiEdit2 /> Edit
+          <FiEdit2 /> Ubah
         </button>
         <button type="button" className="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1" onClick={() => setConfirming(true)}>
-          <FiTrash2 /> Delete
+          <FiTrash2 /> Hapus
         </button>
       </div>
       {editing && (
@@ -85,8 +85,8 @@ export default function ApplicationHeaderActions({
       )}
       {confirming && (
         <ConfirmDialog
-          title="Delete application?"
-          message={`"${application.roleTitle}" at ${application.companyName} and its timeline, contacts and interviews will be permanently deleted.`}
+          title="Hapus lamaran?"
+          message={`"${application.roleTitle}" di ${application.companyName} beserta linimasa, kontak, dan wawancaranya akan dihapus permanen.`}
           isPending={isPending}
           onConfirm={handleDelete}
           onCancel={() => setConfirming(false)}

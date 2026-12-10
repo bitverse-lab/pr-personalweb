@@ -15,12 +15,12 @@ export const EVENT_COLORS: Record<EventColor, string> = {
 // Each colour carries a name, so "red" means something to whoever reads the calendar. The names
 // fit the demo data (interviews red, gym orange, family pink) and are fixed: no schema change.
 export const EVENT_CATEGORY: Record<EventColor, string> = {
-  blue: "Work",
-  red: "Important",
-  green: "Focus",
-  orange: "Fitness",
-  pink: "Personal",
-  violet: "Learning",
+  blue: "Kerja",
+  red: "Penting",
+  green: "Fokus",
+  orange: "Kebugaran",
+  pink: "Pribadi",
+  violet: "Belajar",
 };
 
 export function eventColorHex(color: EventColor | null | undefined): string {

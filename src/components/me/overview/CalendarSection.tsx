@@ -11,13 +11,13 @@ export interface EventPreview {
 
 export default function CalendarSection({ events = [] }: { events?: EventPreview[] }) {
   return (
-    <OverviewCard title="Upcoming Events" icon={FiCalendar}>
+    <OverviewCard title="Acara mendatang" icon={FiCalendar}>
       {events.length === 0 ? (
         <EmptyState
           icon={FiCalendar}
-          title="No upcoming events"
-          description="Day and week views are coming in a future phase."
-          actionLabel="Open Calendar"
+          title="Tidak ada acara mendatang"
+          description="Tampilan hari dan minggu menyusul di fase berikutnya."
+          actionLabel="Buka Kalender"
           actionHref="/me/calendar"
         />
       ) : (

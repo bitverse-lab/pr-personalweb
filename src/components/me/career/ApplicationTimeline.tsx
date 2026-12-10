@@ -29,7 +29,7 @@ const ICONS: Record<TimelineEventType, IconType> = {
 };
 
 export default function ApplicationTimeline({ events }: { events: TimelineEventDto[] }) {
-  if (events.length === 0) return <p className="text-muted small mb-0">Nothing has happened yet.</p>;
+  if (events.length === 0) return <p className="text-muted small mb-0">Belum ada kejadian.</p>;
 
   return (
     <ol className="list-unstyled mb-0 position-relative" style={{ paddingLeft: 8 }}>

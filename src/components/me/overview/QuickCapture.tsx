@@ -13,12 +13,12 @@ import type { MealType } from "@/db/schema/health";
 type Mode = "task" | "weight" | "meal" | "water" | "note" | "job";
 
 const TABS: { mode: Mode; label: string; Icon: typeof FiCheckSquare }[] = [
-  { mode: "task", label: "Task", Icon: FiCheckSquare },
-  { mode: "weight", label: "Weight", Icon: FiTrendingUp },
-  { mode: "meal", label: "Meal", Icon: FiCoffee },
-  { mode: "water", label: "Water", Icon: FiDroplet },
-  { mode: "note", label: "Note", Icon: FiBookOpen },
-  { mode: "job", label: "Job lead", Icon: FiBriefcase },
+  { mode: "task", label: "Tugas", Icon: FiCheckSquare },
+  { mode: "weight", label: "Berat badan", Icon: FiTrendingUp },
+  { mode: "meal", label: "Makanan", Icon: FiCoffee },
+  { mode: "water", label: "Air", Icon: FiDroplet },
+  { mode: "note", label: "Catatan", Icon: FiBookOpen },
+  { mode: "job", label: "Lowongan", Icon: FiBriefcase },
 ];
 
 function guessMealType(): MealType {
@@ -64,7 +64,7 @@ export default function QuickCapture({ today }: { today: string }) {
   useEffect(() => first.current?.focus({ preventScroll: true }), [mode]);
 
   const finish = (result: Outcome, message: string, reset: () => void) => {
-    if (!result.ok) return toast.error(result.error ?? "Something went wrong");
+    if (!result.ok) return toast.error(result.error ?? "Terjadi kesalahan");
     toast.success(message);
     reset();
     first.current?.focus({ preventScroll: true });
@@ -74,16 +74,16 @@ export default function QuickCapture({ today }: { today: string }) {
     e.preventDefault();
     startTransition(async () => {
       if (mode === "task") {
-        finish(await createTask({ title, dueDate: due || undefined }), "Task added", () => {
+        finish(await createTask({ title, dueDate: due || undefined }), "Tugas ditambahkan", () => {
           setTitle("");
           setDue("");
         });
       } else if (mode === "weight") {
-        finish(await logWeight({ date: today, weightKg: kg }), "Weight logged", () => setKg(""));
+        finish(await logWeight({ date: today, weightKg: kg }), "Berat dicatat", () => setKg(""));
       } else if (mode === "meal") {
         finish(
-          await addMealItem({ date: today, mealType, name: meal || "Quick add", servings: 1, calories: kcal, protein: 0, carbs: 0, fat: 0 }),
-          `Added to ${mealType}`,
+          await addMealItem({ date: today, mealType, name: meal || "Tambah cepat", servings: 1, calories: kcal, protein: 0, carbs: 0, fat: 0 }),
+          `Ditambahkan ke ${mealType}`,
           () => {
             setMeal("");
             setKcal("");
@@ -92,9 +92,9 @@ export default function QuickCapture({ today }: { today: string }) {
       } else if (mode === "water") {
         finish(await addWater({ date: today, amountMl: ml }), `+${ml} ml`, () => setMl(""));
       } else if (mode === "note") {
-        finish(await addJournalNote({ text: note }), "Saved to today's journal", () => setNote(""));
+        finish(await addJournalNote({ text: note }), "Tersimpan di jurnal hari ini", () => setNote(""));
       } else {
-        finish(await createApplication({ companyName: company, roleTitle: role, status: "wishlist" }), "Added to your wishlist", () => {
+        finish(await createApplication({ companyName: company, roleTitle: role, status: "wishlist" }), "Ditambahkan ke incaran", () => {
           setCompany("");
           setRole("");
         });
@@ -120,9 +120,9 @@ export default function QuickCapture({ today }: { today: string }) {
                 <FiPlus className="icon" />
               </div>
             </div>
-            <h6 className="mb-0">Quick capture</h6>
+            <h6 className="mb-0">Catat cepat</h6>
           </div>
-          <div className="me-capture-tabs d-flex flex-wrap gap-2" role="tablist" aria-label="What do you want to log?">
+          <div className="me-capture-tabs d-flex flex-wrap gap-2" role="tablist" aria-label="Apa yang ingin dicatat?">
             {TABS.map(({ mode: m, label, Icon }) => (
               <button key={m} type="button" role="tab" aria-selected={mode === m} className={`btn btn-sm btn-pills d-inline-flex align-items-center gap-1 ${mode === m ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setMode(m)}>
                 <Icon aria-hidden /> {label}
@@ -134,22 +134,22 @@ export default function QuickCapture({ today }: { today: string }) {
         <form onSubmit={submit} className="d-flex flex-wrap gap-2 align-items-center">
           {mode === "task" && (
             <>
-              <input ref={first} className="form-control flex-grow-1" style={{ minWidth: 200, width: "auto" }} placeholder="What needs doing?" aria-label="Task title" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
-              <input type="date" className="form-control" style={{ width: 160 }} aria-label="Due date (optional)" value={due} onChange={(e) => setDue(e.target.value)} />
+              <input ref={first} className="form-control flex-grow-1" style={{ minWidth: 200, width: "auto" }} placeholder="Apa yang perlu dikerjakan?" aria-label="Judul tugas" maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
+              <input type="date" className="form-control" style={{ width: 160 }} aria-label="Tenggat (opsional)" value={due} onChange={(e) => setDue(e.target.value)} />
             </>
           )}
           {mode === "weight" && (
-            <input ref={first} type="number" step="0.1" min="20" max="400" inputMode="decimal" className="form-control" style={{ width: 160 }} placeholder="kg, e.g. 72.4" aria-label="Weight in kg" value={kg} onChange={(e) => setKg(e.target.value)} />
+            <input ref={first} type="number" step="0.1" min="20" max="400" inputMode="decimal" className="form-control" style={{ width: 160 }} placeholder="kg, mis. 72.4" aria-label="Berat dalam kg" value={kg} onChange={(e) => setKg(e.target.value)} />
           )}
           {mode === "meal" && (
             <>
-              <input ref={first} className="form-control flex-grow-1" style={{ minWidth: 160, width: "auto" }} placeholder="What did you eat?" aria-label="Meal name" maxLength={160} value={meal} onChange={(e) => setMeal(e.target.value)} />
-              <input type="number" min="0" step="1" inputMode="numeric" className="form-control" style={{ width: 110 }} placeholder="kcal" aria-label="Calories" value={kcal} onChange={(e) => setKcal(e.target.value)} />
-              <select className="form-select" style={{ width: 130 }} aria-label="Meal type" value={mealType} onChange={(e) => setMealType(e.target.value as MealType)}>
-                <option value="breakfast">Breakfast</option>
-                <option value="lunch">Lunch</option>
-                <option value="dinner">Dinner</option>
-                <option value="snack">Snack</option>
+              <input ref={first} className="form-control flex-grow-1" style={{ minWidth: 160, width: "auto" }} placeholder="Kamu makan apa?" aria-label="Nama makanan" maxLength={160} value={meal} onChange={(e) => setMeal(e.target.value)} />
+              <input type="number" min="0" step="1" inputMode="numeric" className="form-control" style={{ width: 110 }} placeholder="kcal" aria-label="Kalori" value={kcal} onChange={(e) => setKcal(e.target.value)} />
+              <select className="form-select" style={{ width: 130 }} aria-label="Jenis makan" value={mealType} onChange={(e) => setMealType(e.target.value as MealType)}>
+                <option value="breakfast">Sarapan</option>
+                <option value="lunch">Makan siang</option>
+                <option value="dinner">Makan malam</option>
+                <option value="snack">Camilan</option>
               </select>
             </>
           )}
@@ -160,26 +160,26 @@ export default function QuickCapture({ today }: { today: string }) {
                   +{a} ml
                 </button>
               ))}
-              <input ref={first} type="number" min="1" max="5000" inputMode="numeric" className="form-control" style={{ width: 130 }} placeholder="custom ml" aria-label="Water in ml" value={ml} onChange={(e) => setMl(e.target.value)} />
+              <input ref={first} type="number" min="1" max="5000" inputMode="numeric" className="form-control" style={{ width: 130 }} placeholder="ml lain" aria-label="Air dalam ml" value={ml} onChange={(e) => setMl(e.target.value)} />
             </>
           )}
           {mode === "note" && (
-            <input ref={first} className="form-control flex-grow-1" style={{ minWidth: 220, width: "auto" }} placeholder="A thought for today's journal…" aria-label="Journal note" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
+            <input ref={first} className="form-control flex-grow-1" style={{ minWidth: 220, width: "auto" }} placeholder="Pikiran untuk jurnal hari ini…" aria-label="Catatan jurnal" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
           )}
           {mode === "job" && (
             <>
-              <input ref={first} className="form-control flex-grow-1" style={{ minWidth: 150, width: "auto" }} placeholder="Company" aria-label="Company" maxLength={120} value={company} onChange={(e) => setCompany(e.target.value)} />
-              <input className="form-control flex-grow-1" style={{ minWidth: 150, width: "auto" }} placeholder="Role" aria-label="Role" maxLength={160} value={role} onChange={(e) => setRole(e.target.value)} />
+              <input ref={first} className="form-control flex-grow-1" style={{ minWidth: 150, width: "auto" }} placeholder="Perusahaan" aria-label="Perusahaan" maxLength={120} value={company} onChange={(e) => setCompany(e.target.value)} />
+              <input className="form-control flex-grow-1" style={{ minWidth: 150, width: "auto" }} placeholder="Posisi" aria-label="Posisi" maxLength={160} value={role} onChange={(e) => setRole(e.target.value)} />
             </>
           )}
           <button type="submit" className="btn btn-primary d-inline-flex align-items-center gap-1" disabled={isPending || !canSubmit}>
-            <FiPlus aria-hidden /> {mode === "weight" ? "Log" : mode === "note" ? "Save" : "Add"}
+            <FiPlus aria-hidden /> {mode === "weight" ? "Catat" : mode === "note" ? "Simpan" : "Tambah"}
           </button>
         </form>
         <div className="text-muted small mt-2">
-          Press <kbd>c</kbd> to jump here.
-          {mode === "meal" && " Log full nutrition on the Nutrition page."}
-          {mode === "job" && " Added as a wishlist lead; add details later."}
+          Tekan <kbd>c</kbd> untuk lompat ke sini.
+          {mode === "meal" && " Catat nutrisi lengkap di halaman Nutrisi."}
+          {mode === "job" && " Ditambahkan sebagai incaran; lengkapi detailnya nanti."}
         </div>
       </div>
     </div>

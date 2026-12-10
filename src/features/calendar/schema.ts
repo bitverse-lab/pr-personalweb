@@ -9,7 +9,7 @@ export const calendarRangeSchema = z.object({
 export type CalendarRange = z.infer<typeof calendarRangeSchema>;
 
 const baseEventFields = {
-  title: z.string().trim().min(1, "Title is required").max(200),
+  title: z.string().trim().min(1, "Judul wajib diisi").max(200),
   description: z.string().trim().max(2000).optional(),
   location: z.string().trim().max(200).optional(),
   start: z.iso.datetime({ offset: true }),
@@ -19,7 +19,7 @@ const baseEventFields = {
   recurrence: z
     .string()
     .max(200)
-    .refine((v) => parseRule(v) !== null, "Unsupported repeat rule")
+    .refine((v) => parseRule(v) !== null, "Aturan pengulangan tidak didukung")
     .nullable()
     .optional(),
   // Up to a day ahead: the reminder watcher looks two days out.
@@ -29,7 +29,7 @@ const baseEventFields = {
 export const createEventSchema = z
   .object(baseEventFields)
   .refine((v) => !v.end || new Date(v.end) > new Date(v.start), {
-    message: "End must be after start",
+    message: "Selesai harus setelah mulai",
     path: ["end"],
   });
 export type CreateEventInput = z.infer<typeof createEventSchema>;
@@ -62,7 +62,7 @@ export const conflictCheckSchema = z
     end: z.iso.datetime({ offset: true }),
     excludeId: z.string().uuid().optional(),
   })
-  .refine((v) => new Date(v.end) > new Date(v.start), { message: "End must be after start", path: ["end"] });
+  .refine((v) => new Date(v.end) > new Date(v.start), { message: "Selesai harus setelah mulai", path: ["end"] });
 
 export const eventSearchSchema = z.string().trim().min(1).max(100);
 

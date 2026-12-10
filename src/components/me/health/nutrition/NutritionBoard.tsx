@@ -8,7 +8,7 @@ import AddFoodDialog from "./AddFoodDialog";
 import type { MealGroup, MealItemDto } from "@/server/services/nutrition-service";
 import type { MealType } from "@/db/schema/health";
 
-const MEAL_LABEL: Record<MealType, string> = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snacks" };
+const MEAL_LABEL: Record<MealType, string> = { breakfast: "Sarapan", lunch: "Makan siang", dinner: "Makan malam", snack: "Camilan" };
 
 function ServingsInput({ item }: { item: MealItemDto }) {
   const [value, setValue] = useState(String(item.servings));
@@ -36,7 +36,7 @@ function ServingsInput({ item }: { item: MealItemDto }) {
       inputMode="decimal"
       className="form-control form-control-sm text-center"
       style={{ width: 70 }}
-      aria-label={`Servings of ${item.name}`}
+      aria-label={`Porsi ${item.name}`}
       value={value}
       disabled={isPending}
       onChange={(e) => setValue(e.target.value)}
@@ -65,9 +65,9 @@ export default function NutritionBoard({
     startTransition(async () => {
       const result = await deleteMealItem(item.id);
       if (!result.ok) return toast.error(result.error);
-      toast.success(`Removed ${item.name}`, {
+      toast.success(`${item.name} dihapus`, {
         action: {
-          label: "Undo",
+          label: "Urungkan",
           onClick: () => {
             void addMealItem({
               date,
@@ -80,7 +80,7 @@ export default function NutritionBoard({
               protein: item.protein,
               carbs: item.carbs,
               fat: item.fat,
-            }).then((r) => (r.ok ? toast.success("Restored") : toast.error(r.error)));
+            }).then((r) => (r.ok ? toast.success("Dipulihkan") : toast.error(r.error)));
           },
         },
       });
@@ -98,15 +98,15 @@ export default function NutritionBoard({
                   <div>
                     <h6 className="mb-0">{MEAL_LABEL[meal.mealType]}</h6>
                     <span className="text-muted small">
-                      {meal.totals.calories} kcal · P {meal.totals.protein} · C {meal.totals.carbs} · F {meal.totals.fat}
+                      {meal.totals.calories} kkal · P {meal.totals.protein} · K {meal.totals.carbs} · L {meal.totals.fat}
                     </span>
                   </div>
                   <button type="button" className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" onClick={() => setAdding(meal.mealType)}>
-                    <FiPlus /> Add food
+                    <FiPlus /> Tambah makanan
                   </button>
                 </div>
                 {meal.items.length === 0 ? (
-                  <p className="text-muted small mb-0">Nothing logged.</p>
+                  <p className="text-muted small mb-0">Belum ada catatan.</p>
                 ) : (
                   <ul className="list-unstyled mb-0">
                     {meal.items.map((item) => (
@@ -114,11 +114,11 @@ export default function NutritionBoard({
                         <div className="flex-grow-1 min-w-0">
                           <div className="text-truncate">{item.name}</div>
                           <div className="text-muted small">
-                            {Math.round(item.calories)} kcal · P {item.protein} · C {item.carbs} · F {item.fat}
+                            {Math.round(item.calories)} kkal · P {item.protein} · K {item.carbs} · L {item.fat}
                           </div>
                         </div>
                         <ServingsInput key={`${item.id}:${item.servings}`} item={item} />
-                        <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Remove ${item.name}`} disabled={isPending} onClick={() => remove(meal.mealType, item)}>
+                        <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Hapus ${item.name}`} disabled={isPending} onClick={() => remove(meal.mealType, item)}>
                           <FiTrash2 />
                         </button>
                       </li>

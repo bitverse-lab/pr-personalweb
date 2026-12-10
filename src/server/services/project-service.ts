@@ -206,13 +206,13 @@ export const projectService = {
     const problem = validateDoc(input.content) ?? (input.translations?.id?.content ? validateDoc(input.translations.id.content) : null);
     if (problem) return { ok: false, error: problem };
     const current = await projectRepository.findById(userId, id);
-    if (!current) return { ok: false, error: "Project not found" };
+    if (!current) return { ok: false, error: "Proyek tidak ditemukan" };
     let slug = slugify(input.slug);
     let slugError: string | null = null;
     if (await projectRepository.slugTaken(userId, slug, id)) {
       if (input.slugAuto) slug = await uniqueSlug(userId, slug, id);
       else {
-        slugError = `"${slug}" is already used by another project`;
+        slugError = `"${slug}" sudah dipakai proyek lain`;
         slug = current.slug;
       }
     }
@@ -220,7 +220,7 @@ export const projectService = {
     // cover and gallery must be the user's own, verified, public images
     const wanted = Array.from(new Set([...input.gallery.map((g) => g.mediaId), ...(input.coverMediaId ? [input.coverMediaId] : [])]));
     const owned = await projectRepository.ownedPublicImages(userId, wanted);
-    if (wanted.some((m) => !owned.has(m))) return { ok: false, error: "One of the selected images is not available" };
+    if (wanted.some((m) => !owned.has(m))) return { ok: false, error: "Salah satu gambar yang dipilih tidak tersedia" };
 
     const row = await db.transaction(async (tx) => {
       const updated = await projectRepository.update(userId, id, toValues(input, slug), tx);
@@ -231,7 +231,7 @@ export const projectService = {
       await projectRepository.replaceGallery(userId, id, gallery, tx);
       return updated;
     });
-    if (!row) return { ok: false, error: "Project not found" };
+    if (!row) return { ok: false, error: "Proyek tidak ditemukan" };
     return {
       ok: true,
       data: { updatedAt: row.updatedAt.toISOString(), slug: row.slug, slugError, wasLive: current.status === "published", previousSlug: current.slug },
@@ -240,17 +240,17 @@ export const projectService = {
 
   async setStatus(userId: string, id: string, status: ProjectStatus): Promise<ServiceResult<ProjectListItem>> {
     const current = await projectRepository.findById(userId, id);
-    if (!current) return { ok: false, error: "Project not found" };
+    if (!current) return { ok: false, error: "Proyek tidak ditemukan" };
     if (status === "published") {
-      if (!current.title.trim()) return { ok: false, error: "Give the project a title before publishing" };
-      if (current.slug.startsWith("draft-")) return { ok: false, error: "Set a URL slug before publishing" };
-      if (!current.summary?.trim() && !current.plainText.trim()) return { ok: false, error: "Add a summary or write the case study before publishing" };
+      if (!current.title.trim()) return { ok: false, error: "Beri judul proyek sebelum terbit" };
+      if (current.slug.startsWith("draft-")) return { ok: false, error: "Atur slug URL sebelum terbit" };
+      if (!current.summary?.trim() && !current.plainText.trim()) return { ok: false, error: "Tambahkan ringkasan atau tulis studi kasus sebelum terbit" };
     }
     const row = await projectRepository.update(userId, id, {
       status,
       publishedAt: status === "published" ? (current.publishedAt ?? new Date()) : current.publishedAt,
     });
-    if (!row) return { ok: false, error: "Project not found" };
+    if (!row) return { ok: false, error: "Proyek tidak ditemukan" };
     const [detail] = await assemble([row]);
     return { ok: true, data: toListItem(detail) };
   },

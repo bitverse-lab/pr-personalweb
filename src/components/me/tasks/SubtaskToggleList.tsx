@@ -44,7 +44,7 @@ export default function SubtaskToggleList({
             className="form-check-input"
             checked={item.done}
             onChange={() => onToggle(item)}
-            aria-label={`Mark "${item.title}" ${item.done ? "not done" : "done"}`}
+            aria-label={`Tandai "${item.title}" ${item.done ? "belum selesai" : "selesai"}`}
           />
           <span className={item.done ? "text-muted text-decoration-line-through" : ""}>{item.title}</span>
         </li>

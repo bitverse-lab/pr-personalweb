@@ -33,7 +33,7 @@ export default function ToastStack() {
             <button
               type="button"
               className="btn-close ms-3"
-              aria-label="Dismiss"
+              aria-label="Tutup"
               onClick={() => removeToast(toast.id)}
             />
           </span>

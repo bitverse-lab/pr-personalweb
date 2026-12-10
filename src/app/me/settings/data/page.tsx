@@ -11,38 +11,38 @@ export default async function DataSettingsPage() {
 
   return (
     <div className="container-fluid py-4 px-4">
-      <MePageHeader title="Data" description="Everything you have stored here belongs to you. Download a copy any time." backHref="/me/settings" backLabel="Back to Settings" />
+      <MePageHeader title="Data" description="Semua yang kamu simpan di sini milikmu. Unduh salinannya kapan saja." backHref="/me/settings" backLabel="Kembali ke Pengaturan" />
 
       <div className="card rounded shadow-sm mb-3">
         <div className="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
           <div>
-            <h6 className="mb-1">Export all my data</h6>
+            <h6 className="mb-1">Ekspor semua dataku</h6>
             <p className="text-muted small mb-0">
-              One JSON file with your profile, projects, articles, journal, tasks, career, health and more ({total.toLocaleString("en-US")} records). Uploaded files are listed but not included; login tokens are never exported.
+              Satu file JSON berisi profil, proyek, artikel, jurnal, tugas, karier, kesehatan, dan lainnya ({total.toLocaleString("id-ID")} catatan). File unggahan didaftar tapi tidak disertakan; token login tidak pernah diekspor.
             </p>
           </div>
           <a href="/me/settings/data/export" className="btn btn-primary d-inline-flex align-items-center gap-1" download>
-            <FiDownload aria-hidden /> Download export
+            <FiDownload aria-hidden /> Unduh ekspor
           </a>
         </div>
       </div>
 
       <div className="card rounded shadow-sm mb-3">
         <div className="card-body">
-          <h6 className="mb-3">What is stored</h6>
+          <h6 className="mb-3">Apa yang tersimpan</h6>
           <div className="table-responsive">
             <table className="table table-sm align-middle mb-0">
               <thead>
                 <tr className="text-muted small">
-                  <th>Area</th>
-                  <th className="text-end">Records</th>
+                  <th>Bagian</th>
+                  <th className="text-end">Rekor</th>
                 </tr>
               </thead>
               <tbody>
                 {groups.map((g) => (
                   <tr key={g.label}>
                     <td>{g.label}</td>
-                    <td className="text-end">{g.total.toLocaleString("en-US")}</td>
+                    <td className="text-end">{g.total.toLocaleString("id-ID")}</td>
                   </tr>
                 ))}
               </tbody>
@@ -54,7 +54,7 @@ export default async function DataSettingsPage() {
       <div className="alert alert-info d-flex gap-2 mb-0">
         <FiInfo className="flex-shrink-0 mt-1" aria-hidden />
         <div className="small">
-          <strong>Backups.</strong> This export is a convenient copy of your records, not a full backup: it does not include the uploaded files themselves. For a complete backup, also dump the database and download the storage buckets (see the README).
+          <strong>Backups.</strong> Ekspor ini salinan praktis dari catatanmu, bukan backup lengkap: file unggahannya sendiri tidak disertakan. Untuk backup lengkap, dump juga database dan unduh bucket penyimpanan (lihat README).
         </div>
       </div>
     </div>

@@ -15,13 +15,13 @@ describe("date arithmetic", () => {
 
 describe("dueInfo", () => {
   it.each([
-    ["2026-11-03", "7d overdue", "overdue"],
-    ["2026-11-09", "Yesterday", "overdue"],
-    ["2026-11-10", "Today", "today"],
-    ["2026-11-11", "Tomorrow", "soon"],
-    ["2026-11-13", "Fri", "soon"],
-    ["2026-11-20", "Nov 20", "later"],
-    ["2027-01-05", "Jan 5, 2027", "later"],
+    ["2026-11-03", "terlambat 7 hari", "overdue"],
+    ["2026-11-09", "Kemarin", "overdue"],
+    ["2026-11-10", "Hari ini", "today"],
+    ["2026-11-11", "Besok", "soon"],
+    ["2026-11-13", "Jum", "soon"],
+    ["2026-11-20", "20 Nov", "later"],
+    ["2027-01-05", "5 Jan 2027", "later"],
   ])("%s reads %s", (due, label, tone) => {
     expect(dueInfo(due, today)).toMatchObject({ label, tone });
   });

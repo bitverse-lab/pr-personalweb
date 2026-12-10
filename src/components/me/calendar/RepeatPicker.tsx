@@ -84,14 +84,14 @@ export default function RepeatPicker({ value, start, onChange }: { value: Repeat
 
   return (
     <div className="mb-3">
-      <label className="form-label" htmlFor={`${id}-repeat`}>Repeat</label>
+      <label className="form-label" htmlFor={`${id}-repeat`}>Ulangi</label>
       <select
         id={`${id}-repeat`}
         className="form-select"
         value={value.preset}
         onChange={(e) => onChange({ ...value, preset: e.target.value as RepeatState["preset"] })}
       >
-        <option value="none">Does not repeat</option>
+        <option value="none">Tidak berulang</option>
         <option value="daily">{label("daily")}</option>
         <option value="weekly">{label("weekly")}</option>
         <option value="monthly">{label("monthly")}</option>
@@ -102,9 +102,9 @@ export default function RepeatPicker({ value, start, onChange }: { value: Repeat
 
       {value.preset === "custom" && (
         <fieldset className="cal-repeat">
-          <legend className="visually-hidden">Custom repeat</legend>
+          <legend className="visually-hidden">Pengulangan khusus</legend>
           <div className="cal-repeat-row">
-            <label htmlFor={`${id}-every`}>Repeat every</label>
+            <label htmlFor={`${id}-every`}>Ulangi setiap</label>
             <input
               id={`${id}-every`}
               type="number"
@@ -116,7 +116,7 @@ export default function RepeatPicker({ value, start, onChange }: { value: Repeat
             />
             <select
               className="form-select form-select-sm"
-              aria-label="Repeat unit"
+              aria-label="Satuan pengulangan"
               value={c.freq}
               onChange={(e) => setCustom({ freq: e.target.value as Freq, byDay: c.byDay.length ? c.byDay : [WEEKDAYS[start.getDay()]] })}
             >
@@ -130,14 +130,14 @@ export default function RepeatPicker({ value, start, onChange }: { value: Repeat
           </div>
 
           {c.freq === "WEEKLY" && (
-            <div className="cal-repeat-days" role="group" aria-label="Repeat on">
+            <div className="cal-repeat-days" role="group" aria-label="Ulangi pada">
               {WEEKDAYS.map((d, i) => (
                 <button
                   key={d}
                   type="button"
                   className={c.byDay.includes(d) ? "is-on" : ""}
                   aria-pressed={c.byDay.includes(d)}
-                  aria-label={["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][i]}
+                  aria-label={["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"][i]}
                   onClick={() => toggleDay(d)}
                 >
                   {"SMTWTFS"[i]}
@@ -149,26 +149,26 @@ export default function RepeatPicker({ value, start, onChange }: { value: Repeat
           {c.freq === "MONTHLY" && valid && (
             <select
               className="form-select form-select-sm mb-2"
-              aria-label="Monthly on"
+              aria-label="Bulanan pada"
               value={value.monthBy}
               onChange={(e) => onChange({ ...value, monthBy: e.target.value as RepeatState["monthBy"] })}
             >
-              <option value="day">Monthly on day {start.getDate()}</option>
+              <option value="day">Bulanan pada tanggal {start.getDate()}</option>
               <option value="nth">{describeRule({ freq: "MONTHLY", interval: 1, byDay: [], byNth: nthRule(start) }, start)}</option>
             </select>
           )}
 
-          <div className="cal-repeat-ends" role="radiogroup" aria-label="Ends">
-            <span className="cal-repeat-label">Ends</span>
+          <div className="cal-repeat-ends" role="radiogroup" aria-label="Berakhir">
+            <span className="cal-repeat-label">Berakhir</span>
             <label>
-              <input type="radio" name={`${id}-ends`} checked={value.ends === "never"} onChange={() => onChange({ ...value, ends: "never" })} /> Never
+              <input type="radio" name={`${id}-ends`} checked={value.ends === "never"} onChange={() => onChange({ ...value, ends: "never" })} /> Tidak pernah
             </label>
             <label>
-              <input type="radio" name={`${id}-ends`} checked={value.ends === "until"} onChange={() => onChange({ ...value, ends: "until" })} /> On
+              <input type="radio" name={`${id}-ends`} checked={value.ends === "until"} onChange={() => onChange({ ...value, ends: "until" })} /> Pada
               <input
                 type="date"
                 className="form-control form-control-sm"
-                aria-label="End date"
+                aria-label="Tanggal selesai"
                 value={c.until ?? ""}
                 min={valid ? dayKey(start) : undefined}
                 disabled={value.ends !== "until"}
@@ -176,18 +176,18 @@ export default function RepeatPicker({ value, start, onChange }: { value: Repeat
               />
             </label>
             <label>
-              <input type="radio" name={`${id}-ends`} checked={value.ends === "count"} onChange={() => onChange({ ...value, ends: "count" })} /> After
+              <input type="radio" name={`${id}-ends`} checked={value.ends === "count"} onChange={() => onChange({ ...value, ends: "count" })} /> Setelah
               <input
                 type="number"
                 min={1}
                 max={999}
                 className="form-control form-control-sm"
-                aria-label="Number of occurrences"
+                aria-label="Jumlah kejadian"
                 value={c.count ?? 10}
                 disabled={value.ends !== "count"}
                 onChange={(e) => setCustom({ count: Number(e.target.value) })}
               />
-              occurrences
+              kali
             </label>
           </div>
           {summary && <p className="cal-repeat-summary">{describeRule(summary, start)}</p>}

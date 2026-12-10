@@ -133,40 +133,40 @@ export default function EventFormDialog({ initialValues, heading, onClose, onSav
   const t = times();
 
   return (
-    <DialogShell title={heading ?? (isEdit ? "Edit event" : "New event")} onClose={onClose}>
+    <DialogShell title={heading ?? (isEdit ? "Ubah acara" : "Acara baru")} onClose={onClose}>
       <form onSubmit={handleSubmit}>
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
         <div className="mb-3">
-          <label className="form-label" htmlFor="ev-title">Title</label>
+          <label className="form-label" htmlFor="ev-title">Judul</label>
           <input id="ev-title" name="title" className="form-control" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} />
         </div>
         <div className="mb-3">
-          <div className="form-label" id={catLabel}>Category</div>
+          <div className="form-label" id={catLabel}>Kategori</div>
           <CategoryPicker value={color} onChange={setColor} labelledBy={catLabel} />
         </div>
         <div className="mb-2 form-check form-switch">
           <input type="checkbox" role="switch" className="form-check-input" id="allDay" checked={allDay} onChange={(e) => toggleAllDay(e.target.checked)} />
-          <label className="form-check-label" htmlFor="allDay">All day</label>
+          <label className="form-check-label" htmlFor="allDay">Seharian</label>
         </div>
         {allDay ? (
           <div className="row">
             <div className="col-6 mb-2">
-              <label className="form-label" htmlFor="ev-start-day">From</label>
+              <label className="form-label" htmlFor="ev-start-day">Dari</label>
               <input id="ev-start-day" type="date" className="form-control" value={startDay} onChange={(e) => setStartDay(e.target.value)} required />
             </div>
             <div className="col-6 mb-2">
-              <label className="form-label" htmlFor="ev-end-day">To</label>
+              <label className="form-label" htmlFor="ev-end-day">Sampai</label>
               <input id="ev-end-day" type="date" className="form-control" value={endDay} min={startDay} onChange={(e) => setEndDay(e.target.value)} required />
             </div>
           </div>
         ) : (
           <div className="row">
             <div className="col-6 mb-2">
-              <label className="form-label" htmlFor="ev-start">Starts</label>
+              <label className="form-label" htmlFor="ev-start">Mulai</label>
               <input id="ev-start" name="start" type="datetime-local" className="form-control" value={start} onChange={(e) => setStart(e.target.value)} required />
             </div>
             <div className="col-6 mb-2">
-              <label className="form-label" htmlFor="ev-end">Ends</label>
+              <label className="form-label" htmlFor="ev-end">Berakhir</label>
               <input id="ev-end" name="end" type="datetime-local" className="form-control" value={end} min={start} onChange={(e) => setEnd(e.target.value)} required />
             </div>
           </div>
@@ -176,7 +176,7 @@ export default function EventFormDialog({ initialValues, heading, onClose, onSav
           <RepeatPicker value={repeat} start={new Date(t.start)} onChange={setRepeat} />
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor="ev-reminder">Notification</label>
+          <label className="form-label" htmlFor="ev-reminder">Notifikasi</label>
           <select
             id="ev-reminder"
             className="form-select"
@@ -187,31 +187,31 @@ export default function EventFormDialog({ initialValues, heading, onClose, onSav
               if (next !== null) askNotificationPermission();
             }}
           >
-            <option value="">No notification</option>
+            <option value="">Tanpa notifikasi</option>
             {REMINDER_OPTIONS.map((o) => (
               <option key={o.minutes} value={o.minutes}>{o.label}</option>
             ))}
           </select>
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor="ev-location">Location <span className="text-muted fw-normal">(optional)</span></label>
+          <label className="form-label" htmlFor="ev-location">Lokasi <span className="text-muted fw-normal">(optional)</span></label>
           <input id="ev-location" name="location" className="form-control" value={location} onChange={(e) => setLocation(e.target.value)} maxLength={200} />
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor="ev-description">Notes <span className="text-muted fw-normal">(optional)</span></label>
+          <label className="form-label" htmlFor="ev-description">Catatan <span className="text-muted fw-normal">(optional)</span></label>
           <textarea id="ev-description" name="description" className="form-control" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
         </div>
         <div className="d-flex justify-content-between">
           <div>
             {isEdit && (
               <button type="button" className="btn btn-outline-danger border-0 btn-sm" onClick={handleDelete} disabled={isPending}>
-                {initialValues.recurrence ? "Delete all events" : "Delete"}
+                {initialValues.recurrence ? "Hapus semua acara" : "Hapus"}
               </button>
             )}
           </div>
           <div className="d-flex gap-2">
-            <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose} disabled={isPending}>Cancel</button>
-            <button type="submit" className="btn btn-primary btn-sm" disabled={isPending}>{isPending ? "Saving…" : "Save"}</button>
+            <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose} disabled={isPending}>Batal</button>
+            <button type="submit" className="btn btn-primary btn-sm" disabled={isPending}>{isPending ? "Saving…" : "Simpan"}</button>
           </div>
         </div>
       </form>

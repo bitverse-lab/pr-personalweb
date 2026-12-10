@@ -9,13 +9,13 @@ import type { ApplicationStatus } from "@/db/schema/career";
 import type { ApplicationDto } from "@/features/career/types";
 
 const EMPTY_HINT: Partial<Record<ApplicationStatus, string>> = {
-  wishlist: "Roles you might apply to",
-  applied: "Drag here once you've sent it",
-  screening: "First call or recruiter screen",
-  interview: "Interviews in progress",
-  offer: "Offers to decide on",
-  rejected: "Closed by the company",
-  withdrawn: "Closed by you",
+  wishlist: "Posisi yang mungkin kamu lamar",
+  applied: "Seret ke sini setelah kamu mengirimnya",
+  screening: "Panggilan pertama atau seleksi rekruter",
+  interview: "Wawancara berjalan",
+  offer: "Tawaran yang perlu diputuskan",
+  rejected: "Ditutup oleh perusahaan",
+  withdrawn: "Ditutup olehmu",
 };
 
 export default function PipelineColumn({
@@ -43,7 +43,7 @@ export default function PipelineColumn({
         <span className="pl-col-dot" aria-hidden />
         <h2 className="pl-col-title">{STATUS_META[status].label}</h2>
         <span className="pl-col-count">{applications.length}</span>
-        <button type="button" className="pl-col-add" onClick={() => add(status)} aria-label={`Add application to ${STATUS_META[status].label}`}>
+        <button type="button" className="pl-col-add" onClick={() => add(status)} aria-label={`Tambah lamaran ke ${STATUS_META[status].label}`}>
           <FiPlus aria-hidden />
         </button>
       </header>

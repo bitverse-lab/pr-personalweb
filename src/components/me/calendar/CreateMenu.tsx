@@ -35,15 +35,15 @@ export default function CreateMenu({ onEvent, onTask }: { onEvent: () => void; o
   return (
     <div className="cal-menu-wrap" ref={wrapRef}>
       <button type="button" className="cal-create" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <FiPlus aria-hidden /> Create <FiChevronDown aria-hidden className="cal-create-caret" />
+        <FiPlus aria-hidden /> Buat <FiChevronDown aria-hidden className="cal-create-caret" />
       </button>
       {open && (
-        <div className="cal-menu cal-menu--left" role="menu" aria-label="Create">
+        <div className="cal-menu cal-menu--left" role="menu" aria-label="Buat">
           <button type="button" role="menuitem" onClick={() => pick(onEvent)}>
-            <FiCalendar aria-hidden /> <span>Event</span> <kbd>N</kbd>
+            <FiCalendar aria-hidden /> <span>Acara</span> <kbd>N</kbd>
           </button>
           <button type="button" role="menuitem" onClick={() => pick(onTask)}>
-            <FiCheckSquare aria-hidden /> <span>Task</span>
+            <FiCheckSquare aria-hidden /> <span>Tugas</span>
           </button>
         </div>
       )}

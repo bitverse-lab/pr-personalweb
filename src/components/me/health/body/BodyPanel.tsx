@@ -23,12 +23,12 @@ export interface MeasurementRow {
 
 type Metric = "waistCm" | "chestCm" | "hipsCm" | "armCm" | "thighCm" | "neckCm";
 const METRICS: { key: Metric; label: string }[] = [
-  { key: "waistCm", label: "Waist" },
-  { key: "chestCm", label: "Chest" },
-  { key: "hipsCm", label: "Hips" },
-  { key: "armCm", label: "Arm" },
-  { key: "thighCm", label: "Thigh" },
-  { key: "neckCm", label: "Neck" },
+  { key: "waistCm", label: "Pinggang" },
+  { key: "chestCm", label: "Dada" },
+  { key: "hipsCm", label: "Pinggul" },
+  { key: "armCm", label: "Lengan" },
+  { key: "thighCm", label: "Paha" },
+  { key: "neckCm", label: "Leher" },
 ];
 
 
@@ -44,7 +44,7 @@ export default function BodyPanel({ rows, today }: { rows: MeasurementRow[]; tod
     startTransition(async () => {
       const result = await logMeasurement({ date, ...values });
       if (!result.ok) return toast.error(result.error);
-      toast.success("Measurements saved");
+      toast.success("Ukuran tersimpan");
       setValues({ waistCm: "", chestCm: "", hipsCm: "", armCm: "", thighCm: "", neckCm: "" });
     });
   };
@@ -53,14 +53,14 @@ export default function BodyPanel({ rows, today }: { rows: MeasurementRow[]; tod
     startTransition(async () => {
       const result = await deleteMeasurement(row.id);
       if (!result.ok) return toast.error(result.error);
-      toast.success("Entry deleted", {
+      toast.success("Catatan dihapus", {
         action: {
-          label: "Undo",
+          label: "Urungkan",
           onClick: () => {
             const { id, ...rest } = row;
             void id;
             void logMeasurement(Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, v ?? ""]))).then((r) =>
-              r.ok ? toast.success("Entry restored") : toast.error(r.error)
+              r.ok ? toast.success("Catatan dipulihkan") : toast.error(r.error)
             );
           },
         },
@@ -76,10 +76,10 @@ export default function BodyPanel({ rows, today }: { rows: MeasurementRow[]; tod
     <>
       <div className="card rounded shadow-sm mb-4">
         <div className="card-body">
-          <h6 className="mb-3">Log measurements</h6>
+          <h6 className="mb-3">Catat ukuran</h6>
           <form onSubmit={submit} className="row g-2 align-items-end">
             <div className="col-6 col-md-3 col-lg-2">
-              <label className="form-label small mb-1" htmlFor="m-date">Date</label>
+              <label className="form-label small mb-1" htmlFor="m-date">Tanggal</label>
               <input id="m-date" type="date" className="form-control" value={date} max={today} onChange={(e) => setDate(e.target.value)} required />
             </div>
             {METRICS.map((m) => (
@@ -89,7 +89,7 @@ export default function BodyPanel({ rows, today }: { rows: MeasurementRow[]; tod
               </div>
             ))}
             <div className="col-12 col-lg-2">
-              <button type="submit" className="btn btn-primary w-100" disabled={isPending}>Save</button>
+              <button type="submit" className="btn btn-primary w-100" disabled={isPending}>Simpan</button>
             </div>
           </form>
         </div>
@@ -98,7 +98,7 @@ export default function BodyPanel({ rows, today }: { rows: MeasurementRow[]; tod
       {rows.length === 0 ? (
         <div className="card rounded shadow-sm">
           <div className="card-body">
-            <EmptyState icon={FiActivity} title="No measurements yet" description="Track waist, chest, arms and more to see changes the scale can't show." />
+            <EmptyState icon={FiActivity} title="Belum ada ukuran" description="Lacak pinggang, dada, lengan, dan lainnya untuk melihat perubahan yang tidak terlihat di timbangan." />
           </div>
         </div>
       ) : (
@@ -106,19 +106,19 @@ export default function BodyPanel({ rows, today }: { rows: MeasurementRow[]; tod
           <div className="card rounded shadow-sm mb-4">
             <div className="card-body">
               <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                <div className="btn-group btn-group-sm" role="group" aria-label="Metric">
+                <div className="btn-group btn-group-sm" role="group" aria-label="Ukuran">
                   {METRICS.map((m) => (
                     <button key={m.key} type="button" className={`btn ${metric === m.key ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setMetric(m.key)}>
                       {m.label}
                     </button>
                   ))}
                 </div>
-                <span className="text-muted small">{change === null ? "Need two entries for a change" : `Change since first entry: ${change > 0 ? "+" : change < 0 ? "−" : ""}${Math.abs(change)} cm`}</span>
+                <span className="text-muted small">{change === null ? "Butuh dua catatan untuk melihat perubahan" : `Perubahan sejak catatan pertama: ${change > 0 ? "+" : change < 0 ? "−" : ""}${Math.abs(change)} cm`}</span>
               </div>
               {series.length === 0 ? (
-                <p className="text-muted small mb-0">No {METRICS.find((m) => m.key === metric)?.label.toLowerCase()} entries yet.</p>
+                <p className="text-muted small mb-0">Belum ada {METRICS.find((m) => m.key === metric)?.label.toLowerCase()} catatan.</p>
               ) : (
-                <div style={{ width: "100%", height: 260 }} role="img" aria-label={`${metric} over time`}>
+                <div style={{ width: "100%", height: 260 }} role="img" aria-label={`${metric} dari waktu ke waktu`}>
                   <ResponsiveContainer>
                     <LineChart data={series} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                       <CartesianGrid stroke={chart.grid} vertical={false} />
@@ -135,12 +135,12 @@ export default function BodyPanel({ rows, today }: { rows: MeasurementRow[]; tod
 
           <div className="card rounded shadow-sm">
             <div className="card-body">
-              <h6 className="mb-3">History</h6>
+              <h6 className="mb-3">Riwayat</h6>
               <div className="table-responsive">
                 <table className="table table-sm align-middle mb-0">
                   <thead>
                     <tr className="text-muted small">
-                      <th>Date</th>
+                      <th>Tanggal</th>
                       {METRICS.map((m) => (<th key={m.key} className="text-end">{m.label}</th>))}
                       <th />
                     </tr>
@@ -151,7 +151,7 @@ export default function BodyPanel({ rows, today }: { rows: MeasurementRow[]; tod
                         <td>{fmtDate(r.date, { month: "short", day: "numeric", year: "numeric" })}</td>
                         {METRICS.map((m) => (<td key={m.key} className="text-end">{r[m.key] ?? "—"}</td>))}
                         <td className="text-end">
-                          <button type="button" className="btn btn-sm btn-outline-danger border-0" onClick={() => remove(r)} aria-label={`Delete measurements ${r.date}`} disabled={isPending}>
+                          <button type="button" className="btn btn-sm btn-outline-danger border-0" onClick={() => remove(r)} aria-label={`Hapus ukuran ${r.date}`} disabled={isPending}>
                             <FiTrash2 />
                           </button>
                         </td>

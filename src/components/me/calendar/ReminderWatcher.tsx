@@ -61,10 +61,10 @@ export default function ReminderWatcher() {
       if (!due.length) return;
       for (const r of due) {
         fired.set(r.key, Date.now());
-        const when = r.start.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+        const when = r.start.toLocaleTimeString("id-ID", { hour: "numeric", minute: "2-digit" });
         const mins = Math.round((r.start.getTime() - now.getTime()) / 60_000);
-        const body = mins > 0 ? `Starts in ${mins >= 60 ? `${Math.round(mins / 60)} h` : `${mins} min`} · ${when}` : `Now · ${when}`;
-        if ("Notification" in window && Notification.permission === "granted") {
+        const body = mins > 0 ? `Mulai dalam ${mins >= 60 ? `${Math.round(mins / 60)} jam` : `${mins} menit`} · ${when}` : `Sekarang · ${when}`;
+        if ("Notifikasi" in window && Notification.permission === "granted") {
           const n = new Notification(r.title, { body, tag: r.key });
           n.onclick = () => {
             window.focus();

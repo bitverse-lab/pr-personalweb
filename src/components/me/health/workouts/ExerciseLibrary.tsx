@@ -26,42 +26,42 @@ function ExerciseFormDialog({ exercise, onClose }: { exercise?: ExerciseDto; onC
       const data = { name, muscleGroup, equipment, kind };
       const result = exercise ? await updateExercise({ id: exercise.id, data }) : await createExercise(data);
       if (!result.ok) return setError(result.error);
-      toast.success(exercise ? "Exercise updated" : "Exercise added");
+      toast.success(exercise ? "Gerakan diperbarui" : "Gerakan ditambahkan");
       onClose();
     });
   };
 
   return (
-    <DialogShell title={exercise ? "Edit exercise" : "New exercise"} onClose={onClose}>
+    <DialogShell title={exercise ? "Ubah gerakan" : "Gerakan baru"} onClose={onClose}>
       <form onSubmit={submit}>
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
         <div className="mb-2">
-          <label className="form-label small mb-1" htmlFor="ex-name">Name</label>
+          <label className="form-label small mb-1" htmlFor="ex-name">Nama</label>
           <input id="ex-name" className="form-control" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} required />
         </div>
         <div className="row g-2 mb-2">
           <div className="col-6">
-            <label className="form-label small mb-1" htmlFor="ex-muscle">Muscle group</label>
+            <label className="form-label small mb-1" htmlFor="ex-muscle">Kelompok otot</label>
             <select id="ex-muscle" className="form-select" value={muscleGroup} onChange={(e) => setMuscleGroup(e.target.value as MuscleGroup)}>
               {MUSCLE_GROUPS.map((g) => (<option key={g} value={g}>{MUSCLE_LABEL[g]}</option>))}
             </select>
           </div>
           <div className="col-6">
-            <label className="form-label small mb-1" htmlFor="ex-equipment">Equipment</label>
+            <label className="form-label small mb-1" htmlFor="ex-equipment">Alat</label>
             <select id="ex-equipment" className="form-select" value={equipment} onChange={(e) => setEquipment(e.target.value as Equipment)}>
               {(Object.keys(EQUIPMENT_LABEL) as Equipment[]).map((g) => (<option key={g} value={g}>{EQUIPMENT_LABEL[g]}</option>))}
             </select>
           </div>
         </div>
         <div className="mb-3">
-          <label className="form-label small mb-1" htmlFor="ex-kind">How it is logged</label>
+          <label className="form-label small mb-1" htmlFor="ex-kind">Cara pencatatan</label>
           <select id="ex-kind" className="form-select" value={kind} onChange={(e) => setKind(e.target.value as ExerciseKind)}>
             {(Object.keys(KIND_LABEL) as ExerciseKind[]).map((k) => (<option key={k} value={k}>{KIND_LABEL[k]}</option>))}
           </select>
         </div>
         <div className="d-flex justify-content-end gap-2">
-          <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose} disabled={isPending}>Cancel</button>
-          <button type="submit" className="btn btn-primary btn-sm" disabled={isPending || !name.trim()}>Save</button>
+          <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose} disabled={isPending}>Batal</button>
+          <button type="submit" className="btn btn-primary btn-sm" disabled={isPending || !name.trim()}>Simpan</button>
         </div>
       </form>
     </DialogShell>
@@ -88,25 +88,25 @@ export default function ExerciseLibrary({ exercises }: { exercises: ExerciseDto[
       const result = await deleteExercise(ex.id);
       setDeleting(null);
       if (!result.ok) return toast.error(result.error);
-      toast.success(`Deleted ${ex.name}`);
+      toast.success(`${ex.name} dihapus`);
     });
   };
 
   return (
     <>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <h6 className="mb-0">Exercise library <span className="text-muted small">({exercises.length})</span></h6>
+        <h6 className="mb-0">Pustaka gerakan <span className="text-muted small">({exercises.length})</span></h6>
         <div className="d-flex gap-2">
-          <input className="form-control form-control-sm" style={{ width: 200 }} placeholder="Search…" aria-label="Search exercises" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input className="form-control form-control-sm" style={{ width: 200 }} placeholder="Cari…" aria-label="Cari gerakan" value={query} onChange={(e) => setQuery(e.target.value)} />
           <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={() => setEditing("new")}>
-            <FiPlus /> New exercise
+            <FiPlus /> Gerakan baru
           </button>
         </div>
       </div>
       <div className="d-flex gap-1 flex-wrap mb-3">
         {(["all", ...MUSCLE_GROUPS] as const).map((g) => (
           <button key={g} type="button" className={`btn btn-sm ${group === g ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setGroup(g)}>
-            {g === "all" ? "All" : MUSCLE_LABEL[g]}
+            {g === "all" ? "Semua" : MUSCLE_LABEL[g]}
           </button>
         ))}
       </div>
@@ -115,24 +115,24 @@ export default function ExerciseLibrary({ exercises }: { exercises: ExerciseDto[
           <tbody>
             {list.map((e) => (
               <tr key={e.id}>
-                <td>{e.name}{e.isCustom && <span className="badge bg-soft-primary text-primary ms-2">Custom</span>}</td>
+                <td>{e.name}{e.isCustom && <span className="badge bg-soft-primary text-primary ms-2">Kustom</span>}</td>
                 <td className="text-muted small">{MUSCLE_LABEL[e.muscleGroup]}</td>
                 <td className="text-muted small d-none d-md-table-cell">{EQUIPMENT_LABEL[e.equipment]}</td>
                 <td className="text-end text-nowrap">
-                  <button type="button" className="btn btn-sm btn-outline-primary border-0" aria-label={`Edit ${e.name}`} onClick={() => setEditing(e)}><FiEdit2 /></button>
-                  <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Delete ${e.name}`} onClick={() => setDeleting(e)}><FiTrash2 /></button>
+                  <button type="button" className="btn btn-sm btn-outline-primary border-0" aria-label={`Ubah ${e.name}`} onClick={() => setEditing(e)}><FiEdit2 /></button>
+                  <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Hapus ${e.name}`} onClick={() => setDeleting(e)}><FiTrash2 /></button>
                 </td>
               </tr>
             ))}
-            {list.length === 0 && (<tr><td className="text-muted small py-3">No exercises found.</td></tr>)}
+            {list.length === 0 && (<tr><td className="text-muted small py-3">Gerakan tidak ditemukan.</td></tr>)}
           </tbody>
         </table>
       </div>
       {editing && <ExerciseFormDialog exercise={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
       {deleting && (
         <ConfirmDialog
-          title="Delete exercise?"
-          message={`"${deleting.name}" will be removed from the library, and every set you logged with it — including past workouts and records — will be deleted too. This cannot be undone.`}
+          title="Hapus gerakan?"
+          message={`"${deleting.name}" akan dihapus dari pustaka, dan setiap set yang kamu catat dengannya — termasuk latihan lama dan rekor — ikut terhapus. Ini tidak bisa diurungkan.`}
           isPending={isPending}
           onConfirm={confirm}
           onCancel={() => setDeleting(null)}

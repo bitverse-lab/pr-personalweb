@@ -36,17 +36,17 @@ function QuickFields({ application }: { application: ApplicationDto }) {
   return (
     <>
       <div>
-        <dt><FiStar aria-hidden /> Excitement</dt>
+        <dt><FiStar aria-hidden /> Antusiasme</dt>
         <dd>
           <StarRating
             value={application.excitement}
             disabled={pending}
-            onChange={(excitement) => save({ excitement }, excitement ? `Rated ${excitement} of 5` : "Rating cleared")}
+            onChange={(excitement) => save({ excitement }, excitement ? `Dinilai ${excitement} dari 5` : "Penilaian dihapus")}
           />
         </dd>
       </div>
       <div>
-        <dt><label htmlFor="panel-follow-up" className="d-inline-flex align-items-center gap-2 m-0"><FiBell aria-hidden /> Follow up on</label></dt>
+        <dt><label htmlFor="panel-follow-up" className="d-inline-flex align-items-center gap-2 m-0"><FiBell aria-hidden /> Follow-up pada</label></dt>
         <dd>
           <input
             id="panel-follow-up"
@@ -58,7 +58,7 @@ function QuickFields({ application }: { application: ApplicationDto }) {
             onChange={(e) => {
               // Typing a date fires on every segment; a half-typed year ("0002") is not a choice yet.
               if (e.target.value && e.target.value < "2000") return;
-              save({ followUpOn: e.target.value || null }, e.target.value ? "Follow-up set" : "Follow-up cleared");
+              save({ followUpOn: e.target.value || null }, e.target.value ? "Follow-up diatur" : "Follow-up dihapus");
             }}
           />
         </dd>
@@ -109,7 +109,7 @@ export default function CareerPanelProvider({
       {application && (
         <>
           <div className="career-scrim" onClick={close} aria-hidden />
-          <aside className="career-panel" aria-label="Application details">
+          <aside className="career-panel" aria-label="Detail lamaran">
             <div className="career-panel-head">
               <span className="pl-avatar" aria-hidden>
                 {application.companyName.charAt(0).toUpperCase()}
@@ -118,7 +118,7 @@ export default function CareerPanelProvider({
                 <div className="pl-company">{application.companyName}</div>
                 <h2 className="career-panel-role">{application.roleTitle}</h2>
               </div>
-              <button type="button" className="cal-icon-btn" onClick={close} aria-label="Close details">
+              <button type="button" className="cal-icon-btn" onClick={close} aria-label="Tutup detail">
                 <FiX aria-hidden />
               </button>
             </div>
@@ -128,7 +128,7 @@ export default function CareerPanelProvider({
               id={application.id}
               status={application.status}
               companyName={application.companyName}
-              label="Stage"
+              label="Tahap"
               className="mb-3"
             />
 
@@ -136,31 +136,31 @@ export default function CareerPanelProvider({
               <QuickFields key={`${application.id}:${application.excitement}:${application.followUpOn}`} application={application} />
               {interview && (
                 <div>
-                  <dt><FiCalendar aria-hidden /> Next interview</dt>
+                  <dt><FiCalendar aria-hidden /> Wawancara berikutnya</dt>
                   <dd className="text-primary fw-medium">{untilLabel(new Date(interview), new Date())}</dd>
                 </div>
               )}
               {(application.location || application.workMode) && (
                 <div>
-                  <dt><FiMapPin aria-hidden /> Location</dt>
+                  <dt><FiMapPin aria-hidden /> Lokasi</dt>
                   <dd>{[application.location, application.workMode && workModeLabel(application.workMode)].filter(Boolean).join(" · ")}</dd>
                 </div>
               )}
               {application.salaryRange && (
                 <div>
-                  <dt><FiDollarSign aria-hidden /> Salary</dt>
+                  <dt><FiDollarSign aria-hidden /> Gaji</dt>
                   <dd>{application.salaryRange}</dd>
                 </div>
               )}
               {application.appliedAt && (
                 <div>
-                  <dt><FiSend aria-hidden /> Applied</dt>
-                  <dd>{new Date(`${application.appliedAt}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</dd>
+                  <dt><FiSend aria-hidden /> Dilamar</dt>
+                  <dd>{new Date(`${application.appliedAt}T00:00:00`).toLocaleDateString("id-ID", { month: "short", day: "numeric", year: "numeric" })}</dd>
                 </div>
               )}
               {application.jobUrl && (
                 <div>
-                  <dt><FiExternalLink aria-hidden /> Posting</dt>
+                  <dt><FiExternalLink aria-hidden /> Lowongan</dt>
                   <dd>
                     <a href={application.jobUrl} target="_blank" rel="noopener noreferrer" className="text-break">
                       {application.jobUrl.replace(/^https?:\/\/(www\.)?/, "")}
@@ -173,13 +173,13 @@ export default function CareerPanelProvider({
 
             <div className="d-flex flex-wrap gap-2 mt-3">
               <Link href={`/me/career/applications/${application.id}`} className="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
-                <FiMaximize2 aria-hidden /> Open
+                <FiMaximize2 aria-hidden /> Buka
               </Link>
               <button type="button" className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1" onClick={() => setEditing(true)}>
-                <FiEdit2 aria-hidden /> Edit
+                <FiEdit2 aria-hidden /> Ubah
               </button>
             </div>
-            <p className="career-tip">Timeline, interviews, contacts and documents live on the full page.</p>
+            <p className="career-tip">Linimasa, wawancara, kontak, dan dokumen ada di halaman lengkap.</p>
           </aside>
         </>
       )}

@@ -8,7 +8,7 @@ test.describe.configure({ mode: "serial", timeout: 150_000 });
 
 const SLOW = { timeout: 30_000 };
 const tag = () => Date.now().toString(36);
-const confirmDelete = (page: Page, title: RegExp) => page.getByRole("alertdialog", { name: title }).getByRole("button", { name: "Delete" }).click();
+const confirmDelete = (page: Page, title: RegExp) => page.getByRole("alertdialog", { name: title }).getByRole("button", { name: "Hapus" }).click();
 
 test("an experience's Indonesian role shows on /id/cv and not on /cv", async ({ ownerPage: page }) => {
   const company = `E2E · Acme ${tag()}`;
@@ -16,19 +16,19 @@ test("an experience's Indonesian role shows on /id/cv and not on /cv", async ({ 
   const peran = `E2E Insinyur ${tag()}`;
   const openTab = async () => {
     await page.goto("/me/settings/profile");
-    await page.getByRole("tab", { name: /^Experience/ }).click();
-    return page.getByRole("tabpanel").filter({ hasText: "Work experience" });
+    await page.getByRole("tab", { name: /^Pengalaman/ }).click();
+    return page.getByRole("tabpanel").filter({ hasText: "Pengalaman kerja" });
   };
-  await (await openTab()).getByRole("button", { name: "Add", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Add experience" });
+  await (await openTab()).getByRole("button", { name: "Tambah", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Tambah pengalaman" });
   await dialog.locator("#x-company").fill(company);
   await dialog.locator("#x-role").fill(role);
   await dialog.locator("#x-start").fill("2024-01");
   await dialog.locator("#x-current").check();
-  await dialog.getByRole("button", { name: /Bahasa Indonesia/ }).click();
+  await dialog.getByRole("button", { name: /Indonesia/ }).click();
   await dialog.locator("#x-role-id").fill(peran);
-  await expect(dialog.getByRole("button", { name: /Bahasa Indonesia 1\/3/ })).toBeVisible();
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog.getByRole("button", { name: /Indonesia 1\/3/ })).toBeVisible();
+  await dialog.getByRole("button", { name: "Simpan" }).click();
   await expect(dialog).toHaveCount(0, SLOW);
   try {
     await page.goto("/id/cv");
@@ -38,8 +38,8 @@ test("an experience's Indonesian role shows on /id/cv and not on /cv", async ({ 
     await expect(page.getByText(role)).toBeVisible();
     await expect(page.getByText(peran)).toHaveCount(0);
   } finally {
-    await (await openTab()).getByRole("button", { name: `Delete ${role}` }).click();
-    await confirmDelete(page, /Delete experience\?/);
+    await (await openTab()).getByRole("button", { name: `Hapus ${role}` }).click();
+    await confirmDelete(page, /Hapus pengalaman\?/);
     await expect(page.getByText(role)).toHaveCount(0, SLOW);
   }
 });
@@ -48,18 +48,18 @@ test("a project's Indonesian title and summary show on /id, with English as the 
   const title = `E2E · Bilingual ${tag()}`;
   const judul = `E2E · Dwibahasa ${tag()}`;
   await page.goto("/me/projects");
-  await page.getByRole("button", { name: /new project/i }).click();
+  await page.getByRole("button", { name: /proyek baru/i }).click();
   await page.waitForURL(/\/me\/projects\/[0-9a-f-]{36}$/);
   const editorUrl = page.url();
-  await page.getByLabel("Project title").fill(title);
+  await page.getByLabel("Judul proyek").fill(title);
   await page.locator("#p-summary").fill("An English summary.");
   await page.getByRole("textbox", { name: "Editor" }).fill("The English case study.");
-  await page.getByRole("button", { name: /Bahasa Indonesia/ }).click();
-  await page.getByLabel("Title in Indonesian").fill(judul);
+  await page.getByRole("button", { name: /Indonesia/ }).click();
+  await page.getByLabel("Judul dalam bahasa Indonesia").fill(judul);
   await page.locator("#p-summary-id").fill("Ringkasan berbahasa Indonesia.");
-  await page.getByRole("button", { name: /^Publish$/ }).click();
-  await expect(page.getByRole("link", { name: "View on site" })).toBeVisible(SLOW);
-  const slug = (await page.getByRole("link", { name: "View on site" }).getAttribute("href"))!.split("/").pop()!;
+  await page.getByRole("button", { name: /^Terbitkan$/ }).click();
+  await expect(page.getByRole("link", { name: "Lihat di situs" })).toBeVisible(SLOW);
+  const slug = (await page.getByRole("link", { name: "Lihat di situs" }).getAttribute("href"))!.split("/").pop()!;
   try {
     await page.goto(`/id/projects/${slug}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(judul);
@@ -72,8 +72,8 @@ test("a project's Indonesian title and summary show on /id, with English as the 
     await expect(page.getByRole("row", { name: new RegExp(title) }).or(page.locator("li", { hasText: title })).getByText("ID 2/3").first()).toBeVisible();
   } finally {
     await page.goto(editorUrl);
-    await page.getByRole("button", { name: /^Delete$/ }).click();
-    await confirmDelete(page, /Delete project\?/);
+    await page.getByRole("button", { name: /^Hapus$/ }).click();
+    await confirmDelete(page, /Hapus proyek\?/);
     await page.waitForURL(/\/me\/projects$/, SLOW);
   }
 });

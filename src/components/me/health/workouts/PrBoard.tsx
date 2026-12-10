@@ -6,19 +6,19 @@ import type { WorkoutsOverview } from "@/server/services/workout-service";
 
 export default function PrBoard({ records }: { records: WorkoutsOverview["records"] }) {
   if (records.length === 0) {
-    return <EmptyState icon={FiAward} title="No records yet" description="Finish a workout with weight and reps and your best lifts appear here." />;
+    return <EmptyState icon={FiAward} title="Belum ada rekor" description="Selesaikan latihan dengan beban dan rep, angkatan terbaikmu muncul di sini." />;
   }
   return (
     <>
-      <h6 className="mb-3">Personal records</h6>
+      <h6 className="mb-3">Rekor pribadi</h6>
       <div className="table-responsive">
         <table className="table table-sm align-middle mb-0">
           <thead>
             <tr className="text-muted small">
-              <th>Exercise</th>
-              <th className="text-end">Heaviest</th>
+              <th>Gerakan</th>
+              <th className="text-end">Terberat</th>
               <th className="text-end">Est. 1RM</th>
-              <th className="text-end d-none d-md-table-cell">Best set volume</th>
+              <th className="text-end d-none d-md-table-cell">Volume set terbaik</th>
             </tr>
           </thead>
           <tbody>
@@ -43,7 +43,7 @@ export default function PrBoard({ records }: { records: WorkoutsOverview["record
           </tbody>
         </table>
       </div>
-      <p className="text-muted small mt-2 mb-0">Estimated 1RM uses the Epley formula: weight × (1 + reps / 30).</p>
+      <p className="text-muted small mt-2 mb-0">Estimasi 1RM memakai rumus Epley: beban × (1 + rep / 30).</p>
     </>
   );
 }

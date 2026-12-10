@@ -39,11 +39,11 @@ export default function TaskDetailProvider({ tasks, children }: { tasks: TaskAct
         {task && (
           <>
             <div className="task-scrim" onClick={() => setOpenId(null)} aria-hidden />
-            <aside className="task-detail" aria-label="Task details">
+            <aside className="task-detail" aria-label="Detail tugas">
               <div className="task-detail-head">
-                <h2 className="task-detail-h">Edit task</h2>
+                <h2 className="task-detail-h">Ubah tugas</h2>
                 <DeleteTaskButton task={task} />
-                <button type="button" className="cal-icon-btn" onClick={() => setOpenId(null)} aria-label="Close details">
+                <button type="button" className="cal-icon-btn" onClick={() => setOpenId(null)} aria-label="Tutup detail">
                   <FiX aria-hidden />
                 </button>
               </div>
@@ -55,7 +55,7 @@ export default function TaskDetailProvider({ tasks, children }: { tasks: TaskAct
                 idPrefix="td"
                 initialValues={task}
                 onCancel={() => setOpenId(null)}
-                onSaved={() => toast.success("Task saved")}
+                onSaved={() => toast.success("Tugas tersimpan")}
               />
             </aside>
           </>

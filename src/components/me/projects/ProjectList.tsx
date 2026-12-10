@@ -48,7 +48,7 @@ export default function ProjectList({ items, filtered }: { items: ProjectListIte
     startTransition(async () => {
       const r = await setProjectStatus({ id: p.id, status });
       if (!r.ok) return toast.error(r.error);
-      toast.success(status === "archived" ? "Project archived" : "Moved back to drafts");
+      toast.success(status === "archived" ? "Proyek diarsipkan" : "Dikembalikan ke draf");
     });
 
   const confirmDelete = () => {
@@ -59,7 +59,7 @@ export default function ProjectList({ items, filtered }: { items: ProjectListIte
       setTarget(null);
       if (!r.ok) return toast.error(r.error);
       const snapshot = r.data;
-      toast.success("Project deleted", { action: { label: "Undo", onClick: () => void restoreProject(snapshot).then((x) => (x.ok ? toast.success("Project restored") : toast.error(x.error))) } });
+      toast.success("Proyek dihapus", { action: { label: "Urungkan", onClick: () => void restoreProject(snapshot).then((x) => (x.ok ? toast.success("Proyek dipulihkan") : toast.error(x.error))) } });
     });
   };
 
@@ -67,8 +67,8 @@ export default function ProjectList({ items, filtered }: { items: ProjectListIte
     return (
       <EmptyState
         icon={FiFolder}
-        title={filtered ? "No projects match" : "No projects yet"}
-        description={filtered ? "Try a different filter or search term." : "Add your first project — it stays private until you publish it."}
+        title={filtered ? "Tidak ada proyek yang cocok" : "Belum ada proyek"}
+        description={filtered ? "Coba filter atau kata kunci lain." : "Tambahkan proyek pertamamu — tetap pribadi sampai kamu menerbitkannya."}
       />
     );
   }
@@ -78,7 +78,7 @@ export default function ProjectList({ items, filtered }: { items: ProjectListIte
       <AnimatedList as="ul" className="list-unstyled mb-0">
         {list.map((p, i) => (
           <li key={p.id} className="d-flex align-items-center gap-3 py-3 border-top">
-            <Link href={`/me/projects/${p.id}`} className="flex-shrink-0" aria-label={`Edit ${p.title || "untitled project"}`}>
+            <Link href={`/me/projects/${p.id}`} className="flex-shrink-0" aria-label={`Ubah ${p.title || "proyek tanpa judul"}`}>
               {p.coverUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.coverUrl} alt="" style={{ width: 84, height: 60, objectFit: "cover", borderRadius: 6 }} />
@@ -90,7 +90,7 @@ export default function ProjectList({ items, filtered }: { items: ProjectListIte
             </Link>
             <Link href={`/me/projects/${p.id}`} className="flex-grow-1 text-decoration-none text-dark min-w-0">
               <div className="d-flex flex-wrap align-items-center gap-2">
-                <strong className="text-truncate">{p.title || "Untitled project"}</strong>
+                <strong className="text-truncate">{p.title || "Proyek tanpa judul"}</strong>
                 <ArticleStatusBadge status={p.status} />
                 <TranslationBadge translations={p.translations} fields={["title", "summary", "outcome"]} />
                 {p.category && <span className="badge bg-light text-dark">{p.category}</span>}
@@ -99,32 +99,32 @@ export default function ProjectList({ items, filtered }: { items: ProjectListIte
               {p.technologies.length > 0 && <div className="text-muted small text-truncate">{p.technologies.join(" · ")}</div>}
             </Link>
             <div className="text-nowrap">
-              <button type="button" className="btn btn-sm border-0 p-1" aria-label={p.featured ? `Unfeature ${p.title}` : `Feature ${p.title}`} aria-pressed={p.featured} title="Feature on home page" disabled={isPending} onClick={() => toggleFeatured(p)}>
+              <button type="button" className="btn btn-sm border-0 p-1" aria-label={p.featured ? `Hapus ${p.title} dari beranda` : `Tampilkan ${p.title} di beranda`} aria-pressed={p.featured} title="Tampilkan di beranda" disabled={isPending} onClick={() => toggleFeatured(p)}>
                 <FiStar className={p.featured ? "text-warning" : "text-muted"} fill={p.featured ? "currentColor" : "none"} />
               </button>
               {!filtered && (
                 <>
-                  <button type="button" className="btn btn-sm border-0 p-1" aria-label="Move up" disabled={i === 0 || isPending} onClick={() => move(i, -1)}><FiArrowUp /></button>
-                  <button type="button" className="btn btn-sm border-0 p-1" aria-label="Move down" disabled={i === list.length - 1 || isPending} onClick={() => move(i, 1)}><FiArrowDown /></button>
+                  <button type="button" className="btn btn-sm border-0 p-1" aria-label="Naikkan" disabled={i === 0 || isPending} onClick={() => move(i, -1)}><FiArrowUp /></button>
+                  <button type="button" className="btn btn-sm border-0 p-1" aria-label="Turunkan" disabled={i === list.length - 1 || isPending} onClick={() => move(i, 1)}><FiArrowDown /></button>
                 </>
               )}
               {p.status === "published" && (
-                <Link href={`/projects/${p.slug}`} target="_blank" className="btn btn-sm btn-outline-primary border-0" aria-label={`View ${p.title} on the site`}><FiExternalLink /></Link>
+                <Link href={`/projects/${p.slug}`} target="_blank" className="btn btn-sm btn-outline-primary border-0" aria-label={`Lihat ${p.title} di situs`}><FiExternalLink /></Link>
               )}
               {p.status === "archived" ? (
-                <button type="button" className="btn btn-sm btn-outline-primary border-0" aria-label={`Restore ${p.title} to drafts`} disabled={isPending} onClick={() => changeStatus(p, "draft")}><FiRotateCcw /></button>
+                <button type="button" className="btn btn-sm btn-outline-primary border-0" aria-label={`Kembalikan ${p.title} ke draf`} disabled={isPending} onClick={() => changeStatus(p, "draft")}><FiRotateCcw /></button>
               ) : (
-                <button type="button" className="btn btn-sm btn-outline-secondary border-0" aria-label={`Archive ${p.title}`} disabled={isPending} onClick={() => changeStatus(p, "archived")}><FiArchive /></button>
+                <button type="button" className="btn btn-sm btn-outline-secondary border-0" aria-label={`Arsipkan ${p.title}`} disabled={isPending} onClick={() => changeStatus(p, "archived")}><FiArchive /></button>
               )}
-              <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Delete ${p.title}`} onClick={() => setTarget(p)}><FiTrash2 /></button>
+              <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Hapus ${p.title}`} onClick={() => setTarget(p)}><FiTrash2 /></button>
             </div>
           </li>
         ))}
       </AnimatedList>
       {target && (
         <ConfirmDialog
-          title="Delete project?"
-          message={`"${target.title || "Untitled project"}" will be deleted${target.status === "published" ? " and removed from your public site" : ""}. You can undo right after.`}
+          title="Hapus proyek?"
+          message={`"${target.title || "Proyek tanpa judul"}" akan dihapus${target.status === "published" ? " dan dihilangkan dari situs publik" : ""}. Kamu bisa mengurungkannya sesaat setelahnya.`}
           isPending={isPending}
           onConfirm={confirmDelete}
           onCancel={() => setTarget(null)}

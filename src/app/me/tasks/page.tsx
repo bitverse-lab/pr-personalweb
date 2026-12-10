@@ -16,15 +16,15 @@ import { todayInUserTz } from "@/lib/timezone";
 
 // The sidebar's smart lists (Todoist / Things): what is due now, what is coming, everything, done.
 const LISTS = [
-  { value: "all", label: "All tasks", icon: FiInbox },
-  { value: "today", label: "Today", icon: FiSun },
-  { value: "upcoming", label: "Upcoming", icon: FiCalendar },
-  { value: "done", label: "Completed", icon: FiCheckCircle },
+  { value: "all", label: "Semua tugas", icon: FiInbox },
+  { value: "today", label: "Hari ini", icon: FiSun },
+  { value: "upcoming", label: "Mendatang", icon: FiCalendar },
+  { value: "done", label: "Selesai", icon: FiCheckCircle },
 ] as const;
 
 const VIEW_TABS = [
-  { value: "list", label: "List" },
-  { value: "board", label: "Board" },
+  { value: "list", label: "Daftar" },
+  { value: "board", label: "Papan" },
 ] as const;
 
 type ListValue = (typeof LISTS)[number]["value"];
@@ -97,20 +97,20 @@ export default async function TasksPage({
   const current = LISTS.find((l) => l.value === list)!;
 
   const empty = {
-    all: { title: "No tasks yet", description: "Add your first task above." },
-    today: { title: "Nothing due today", description: "Enjoy it, or pull something forward from Upcoming." },
-    upcoming: { title: "Nothing scheduled", description: "Tasks with a future date show up here." },
-    done: { title: "Nothing finished yet", description: undefined },
+    all: { title: "Belum ada tugas", description: "Tambahkan tugas pertamamu di atas." },
+    today: { title: "Tidak ada tenggat hari ini", description: "Nikmati, atau tarik tugas dari Mendatang." },
+    upcoming: { title: "Tidak ada jadwal", description: "Tugas dengan tanggal mendatang muncul di sini." },
+    done: { title: "Belum ada yang selesai", description: undefined },
   }[list];
 
   return (
     <div className="container-fluid py-4 px-4">
       <TaskShortcuts />
-      <MePageHeader title="Tasks" description="Keep track of what needs to get done. Press n for a new task, / to search." />
+      <MePageHeader title="Tugas" description="Lacak yang perlu diselesaikan. Tekan n untuk tugas baru, / untuk mencari." />
 
       <div className="card rounded shadow-sm">
         <TaskDetailProvider tasks={enriched}>
-          <nav className="task-side" aria-label="Task lists">
+          <nav className="task-side" aria-label="Daftar tugas">
             <ul className="task-nav">
               {LISTS.map(({ value, label, icon: Icon }) => (
                 <li key={value}>
@@ -122,7 +122,7 @@ export default async function TasksPage({
                     <Icon aria-hidden className={`task-nav-icon task-nav-icon--${value}`} />
                     <span className="task-nav-label">{label}</span>
                     {value !== "done" && counts[value] > 0 && (
-                      <span className={`task-nav-count${value === "today" && overdue > 0 ? " is-alert" : ""}`} title={value === "today" && overdue > 0 ? `${overdue} overdue` : undefined}>
+                      <span className={`task-nav-count${value === "today" && overdue > 0 ? " is-alert" : ""}`} title={value === "today" && overdue > 0 ? `${overdue} terlambat` : undefined}>
                         {counts[value]}
                       </span>
                     )}
@@ -132,7 +132,7 @@ export default async function TasksPage({
             </ul>
             {tags.length > 0 && (
               <>
-                <h2 className="task-side-h">Tags</h2>
+                <h2 className="task-side-h">Tag</h2>
                 <ul className="task-nav">
                   {tags.map(([name, count]) => (
                     <li key={name}>
@@ -140,7 +140,7 @@ export default async function TasksPage({
                         href={buildHref({ list, view, q, tag: tag === name ? undefined : name })}
                         className={`task-nav-item${tag === name ? " is-active" : ""}`}
                         aria-current={tag === name ? "true" : undefined}
-                        title={tag === name ? "Show all tags" : `Only #${name}`}
+                        title={tag === name ? "Tampilkan semua tag" : `Hanya #${name}`}
                       >
                         <FiHash aria-hidden className="task-nav-icon" />
                         <span className="task-nav-label">{name}</span>
@@ -156,13 +156,13 @@ export default async function TasksPage({
           <div className="task-main">
             <div className="task-head">
               <h2 className="task-head-title">
-                {view === "board" ? "Board" : current.label}
+                {view === "board" ? "Papan" : current.label}
                 {tag && <span className="task-head-tag"> · #{tag}</span>}
               </h2>
               <Suspense fallback={null}>
                 <TaskSearch />
               </Suspense>
-              <div className="btn-group" role="group" aria-label="Layout">
+              <div className="btn-group" role="group" aria-label="Tata letak">
                 {VIEW_TABS.map((tab) => (
                   <Link
                     key={tab.value}
@@ -185,13 +185,13 @@ export default async function TasksPage({
               <p className="task-filter-note">
                 {q && (
                   <>
-                    Matching <strong>{q}</strong> · <Link href={buildHref({ list, view, tag })}>Clear search</Link>
+                    Cocok dengan <strong>{q}</strong> · <Link href={buildHref({ list, view, tag })}>Hapus pencarian</Link>
                   </>
                 )}
                 {q && tag && " · "}
                 {tag && (
                   <>
-                    Tagged <strong>#{tag}</strong> · <Link href={buildHref({ list, view, q })}>All tags</Link>
+                    Bertag <strong>#{tag}</strong> · <Link href={buildHref({ list, view, q })}>Semua tag</Link>
                   </>
                 )}
               </p>
@@ -204,8 +204,8 @@ export default async function TasksPage({
             ) : listed.length === 0 ? (
               <EmptyState
                 icon={FiCheckSquare}
-                title={q || tag ? "No matching tasks" : empty.title}
-                description={q || tag ? "Try a different search or tag." : empty.description}
+                title={q || tag ? "Tidak ada tugas yang cocok" : empty.title}
+                description={q || tag ? "Coba kata kunci atau tag lain." : empty.description}
                 className="mt-3"
               />
             ) : (

@@ -84,15 +84,15 @@ const OWNED: Record<string, PgTable> = {
 
 // Domain groups for the summary shown on the Data page.
 export const DATA_GROUPS: { label: string; tables: string[] }[] = [
-  { label: "Profile & CV", tables: ["profile", "socialLinks", "experiences", "educations", "skills"] },
-  { label: "Projects", tables: ["projects", "projectLinks", "projectMedia"] },
-  { label: "Articles", tables: ["articles", "tags"] },
-  { label: "Testimonials & messages", tables: ["testimonials", "contactMessages"] },
-  { label: "Journal", tables: ["journalEntries"] },
-  { label: "Tasks & calendar", tables: ["tasks", "subtasks", "calendarEvents"] },
-  { label: "Career", tables: ["companies", "applications", "applicationStatusHistory", "applicationTimelineEvents", "applicationContacts", "interviews", "applicationDocuments"] },
-  { label: "Health", tables: ["healthProfile", "weightEntries", "bodyMeasurements", "foods", "meals", "mealItems", "waterEntries", "exercises", "routines", "routineExercises", "workouts", "workoutSets"] },
-  { label: "Files (metadata)", tables: ["media"] },
+  { label: "Profil & CV", tables: ["profile", "socialLinks", "experiences", "educations", "skills"] },
+  { label: "Proyek", tables: ["projects", "projectLinks", "projectMedia"] },
+  { label: "Artikel", tables: ["articles", "tags"] },
+  { label: "Testimoni & pesan", tables: ["testimonials", "contactMessages"] },
+  { label: "Jurnal", tables: ["journalEntries"] },
+  { label: "Tugas & kalender", tables: ["tasks", "subtasks", "calendarEvents"] },
+  { label: "Karier", tables: ["companies", "applications", "applicationStatusHistory", "applicationTimelineEvents", "applicationContacts", "interviews", "applicationDocuments"] },
+  { label: "Kesehatan", tables: ["healthProfile", "weightEntries", "bodyMeasurements", "foods", "meals", "mealItems", "waterEntries", "exercises", "routines", "routineExercises", "workouts", "workoutSets"] },
+  { label: "File (metadata)", tables: ["media"] },
 ];
 
 // Storage keys reveal where files live; the export lists the files but not their internal paths.
@@ -124,7 +124,7 @@ export const exportService = {
         format: "personal-os-export",
         version: 1,
         exportedAt: new Date().toISOString(),
-        note: "Your own data only. Uploaded files are not included, only their metadata. Login tokens are never exported.",
+        note: "Hanya datamu sendiri. File unggahan tidak disertakan, hanya metadatanya. Token login tidak pernah diekspor.",
       },
       counts,
       data,

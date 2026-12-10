@@ -21,9 +21,9 @@ import { useToast } from "@/components/shared/ToastProvider";
 import type { TaskStatus } from "@/db/schema/productivity";
 
 const COLUMNS: { status: TaskStatus; title: string; hint: string }[] = [
-  { status: "todo", title: "To do", hint: "Drop here to put it back in the queue" },
-  { status: "in_progress", title: "In progress", hint: "Drag a task here when you start it" },
-  { status: "done", title: "Done", hint: "Finished tasks land here" },
+  { status: "todo", title: "Akan dikerjakan", hint: "Taruh di sini untuk mengembalikannya ke antrean" },
+  { status: "in_progress", title: "Berjalan", hint: "Seret tugas ke sini saat kamu mulai mengerjakannya" },
+  { status: "done", title: "Selesai", hint: "Tugas yang selesai masuk ke sini" },
 ];
 // The column under the pointer wins. Overlap-based detection picked the neighbouring column
 // whenever a card was grabbed near one edge; keyboard drags (no pointer) fall back to overlap.
@@ -31,7 +31,7 @@ const collision: CollisionDetection = (args) => {
   const hits = pointerWithin(args);
   return hits.length > 0 ? hits : rectIntersection(args);
 };
-const LABEL: Record<TaskStatus, string> = { todo: "To do", in_progress: "In progress", done: "Done" };
+const LABEL: Record<TaskStatus, string> = { todo: "Akan dikerjakan", in_progress: "Berjalan", done: "Selesai" };
 
 export interface BoardTaskWithStatus extends BoardTask {
   status: TaskStatus;
@@ -72,7 +72,7 @@ export default function TaskBoard({ tasks, today }: { tasks: BoardTaskWithStatus
         return;
       }
       if (withUndo) {
-        toast.success(`Moved to ${LABEL[to]}`, { action: { label: "Undo", onClick: () => move(taskId, to, from, false) } });
+        toast.success(`Dipindah ke ${LABEL[to]}`, { action: { label: "Urungkan", onClick: () => move(taskId, to, from, false) } });
       }
     });
   };

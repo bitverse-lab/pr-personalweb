@@ -29,7 +29,7 @@ function MiniCalendarDay({ date, hasActivity, isToday }: { date: string; hasActi
       {hasActivity && (
         <span
           style={{ width: 4, height: 4, borderRadius: "50%", background: "var(--app-primary)" }}
-          aria-label="Has activity"
+          aria-label="Ada aktivitas"
         />
       )}
     </div>
@@ -41,10 +41,10 @@ export default function MiniCalendar({ markers = [], today }: { markers?: MiniCa
   const todayKey = today;
   const activityDates = new Set(markers.map((marker) => marker.date));
   const cells = monthGrid(today);
-  const monthLabel = new Date(`${today.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const monthLabel = new Date(`${today.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
 
   return (
-    <OverviewCard title={monthLabel} icon={FiCalendar} href="/me/calendar" linkLabel="Open calendar">
+    <OverviewCard title={monthLabel} icon={FiCalendar} href="/me/calendar" linkLabel="Buka kalender">
       <div className="d-grid" style={{ gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
         {WEEKDAY_LABELS.map((label, index) => (
           <div key={index} className="text-center text-muted small">
@@ -59,7 +59,7 @@ export default function MiniCalendar({ markers = [], today }: { markers?: MiniCa
           )
         )}
       </div>
-      <p className="text-muted small mt-2 mb-0">Drag a task here to schedule it.</p>
+      <p className="text-muted small mt-2 mb-0">Seret tugas ke sini untuk menjadwalkannya.</p>
     </OverviewCard>
   );
 }

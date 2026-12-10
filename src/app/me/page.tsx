@@ -57,8 +57,8 @@ export default async function MeOverviewPage() {
     streak: journal.stats.streak,
     entries: journal.list.map((e) => ({
       id: e.id,
-      title: e.title || e.snippet.slice(0, 60) || "Untitled entry",
-      dateLabel: new Date(`${e.date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+      title: e.title || e.snippet.slice(0, 60) || "Catatan tanpa judul",
+      dateLabel: new Date(`${e.date}T00:00:00Z`).toLocaleDateString("id-ID", { month: "short", day: "numeric", timeZone: "UTC" }),
     })),
     drafts: articleInfo.counts.draft ?? 0,
     published: articleInfo.counts.published ?? 0,
@@ -109,21 +109,21 @@ export default async function MeOverviewPage() {
     <OverviewDndProvider>
       <div className="container-fluid py-4 px-4">
         <div className="mb-4">
-          <h1 className="h4 mb-1">Welcome back, {firstName}</h1>
-          <p className="text-muted mb-0">Here&apos;s what&apos;s going on today.</p>
+          <h1 className="h4 mb-1">Selamat datang kembali, {firstName}</h1>
+          <p className="text-muted mb-0">Ini yang terjadi hari ini.</p>
         </div>
 
         {demoLoaded && (
           <div className="alert alert-warning py-2" role="status">
-            Demo data is loaded. Remove it before sharing your site: <code>pnpm db:seed:clean</code>
+            Data demo sedang dimuat. Hapus sebelum membagikan situsmu: <code>pnpm db:seed:clean</code>
           </div>
         )}
         {unreadMessages > 0 && (
           <div className="alert alert-primary d-flex flex-wrap justify-content-between align-items-center gap-2 py-2" role="status">
             <span>
-              You have <strong>{unreadMessages}</strong> unread message{unreadMessages === 1 ? "" : "s"} from your contact form.
+              Kamu punya <strong>{unreadMessages}</strong> pesan belum dibaca dari formulir kontak.
             </span>
-            <Link href="/me/inbox?filter=unread" className="btn btn-sm btn-primary">Open inbox</Link>
+            <Link href="/me/inbox?filter=unread" className="btn btn-sm btn-primary">Buka kotak masuk</Link>
           </div>
         )}
         <SetupChecklist items={checklist} />

@@ -8,7 +8,7 @@ import { articleService, type ArticleDetail, type ArticleListItem } from "@/serv
 import { articleFiltersSchema, articleIdSchema, articleStatusSchema, restoreArticleSchema, saveArticleSchema } from "./schema";
 import type { ActionResult } from "@/types/action-result";
 
-const invalid = (e: { issues: { message: string }[] }) => ({ ok: false as const, error: e.issues[0]?.message ?? "Invalid input" });
+const invalid = (e: { issues: { message: string }[] }) => ({ ok: false as const, error: e.issues[0]?.message ?? "Input tidak valid" });
 
 function revalidateArticles(slug?: string) {
   revalidateSiteData();
@@ -72,9 +72,9 @@ export async function setArticleStatus(input: unknown): Promise<ActionResult<Art
 export async function deleteArticle(id: string): Promise<ActionResult<ArticleDetail>> {
   const userId = await requireUserId();
   const parsed = articleIdSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid article" };
+  if (!parsed.success) return { ok: false, error: "Artikel tidak valid" };
   const snapshot = await articleService.detail(userId, parsed.data.id);
-  if (!snapshot) return { ok: false, error: "Article not found" };
+  if (!snapshot) return { ok: false, error: "Artikel tidak ditemukan" };
   await articleRepository.delete(userId, parsed.data.id);
   revalidateArticles(snapshot.slug);
   return { ok: true, data: snapshot };
@@ -85,7 +85,7 @@ export async function restoreArticle(input: unknown): Promise<ActionResult<{ id:
   const parsed = restoreArticleSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const row = await articleService.restore(userId, parsed.data);
-  if (!row) return { ok: false, error: "Could not restore the article" };
+  if (!row) return { ok: false, error: "Tidak bisa memulihkan artikel" };
   revalidateArticles(row.slug);
   return { ok: true, data: { id: row.id } };
 }

@@ -6,8 +6,8 @@ import { FiSearch, FiX } from "react-icons/fi";
 
 export default function TaskSearch({
   id = "task-search",
-  placeholder = "Search title or tag",
-  label = "Search tasks",
+  placeholder = "Cari judul atau tag",
+  label = "Cari tugas",
 }: {
   id?: string;
   placeholder?: string;
@@ -59,7 +59,7 @@ export default function TaskSearch({
           className="btn btn-sm border-0 position-absolute"
           style={{ right: 2, top: 0 }}
           onClick={() => setValue("")}
-          aria-label="Clear search"
+          aria-label="Hapus pencarian"
         >
           <FiX />
         </button>

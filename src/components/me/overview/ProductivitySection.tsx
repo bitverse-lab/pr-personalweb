@@ -15,16 +15,16 @@ export default function ProductivitySection({
   today: string;
 }) {
   return (
-    <OverviewCard title="Productivity" icon={FiActivity}>
+    <OverviewCard title="Produktivitas" icon={FiActivity}>
       <ProductivityStats activity={activity} overdue={overdue} today={today} />
 
       <div className="row g-4 mt-0">
         <div className="col-md-5">
-          <p className="text-muted small mb-2">Last 90 days</p>
+          <p className="text-muted small mb-2">90 hari terakhir</p>
           <ProductivityHeatmap activity={activity} today={today} />
         </div>
         <div className="col-md-7">
-          <p className="text-muted small mb-2">Completed per week</p>
+          <p className="text-muted small mb-2">Selesai per minggu</p>
           <ProductivityTrendChart activity={activity} today={today} />
         </div>
       </div>

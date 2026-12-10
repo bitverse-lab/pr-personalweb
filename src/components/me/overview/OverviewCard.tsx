@@ -10,7 +10,7 @@ interface OverviewCardProps {
   children: React.ReactNode;
 }
 
-export default function OverviewCard({ title, icon: Icon, href, linkLabel = "Open", children }: OverviewCardProps) {
+export default function OverviewCard({ title, icon: Icon, href, linkLabel = "Buka", children }: OverviewCardProps) {
   return (
     <div className="card rounded shadow-sm h-100 me-overview-card">
       <div className="card-body">

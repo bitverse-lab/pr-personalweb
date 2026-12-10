@@ -21,9 +21,9 @@ describe("dueReminders", () => {
 
 describe("reminderLabel", () => {
   it("words known and other offsets", () => {
-    expect(reminderLabel(0)).toBe("At time of event");
-    expect(reminderLabel(120)).toBe("2 hours before");
-    expect(reminderLabel(2880)).toBe("2 days before");
-    expect(reminderLabel(45)).toBe("45 minutes before");
+    expect(reminderLabel(0)).toBe("Saat acara dimulai");
+    expect(reminderLabel(120)).toBe("2 jam sebelumnya");
+    expect(reminderLabel(2880)).toBe("2 hari sebelumnya");
+    expect(reminderLabel(45)).toBe("45 menit sebelumnya");
   });
 });

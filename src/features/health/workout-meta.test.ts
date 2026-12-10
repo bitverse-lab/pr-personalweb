@@ -11,7 +11,7 @@ describe("sessionMinutes", () => {
 });
 
 describe("fmtMinutes", () => {
-  it.each([[45, "45 min"], [65, "1 h 5 min"], [120, "2 h"]])("%i reads %s", (m, s) => expect(fmtMinutes(m)).toBe(s));
+  it.each([[45, "45 menit"], [65, "1 jam 5 menit"], [120, "2 jam"]])("%i reads %s", (m, s) => expect(fmtMinutes(m)).toBe(s));
 });
 
 describe("weeks", () => {

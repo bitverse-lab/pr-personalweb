@@ -25,7 +25,7 @@ export interface ApplicationDocumentDto {
   createdAt: string;
 }
 
-const invalid = (e: { issues: { message: string }[] }) => ({ ok: false as const, error: e.issues[0]?.message ?? "Invalid input" });
+const invalid = (e: { issues: { message: string }[] }) => ({ ok: false as const, error: e.issues[0]?.message ?? "Input tidak valid" });
 const revalidate = (applicationId: string) => revalidatePath(`/me/career/applications/${applicationId}`);
 
 export async function getApplicationDocuments(applicationId: string): Promise<ApplicationDocumentDto[]> {
@@ -50,7 +50,7 @@ export async function attachDocument(input: unknown): Promise<ActionResult<{ id:
   const parsed = attachSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const row = await documentRepository.attach(userId, { ...parsed.data, note: parsed.data.note || null });
-  if (!row) return { ok: false, error: "Could not attach that file" };
+  if (!row) return { ok: false, error: "Tidak bisa melampirkan file itu" };
   revalidate(parsed.data.applicationId);
   return { ok: true, data: { id: row.id } };
 }
@@ -60,7 +60,7 @@ export async function updateDocument(input: unknown): Promise<ActionResult<{ id:
   const parsed = updateSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const row = await documentRepository.update(userId, parsed.data.id, { type: parsed.data.type, note: parsed.data.note || null });
-  if (!row) return { ok: false, error: "Document not found" };
+  if (!row) return { ok: false, error: "Dokumen tidak ditemukan" };
   revalidate(row.applicationId);
   return { ok: true, data: { id: row.id } };
 }
@@ -68,11 +68,11 @@ export async function updateDocument(input: unknown): Promise<ActionResult<{ id:
 // Removes the link and the stored file: nothing else uses a private application document.
 export async function removeDocument(id: string): Promise<ActionResult<{ id: string }>> {
   const userId = await requireUserId();
-  if (!isStorageConfigured()) return { ok: false, error: "File storage is not configured" };
+  if (!isStorageConfigured()) return { ok: false, error: "Penyimpanan file belum dikonfigurasi" };
   const parsed = idSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid document" };
+  if (!parsed.success) return { ok: false, error: "Dokumen tidak valid" };
   const doc = await documentRepository.find(userId, parsed.data.id);
-  if (!doc) return { ok: false, error: "Document not found" };
+  if (!doc) return { ok: false, error: "Dokumen tidak ditemukan" };
   const result = await mediaService.remove(userId, doc.mediaId); // cascades the link row
   if (!result.ok) return result;
   revalidate(doc.applicationId);

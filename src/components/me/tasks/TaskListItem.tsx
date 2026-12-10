@@ -28,7 +28,7 @@ export default function TaskListItem({ task, today }: { task: TaskActionsTask & 
       <div className="task-row-main">
         <TaskCheckbox taskId={task.id} status={task.status} title={task.title} priority={task.priority} onChange={setDone} />
         <div className="task-row-body">
-          <button type="button" className="task-title" onClick={() => openTask(task.id)} title="Open details">
+          <button type="button" className="task-title" onClick={() => openTask(task.id)} title="Buka detail">
             {task.title}
           </button>
           <div className="task-meta">
@@ -36,7 +36,7 @@ export default function TaskListItem({ task, today }: { task: TaskActionsTask & 
             {task.recurrence && <RepeatBadge rule={task.recurrence} due={task.dueDate} />}
             {task.priority && <PriorityFlag priority={task.priority} />}
             {task.tags.map((tag) => (
-              <Link key={tag} href={`/me/tasks?tag=${encodeURIComponent(tag)}`} className="task-tag" title={`Show tasks tagged ${tag}`}>
+              <Link key={tag} href={`/me/tasks?tag=${encodeURIComponent(tag)}`} className="task-tag" title={`Tampilkan tugas bertag ${tag}`}>
                 #{tag}
               </Link>
             ))}
@@ -46,16 +46,16 @@ export default function TaskListItem({ task, today }: { task: TaskActionsTask & 
                 className="task-sub-toggle"
                 onClick={() => setExpanded((open) => !open)}
                 aria-expanded={expanded}
-                aria-label={expanded ? "Hide checklist" : "Show checklist"}
+                aria-label={expanded ? "Sembunyikan checklist" : "Tampilkan checklist"}
               >
                 {expanded ? <FiChevronDown aria-hidden /> : <FiChevronRight aria-hidden />}
                 <SubtaskProgress subtasks={items} />
               </button>
             )}
             {task.description && (
-              <span className="task-has-notes" title="Has notes">
+              <span className="task-has-notes" title="Ada catatan">
                 <FiAlignLeft aria-hidden />
-                <span className="visually-hidden">Has notes</span>
+                <span className="visually-hidden">Ada catatan</span>
               </span>
             )}
           </div>

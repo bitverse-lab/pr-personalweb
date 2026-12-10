@@ -60,28 +60,28 @@ export default function TasksPanel({ today, version, onChanged, onClose }: {
   );
 
   return (
-    <aside className="cal-tasks" aria-label="Tasks">
+    <aside className="cal-tasks" aria-label="Tugas">
       <div className="cal-tasks-head">
-        <h2 className="cal-tasks-h">Tasks</h2>
-        <Link href="/me/tasks" className="cal-icon-btn" aria-label="Open the Tasks page" title="Open the Tasks page">
+        <h2 className="cal-tasks-h">Tugas</h2>
+        <Link href="/me/tasks" className="cal-icon-btn" aria-label="Buka halaman Tugas" title="Buka halaman Tugas">
           <FiExternalLink aria-hidden />
         </Link>
-        <button type="button" className="cal-icon-btn" onClick={onClose} aria-label="Close tasks" title="Close tasks">
+        <button type="button" className="cal-icon-btn" onClick={onClose} aria-label="Tutup tugas" title="Tutup tugas">
           <FiX aria-hidden />
         </button>
       </div>
       <TaskQuickCapture today={today} onSaved={saved} />
       {tasks === null ? (
-        <p className="cal-tasks-empty">Loading…</p>
+        <p className="cal-tasks-empty">Memuat…</p>
       ) : open.length === 0 ? (
-        <p className="cal-tasks-empty">Nothing to do. Add a task above.</p>
+        <p className="cal-tasks-empty">Tidak ada yang perlu dikerjakan. Tambahkan tugas di atas.</p>
       ) : (
         <ul className="cal-tasks-list list-unstyled">{open.map(row)}</ul>
       )}
       {done.length > 0 && (
         <>
           <button type="button" className="cal-tasks-done-toggle" aria-expanded={showDone} onClick={() => setShowDone((v) => !v)}>
-            {showDone ? <FiChevronDown aria-hidden /> : <FiChevronRight aria-hidden />} Completed ({done.length})
+            {showDone ? <FiChevronDown aria-hidden /> : <FiChevronRight aria-hidden />} Selesai ({done.length})
           </button>
           {showDone && <ul className="cal-tasks-list list-unstyled">{done.map(row)}</ul>}
         </>

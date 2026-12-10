@@ -26,7 +26,7 @@ export default function QuickLog({
     e.preventDefault();
     startTransition(async () => {
       const result = await logWeight({ date: today, weightKg: weight });
-      if (result.ok) toast.success(`Logged ${result.data.weightKg} kg`);
+      if (result.ok) toast.success(`${result.data.weightKg} kg dicatat`);
       else toast.error(result.error);
     });
   };
@@ -34,14 +34,14 @@ export default function QuickLog({
   const water = (amountMl: number) =>
     startTransition(async () => {
       const result = await addWater({ date: today, amountMl });
-      if (result.ok) toast.success(`+${amountMl} ml water`);
+      if (result.ok) toast.success(`+${amountMl} ml air`);
       else toast.error(result.error);
     });
 
   return (
     <div className="quick-log">
       <form className="quick-log-weight" onSubmit={saveWeight}>
-        <label htmlFor="ql-weight" className="quick-log-label">Weight</label>
+        <label htmlFor="ql-weight" className="quick-log-label">Berat badan</label>
         <div className="input-group input-group-sm">
           <input
             id="ql-weight"
@@ -57,12 +57,12 @@ export default function QuickLog({
           />
           <span className="input-group-text">kg</span>
           <button type="submit" className="btn btn-outline-primary" disabled={pending || !weight}>
-            Log
+            Catat
           </button>
         </div>
       </form>
       <div>
-        <span className="quick-log-label">Water</span>
+        <span className="quick-log-label">Air</span>
         <div className="d-flex gap-2">
           {[250, 500].map((ml) => (
             <button key={ml} type="button" className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" disabled={pending} onClick={() => water(ml)}>
@@ -72,14 +72,14 @@ export default function QuickLog({
         </div>
       </div>
       <div>
-        <span className="quick-log-label">Food &amp; training</span>
+        <span className="quick-log-label">Makan &amp; latihan</span>
         <div className="d-flex gap-2">
           <Link href="/me/health/nutrition" className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
-            <FiEdit3 aria-hidden /> Log a meal
+            <FiEdit3 aria-hidden /> Catat makanan
           </Link>
           {activeWorkoutId ? (
             <Link href={`/me/health/workouts/${activeWorkoutId}`} className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1">
-              Resume workout <FiArrowRight aria-hidden />
+              Lanjutkan latihan <FiArrowRight aria-hidden />
             </Link>
           ) : (
             <StartWorkoutButton className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" />

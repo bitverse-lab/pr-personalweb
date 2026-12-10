@@ -26,8 +26,8 @@ function Tile({ label, value, hint, tone }: { label: string; value: string | num
 }
 
 const VIEWS = [
-  { value: "board", label: "Board", Icon: FiColumns },
-  { value: "table", label: "Table", Icon: FiList },
+  { value: "board", label: "Papan", Icon: FiColumns },
+  { value: "table", label: "Tabel", Icon: FiList },
 ] as const;
 type View = (typeof VIEWS)[number]["value"];
 
@@ -77,24 +77,24 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
   return (
     <div className="container-fluid py-4 px-4">
       <div className="d-flex flex-wrap align-items-start justify-content-between gap-2">
-        <MePageHeader title="Career" description="Track the roles you're applying to, from first contact to offer." />
+        <MePageHeader title="Karier" description="Lacak posisi yang kamu lamar, dari kontak pertama sampai tawaran." />
         <NewApplicationButton companies={companies} />
       </div>
 
       <div className="career-tiles">
-        <Tile label="Active" value={active} hint="not rejected or withdrawn" />
+        <Tile label="Aktif" value={active} hint="belum ditolak atau mundur" />
         <Tile
-          label="Heard back"
+          label="Dapat balasan"
           value={rate.percent === null ? "–" : `${rate.percent}%`}
-          hint={rate.sent === 0 ? "nothing sent yet" : `${rate.answered} of ${rate.sent} sent`}
+          hint={rate.sent === 0 ? "belum ada yang dikirim" : `${rate.answered} dari ${rate.sent} terkirim`}
         />
         <Tile
-          label="Interviews"
+          label="Wawancara"
           value={upcoming.length}
-          hint={upcoming[0] ? `next ${untilLabel(upcoming[0].startAt, now)}` : "none in the next 30 days"}
+          hint={upcoming[0] ? `berikutnya ${untilLabel(upcoming[0].startAt, now)}` : "tidak ada dalam 30 hari ke depan"}
           tone={upcoming.length ? "primary" : undefined}
         />
-        <Tile label="Offers" value={offers} hint={offers ? "waiting for your decision" : "none yet"} tone={offers ? "success" : undefined} />
+        <Tile label="Tawaran" value={offers} hint={offers ? "menunggu keputusanmu" : "belum ada"} tone={offers ? "success" : undefined} />
       </div>
 
       {(upcoming.length > 0 || nudges.length > 0) && (
@@ -104,7 +104,7 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
               <section className="card rounded shadow-sm h-100" aria-labelledby="upcoming-h">
                 <div className="card-body">
                   <h2 id="upcoming-h" className="career-h">
-                    <FiCalendar aria-hidden /> Upcoming interviews
+                    <FiCalendar aria-hidden /> Wawancara mendatang
                   </h2>
                   <ul className="list-unstyled career-list mb-0">
                     {upcoming.slice(0, 5).map((i) => (
@@ -114,7 +114,7 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
                           <span className="career-what">
                             <strong>{i.companyName}</strong> · {INTERVIEW_KIND_LABEL[i.kind]}
                             <span className="career-sub">
-                              {i.roleTitle} · {i.startAt.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                              {i.roleTitle} · {i.startAt.toLocaleString("id-ID", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
                             </span>
                           </span>
                           <FiArrowRight aria-hidden className="career-go" />
@@ -131,7 +131,7 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
               <section className="card rounded shadow-sm h-100" aria-labelledby="nudge-h">
                 <div className="card-body">
                   <h2 id="nudge-h" className="career-h">
-                    <FiClock aria-hidden /> Worth a follow-up
+                    <FiClock aria-hidden /> Perlu di-follow-up
                   </h2>
                   <ul className="list-unstyled career-list mb-0">
                     {nudges.slice(0, 5).map(({ a, days }) => (
@@ -141,7 +141,7 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
                           <span className="career-what">
                             <strong>{a.companyName}</strong> · {a.roleTitle}
                             <span className="career-sub">
-                              {STATUS_META[a.status].label} for {days} days with no reply
+                              {STATUS_META[a.status].label} selama {days} hari tanpa balasan
                             </span>
                           </span>
                           <FiArrowRight aria-hidden className="career-go" />
@@ -149,7 +149,7 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
                       </li>
                     ))}
                   </ul>
-                  <p className="career-tip">A two-line note to the recruiter after two quiet weeks is normal and often gets things moving.</p>
+                  <p className="career-tip">Pesan dua baris ke rekruter setelah dua minggu tanpa kabar itu wajar dan sering membuat prosesnya bergerak.</p>
                 </div>
               </section>
             </div>
@@ -161,11 +161,11 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
         <div className="card rounded shadow-sm">
           <div className="card-body">
             <div className="task-head">
-              <h2 className="task-head-title">{view === "board" ? "Pipeline" : "Applications"}</h2>
+              <h2 className="task-head-title">{view === "board" ? "Pipeline" : "Lamaran"}</h2>
               <Suspense fallback={null}>
-                <TaskSearch id="application-search" placeholder="Search company or role" label="Search applications" />
+                <TaskSearch id="application-search" placeholder="Cari perusahaan atau posisi" label="Cari lamaran" />
               </Suspense>
-              <div className="btn-group" role="group" aria-label="View">
+              <div className="btn-group" role="group" aria-label="Tampilan">
                 {VIEWS.map(({ value, label, Icon }) => (
                   <Link
                     key={value}
@@ -181,7 +181,7 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
 
             {view === "table" && applications.length > 0 && (
               // Stage filters as chips with counts: one click narrows to a stage, again clears it.
-              <nav className="app-stage-chips" aria-label="Filter by stage">
+              <nav className="app-stage-chips" aria-label="Saring menurut tahap">
                 {ALL_STATUSES.map((s) => (
                   <Link
                     key={s}
@@ -200,12 +200,12 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
 
             {/* An empty board still shows its columns, so + on a stage is the way in. */}
             {view === "table" && applications.length === 0 ? (
-              <EmptyState icon={FiBriefcase} title="No applications yet" description="Add the first role you're interested in and follow it through every stage." />
+              <EmptyState icon={FiBriefcase} title="Belum ada lamaran" description="Tambahkan posisi pertama yang kamu minati dan ikuti di setiap tahap." />
             ) : shown.length === 0 && (q || status) ? (
-              <EmptyState icon={FiBriefcase} title="No matching applications" description="Try a different stage or search." />
+              <EmptyState icon={FiBriefcase} title="Tidak ada lamaran yang cocok" description="Coba tahap atau kata kunci lain." />
             ) : view === "board" ? (
               <>
-                <p className="career-board-hint">Drag a card to change its stage. Click the role for details, or + to add one to a stage.</p>
+                <p className="career-board-hint">Seret kartu untuk mengubah tahapnya. Klik posisi untuk detail, atau + untuk menambah ke suatu tahap.</p>
                 <PipelineBoard
                   key={shown.map((a) => `${a.id}:${a.status}:${new Date(a.updatedAt).getTime()}`).join("|")}
                   applications={shown}

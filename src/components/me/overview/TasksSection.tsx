@@ -13,13 +13,13 @@ export interface TaskPreview {
 
 export default function TasksSection({ tasks = [] }: { tasks?: TaskPreview[] }) {
   return (
-    <OverviewCard title={"Today's Tasks"} icon={FiCheckSquare}>
+    <OverviewCard title={"Tugas hari ini"} icon={FiCheckSquare}>
       {tasks.length === 0 ? (
         <EmptyState
           icon={FiCheckSquare}
-          title="No tasks yet"
-          description="Add a task with Quick capture or open your task list to plan ahead."
-          actionLabel="Open Tasks"
+          title="Belum ada tugas"
+          description="Tambahkan tugas lewat Catat cepat atau buka daftar tugas untuk merencanakan."
+          actionLabel="Buka Tugas"
           actionHref="/me/tasks"
         />
       ) : (

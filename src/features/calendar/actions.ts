@@ -72,9 +72,9 @@ export async function searchEvents(query: unknown) {
 const loadHolidays = unstable_cache(
   async () => {
     const res = await fetch(HOLIDAY_FEED_URL, { cache: "no-store", signal: AbortSignal.timeout(8000) });
-    if (!res.ok) throw new Error(`Holiday feed answered ${res.status}`);
+    if (!res.ok) throw new Error(`Feed hari libur menjawab ${res.status}`);
     const holidays = parseHolidays(await res.text());
-    if (holidays.length === 0) throw new Error("Holiday feed had no holidays");
+    if (holidays.length === 0) throw new Error("Feed hari libur kosong");
     return holidays;
   },
   ["calendar-holidays-id"],
@@ -105,7 +105,7 @@ export async function createEvent(input: unknown): Promise<ActionResult<unknown>
   const userId = await requireUserId();
   const parsed = createEventSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
   }
   const event = await calendarService.create(userId, parsed.data);
   revalidateCalendar();
@@ -116,11 +116,11 @@ export async function updateEvent(input: unknown): Promise<ActionResult<unknown>
   const userId = await requireUserId();
   const parsed = updateEventSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
   }
   const { id, ...rest } = parsed.data;
   const event = await calendarService.update(userId, id, rest);
-  if (!event) return { ok: false, error: "Event not found" };
+  if (!event) return { ok: false, error: "Acara tidak ditemukan" };
   revalidateCalendar();
   return { ok: true, data: event };
 }
@@ -129,9 +129,9 @@ export async function updateEvent(input: unknown): Promise<ActionResult<unknown>
 export async function skipOccurrence(input: unknown): Promise<ActionResult<null>> {
   const userId = await requireUserId();
   const parsed = occurrenceSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
   const event = await calendarService.skipOccurrence(userId, parsed.data.id, parsed.data.occurrence, parsed.data.skip);
-  if (!event) return { ok: false, error: "Event not found" };
+  if (!event) return { ok: false, error: "Acara tidak ditemukan" };
   revalidateCalendar();
   return { ok: true, data: null };
 }
@@ -140,11 +140,11 @@ export async function moveEvent(input: unknown): Promise<ActionResult<unknown>> 
   const userId = await requireUserId();
   const parsed = moveEventSchema.safeParse(input);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
   }
   const { id, ...rest } = parsed.data;
   const event = await calendarService.move(userId, id, rest);
-  if (!event) return { ok: false, error: "Event not found" };
+  if (!event) return { ok: false, error: "Acara tidak ditemukan" };
   revalidateCalendar();
   return { ok: true, data: event };
 }
@@ -152,9 +152,9 @@ export async function moveEvent(input: unknown): Promise<ActionResult<unknown>> 
 export async function deleteEvent(id: string): Promise<ActionResult<unknown>> {
   const userId = await requireUserId();
   const parsed = eventIdSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid event" };
+  if (!parsed.success) return { ok: false, error: "Acara tidak valid" };
   const event = await calendarService.delete(userId, parsed.data.id);
-  if (!event) return { ok: false, error: "Event not found" };
+  if (!event) return { ok: false, error: "Acara tidak ditemukan" };
   revalidateCalendar();
   return { ok: true, data: event };
 }

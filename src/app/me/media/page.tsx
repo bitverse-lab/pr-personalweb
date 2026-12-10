@@ -9,7 +9,7 @@ export default async function MediaPage() {
 
   return (
     <div className="container-fluid py-4 px-4">
-      <MePageHeader title="Media" description="Images for your articles and profile, and private documents for job applications." />
+      <MePageHeader title="Media" description="Gambar untuk artikel dan profil, serta dokumen pribadi untuk lamaran kerja." />
       {configured ? <MediaLibrary items={items} usage={usage} /> : <StorageSetupNotice />}
     </div>
   );

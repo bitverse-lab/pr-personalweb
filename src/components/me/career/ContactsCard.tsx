@@ -34,21 +34,21 @@ function ContactDialog({ applicationId, onClose }: { applicationId: string; onCl
         setError(result.error);
         return;
       }
-      toast.success("Contact added");
+      toast.success("Kontak ditambahkan");
       onClose();
     });
   };
 
   return (
-    <DialogShell title="Add contact" onClose={onClose}>
+    <DialogShell title="Tambah kontak" onClose={onClose}>
       <form onSubmit={submit}>
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
         <div className="mb-3">
-          <label className="form-label" htmlFor="ct-name">Name</label>
+          <label className="form-label" htmlFor="ct-name">Nama</label>
           <input id="ct-name" name="name" className="form-control" value={name} onChange={(e) => setName(e.target.value)} required />
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor="ct-role">Role</label>
+          <label className="form-label" htmlFor="ct-role">Posisi</label>
           <input id="ct-role" name="role" className="form-control" value={role} onChange={(e) => setRole(e.target.value)} />
         </div>
         <div className="row">
@@ -57,7 +57,7 @@ function ContactDialog({ applicationId, onClose }: { applicationId: string; onCl
             <input id="ct-email" name="email" type="email" className="form-control" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div className="col-md-6 mb-3">
-            <label className="form-label" htmlFor="ct-phone">Phone</label>
+            <label className="form-label" htmlFor="ct-phone">Telepon</label>
             <input id="ct-phone" name="phone" className="form-control" value={phone} onChange={(e) => setPhone(e.target.value)} />
           </div>
         </div>
@@ -67,10 +67,10 @@ function ContactDialog({ applicationId, onClose }: { applicationId: string; onCl
         </div>
         <div className="d-flex justify-content-end gap-2">
           <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose} disabled={isPending}>
-            Cancel
+            Batal
           </button>
           <button type="submit" className="btn btn-primary btn-sm" disabled={isPending || !name.trim()}>
-            Save
+            Simpan
           </button>
         </div>
       </form>
@@ -87,7 +87,7 @@ export default function ContactsCard({ applicationId, contacts }: { applicationI
     startTransition(async () => {
       const result = await deleteContact(contact.id);
       if (!result.ok) toast.error(result.error);
-      else toast.success("Contact removed");
+      else toast.success("Kontak dihapus");
     });
   };
 
@@ -95,13 +95,13 @@ export default function ContactsCard({ applicationId, contacts }: { applicationI
     <div className="card rounded shadow-sm mb-3">
       <div className="card-body">
         <div className="d-flex align-items-center justify-content-between mb-2">
-          <h6 className="mb-0">Contacts</h6>
+          <h6 className="mb-0">Kontak</h6>
           <button type="button" className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1" onClick={() => setOpen(true)}>
-            <FiUserPlus /> Add
+            <FiUserPlus /> Tambah
           </button>
         </div>
         {contacts.length === 0 ? (
-          <p className="text-muted small mb-0">Recruiters and interviewers you talk to will show up here.</p>
+          <p className="text-muted small mb-0">Rekruter dan pewawancara yang kamu hubungi akan muncul di sini.</p>
         ) : (
           <ul className="list-unstyled mb-0">
             {contacts.map((contact) => (
@@ -131,7 +131,7 @@ export default function ContactsCard({ applicationId, contacts }: { applicationI
                   type="button"
                   className="btn btn-sm btn-outline-danger border-0"
                   onClick={() => remove(contact)}
-                  aria-label={`Remove ${contact.name}`}
+                  aria-label={`Hapus ${contact.name}`}
                 >
                   <FiTrash2 />
                 </button>

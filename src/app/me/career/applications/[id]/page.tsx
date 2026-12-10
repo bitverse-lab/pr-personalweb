@@ -29,7 +29,7 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
   return (
     <div className="container-fluid py-4 px-4">
       <Link href="/me/career" className="text-muted small d-inline-flex align-items-center gap-1 mb-3">
-        <FiArrowLeft /> Back to Career
+        <FiArrowLeft /> Kembali ke Karier
       </Link>
 
       <div className="card rounded shadow-sm mb-3">
@@ -60,10 +60,10 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
           <StageStepper status={application.status} history={detail.history} />
           {nudge !== null ? (
             <p className="career-nudge" role="note">
-              No reply for {nudge} days. A short, friendly follow-up to the recruiter is a good next step.
+              Belum ada balasan selama {nudge} hari. Kirim follow-up singkat dan ramah ke rekruter sebagai langkah berikutnya.
             </p>
           ) : (
-            <p className="career-stage-age">{inStage === 0 ? "Entered this stage today." : `In this stage for ${inStage} day${inStage === 1 ? "" : "s"}.`}</p>
+            <p className="career-stage-age">{inStage === 0 ? "Masuk tahap ini hari ini." : `Di tahap ini selama ${inStage} hari.`}</p>
           )}
 
           <div className="d-flex flex-wrap gap-3 text-muted small mt-3">
@@ -80,13 +80,13 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
             )}
             {application.appliedAt && (
               <span className="d-inline-flex align-items-center gap-1">
-                <FiCalendar aria-hidden /> Applied{" "}
-                {new Date(`${application.appliedAt}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                <FiCalendar aria-hidden /> Dilamar{" "}
+                {new Date(`${application.appliedAt}T00:00:00`).toLocaleDateString("id-ID", { month: "short", day: "numeric", year: "numeric" })}
               </span>
             )}
             {application.jobUrl && (
               <a href={application.jobUrl} target="_blank" rel="noopener noreferrer" className="d-inline-flex align-items-center gap-1">
-                <FiExternalLink aria-hidden /> Job posting
+                <FiExternalLink aria-hidden /> Lowongan
               </a>
             )}
           </div>
@@ -112,7 +112,7 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
         <div className="col-lg-5">
           <div className="card rounded shadow-sm mb-3">
             <div className="card-body">
-              <h6 className="mb-3">Timeline</h6>
+              <h6 className="mb-3">Linimasa</h6>
               <div className="mb-3">
                 <NoteForm applicationId={application.id} />
               </div>

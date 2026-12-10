@@ -21,11 +21,11 @@ export default function SetupChecklist({ items }: { items: SetupItem[] }) {
                 </div>
               </div>
               <div>
-                <h6 className="mb-1">Finish setting up</h6>
-                <span className="text-muted small">{done} of {items.length} complete</span>
+                <h6 className="mb-1">Selesaikan pengaturan</h6>
+                <span className="text-muted small">{done} dari {items.length} selesai</span>
               </div>
             </div>
-            <div className="progress" role="progressbar" aria-label="Setup progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+            <div className="progress" role="progressbar" aria-label="Progres pengaturan" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
               <div className="progress-bar" style={{ width: `${pct}%` }} />
             </div>
           </div>

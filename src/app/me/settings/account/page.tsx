@@ -22,22 +22,22 @@ export default async function AccountSettingsPage() {
   }
 
   const rows: { label: string; value: React.ReactNode }[] = [
-    { label: "Sign-in method", value: "Google" },
-    { label: "Access", value: "Owner only — no other account can open /me" },
-    { label: "Session length", value: "Up to 30 days on this browser, then you sign in again" },
-    { label: "Timezone (from your browser)", value: timeZone },
-    { label: "Site address", value: siteUrl() },
+    { label: "Metode masuk", value: "Google" },
+    { label: "Akses", value: "Hanya pemilik — tidak ada akun lain yang bisa membuka /me" },
+    { label: "Lama sesi", value: "Hingga 30 hari di browser ini, lalu kamu masuk lagi" },
+    { label: "Zona waktu (dari browser)", value: timeZone },
+    { label: "Alamat situs", value: siteUrl() },
   ];
 
   return (
     <div className="container-fluid py-4 px-4">
-      <MePageHeader title="Account" description="Who is signed in, and how this workspace is protected." backHref="/me/settings" backLabel="Back to Settings" />
+      <MePageHeader title="Akun" description="Siapa yang masuk, dan bagaimana workspace ini dilindungi." backHref="/me/settings" backLabel="Kembali ke Pengaturan" />
 
       <div className="row g-3">
         <div className="col-lg-6">
           <div className="card rounded shadow-sm h-100">
             <div className="card-body">
-              <h6 className="mb-3">Signed in as</h6>
+              <h6 className="mb-3">Masuk sebagai</h6>
               <div className="d-flex align-items-center gap-3 mb-3">
                 {user?.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -48,16 +48,16 @@ export default async function AccountSettingsPage() {
                   </div>
                 )}
                 <div>
-                  <div className="fw-semibold">{user?.name ?? "Owner"}</div>
+                  <div className="fw-semibold">{user?.name ?? "Pemilik"}</div>
                   <div className="text-muted small">{user?.email}</div>
                   <span className="badge bg-soft-success text-success d-inline-flex align-items-center gap-1 mt-1">
-                    <FiCheckCircle aria-hidden /> Verified owner
+                    <FiCheckCircle aria-hidden /> Pemilik terverifikasi
                   </span>
                 </div>
               </div>
               <form action={signOutAction}>
                 <button type="submit" className="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1">
-                  <FiLogOut aria-hidden /> Sign out
+                  <FiLogOut aria-hidden /> Keluar
                 </button>
               </form>
             </div>
@@ -67,7 +67,7 @@ export default async function AccountSettingsPage() {
         <div className="col-lg-6">
           <div className="card rounded shadow-sm h-100">
             <div className="card-body">
-              <h6 className="mb-3">Security</h6>
+              <h6 className="mb-3">Keamanan</h6>
               <dl className="row mb-0 small">
                 {rows.map((r) => (
                   <div className="row mx-0 px-0 mb-2" key={r.label}>
@@ -77,7 +77,7 @@ export default async function AccountSettingsPage() {
                 ))}
               </dl>
               <p className="text-muted small mt-3 mb-0">
-                To sign out every device at once, change <code>AUTH_SECRET</code> on the server. To change which Google account owns the workspace, change <code>OWNER_EMAIL</code>.
+                Untuk mengeluarkan semua perangkat sekaligus, ubah <code>AUTH_SECRET</code> di server. Untuk mengganti akun Google pemilik workspace, ubah <code>OWNER_EMAIL</code>.
               </p>
             </div>
           </div>
@@ -86,21 +86,21 @@ export default async function AccountSettingsPage() {
         <div className="col-12">
           <div className="card rounded shadow-sm">
             <div className="card-body">
-              <h6 className="mb-3">File storage</h6>
+              <h6 className="mb-3">Penyimpanan file</h6>
               {usage ? (
                 <>
                   <div className="d-flex justify-content-between small text-muted">
-                    <span>{usage.count} file{usage.count === 1 ? "" : "s"}</span>
-                    <span>{formatBytes(usage.bytes)} of 1 GB used</span>
+                    <span>{usage.count} file</span>
+                    <span>{formatBytes(usage.bytes)} dari 1 GB terpakai</span>
                   </div>
-                  <div className="progress mb-2" style={{ height: 6 }} role="progressbar" aria-label="Storage used" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+                  <div className="progress mb-2" style={{ height: 6 }} role="progressbar" aria-label="Penyimpanan terpakai" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
                     <div className="progress-bar" style={{ width: `${Math.max(pct, usage.bytes > 0 ? 1 : 0)}%` }} />
                   </div>
-                  <Link href="/me/media" className="small">Manage files</Link>
+                  <Link href="/me/media" className="small">Kelola file</Link>
                 </>
               ) : (
                 <p className="text-muted small mb-0">
-                  Storage is not connected yet. <Link href="/me/media">See how to set it up</Link>.
+                  Penyimpanan belum terhubung. <Link href="/me/media">Lihat cara mengaturnya</Link>.
                 </p>
               )}
             </div>

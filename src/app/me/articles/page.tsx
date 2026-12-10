@@ -5,10 +5,10 @@ import MePageHeader from "@/components/me/MePageHeader";
 import { getMyArticles } from "@/features/content/article-actions";
 
 const TABS = [
-  { value: "", label: "All" },
-  { value: "draft", label: "Drafts" },
-  { value: "published", label: "Published" },
-  { value: "archived", label: "Archived" },
+  { value: "", label: "Semua" },
+  { value: "draft", label: "Draf" },
+  { value: "published", label: "Terbit" },
+  { value: "archived", label: "Diarsipkan" },
 ];
 
 export default async function MyArticlesPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
@@ -20,14 +20,14 @@ export default async function MyArticlesPage({ searchParams }: { searchParams: P
   return (
     <div className="container-fluid py-4 px-4">
       <div className="d-flex flex-wrap align-items-start justify-content-between gap-2">
-        <MePageHeader title="Articles" description="Draft, edit, and publish your writing. Only published articles appear on your public site." />
+        <MePageHeader title="Artikel" description="Tulis, sunting, dan terbitkan tulisanmu. Hanya artikel yang terbit yang tampil di situs publik." />
         <NewArticleButton />
       </div>
 
       <div className="card rounded shadow-sm">
         <div className="card-body">
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div className="btn-group btn-group-sm" role="group" aria-label="Filter by status">
+            <div className="btn-group btn-group-sm" role="group" aria-label="Saring menurut status">
               {TABS.map((t) => (
                 <Link key={t.value} href={href(t.value)} className={`btn ${status === t.value ? "btn-primary" : "btn-outline-primary"}`} aria-current={status === t.value ? "true" : undefined}>
                   {t.label}
@@ -37,8 +37,8 @@ export default async function MyArticlesPage({ searchParams }: { searchParams: P
             </div>
             <form action="/me/articles" className="d-flex gap-2" role="search">
               {status && <input type="hidden" name="status" value={status} />}
-              <input name="q" className="form-control form-control-sm" style={{ width: 220 }} placeholder="Search articles…" aria-label="Search articles" defaultValue={q} />
-              <button className="btn btn-sm btn-outline-primary" type="submit">Search</button>
+              <input name="q" className="form-control form-control-sm" style={{ width: 220 }} placeholder="Cari artikel…" aria-label="Cari artikel" defaultValue={q} />
+              <button className="btn btn-sm btn-outline-primary" type="submit">Cari</button>
             </form>
           </div>
           <ArticleList items={items} filtered={!!status || !!q} />

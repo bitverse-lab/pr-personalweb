@@ -133,7 +133,7 @@ export default function WorkoutLogger({ data, allExercises }: { data: LoggerData
     startTransition(async () => {
       const r = await finishWorkout({ id: workout.id, notes, ...(stale ? { durationMin: lastedMin } : {}) });
       if (!r.ok) return toast.error(r.error);
-      toast.success(`Workout saved — ${r.data.sets} sets, ${fmtVolume(r.data.volumeKg)}${r.data.minutes ? `, ${r.data.minutes} min` : ""}`);
+      toast.success(`Latihan tersimpan — ${r.data.sets} set, ${fmtVolume(r.data.volumeKg)}${r.data.minutes ? `, ${r.data.minutes} menit` : ""}`);
       router.push("/me/health/workouts");
     });
 
@@ -143,8 +143,8 @@ export default function WorkoutLogger({ data, allExercises }: { data: LoggerData
       setConfirmDelete(false);
       if (!r.ok) return toast.error(r.error);
       const snapshot = r.data;
-      toast.success("Workout deleted", {
-        action: { label: "Undo", onClick: () => void restoreWorkout(snapshot).then((res) => (res.ok ? toast.success("Workout restored") : toast.error(res.error))) },
+      toast.success("Latihan dihapus", {
+        action: { label: "Urungkan", onClick: () => void restoreWorkout(snapshot).then((res) => (res.ok ? toast.success("Latihan dipulihkan") : toast.error(res.error))) },
       });
       router.push("/me/health/workouts");
     });
@@ -152,22 +152,22 @@ export default function WorkoutLogger({ data, allExercises }: { data: LoggerData
   return (
     <>
       <Link href="/me/health/workouts" className="text-muted small d-inline-flex align-items-center gap-1 mb-2">
-        <FiArrowLeft /> All workouts
+        <FiArrowLeft /> Semua latihan
       </Link>
 
       {stale && (
         <div className="alert alert-warning d-flex flex-wrap align-items-center gap-2 mb-3" role="status">
           <span className="me-auto">
-            Open since{" "}
-            {new Date(workout.startedAt).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit" })} — probably left running. How long did it last?
+            Terbuka sejak{" "}
+            {new Date(workout.startedAt).toLocaleString("id-ID", { weekday: "short", hour: "numeric", minute: "2-digit" })} — mungkin lupa diselesaikan. Berapa lama latihannya?
           </span>
-          <label className="visually-hidden" htmlFor="wk-lasted">Minutes</label>
+          <label className="visually-hidden" htmlFor="wk-lasted">Menit</label>
           <div className="input-group input-group-sm" style={{ width: 130 }}>
             <input id="wk-lasted" type="number" min={1} max={MAX_SESSION_MIN} className="form-control" value={lastedMin} onChange={(e) => setLastedMin(Math.min(MAX_SESSION_MIN, Math.max(1, Number(e.target.value) || 1)))} />
-            <span className="input-group-text">min</span>
+            <span className="input-group-text">menit</span>
           </div>
           <button type="button" className="btn btn-sm btn-success" disabled={isPending || allSets.length === 0} onClick={finish}>
-            Finish with this time
+            Selesaikan dengan durasi ini
           </button>
         </div>
       )}
@@ -176,16 +176,16 @@ export default function WorkoutLogger({ data, allExercises }: { data: LoggerData
         <div className="card-body">
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div className="flex-grow-1" style={{ minWidth: 200 }}>
-              <input className="form-control form-control-lg border-0 px-0 fw-semibold" aria-label="Workout name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} onBlur={saveName} />
+              <input className="form-control form-control-lg border-0 px-0 fw-semibold" aria-label="Nama latihan" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} onBlur={saveName} />
               <span className="text-muted small">
-                {new Date(`${workout.date}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })}
-                {!live && " · completed"}
+                {new Date(`${workout.date}T00:00:00Z`).toLocaleDateString("id-ID", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })}
+                {!live && " · selesai"}
               </span>
             </div>
             <div className="d-flex gap-4 text-center">
               <div>
                 <div className="h5 mb-0 d-inline-flex align-items-center gap-1"><FiClock /> <Elapsed startedAt={workout.startedAt} endedAt={workout.endedAt} /></div>
-                <div className="text-muted small">Time</div>
+                <div className="text-muted small">Waktu</div>
               </div>
               <div>
                 <div className="h5 mb-0">{fmtVolume(volume)}</div>
@@ -193,7 +193,7 @@ export default function WorkoutLogger({ data, allExercises }: { data: LoggerData
               </div>
               <div>
                 <div className="h5 mb-0">{doneSets}/{allSets.length}</div>
-                <div className="text-muted small">Sets done</div>
+                <div className="text-muted small">Set selesai</div>
               </div>
             </div>
           </div>
@@ -202,7 +202,7 @@ export default function WorkoutLogger({ data, allExercises }: { data: LoggerData
 
       {exercises.length === 0 && (
         <div className="card rounded shadow-sm mb-3">
-          <div className="card-body text-center text-muted py-4">No exercises yet — add your first one below.</div>
+          <div className="card-body text-center text-muted py-4">Belum ada gerakan — tambahkan yang pertama di bawah.</div>
         </div>
       )}
 
@@ -218,35 +218,35 @@ export default function WorkoutLogger({ data, allExercises }: { data: LoggerData
       ))}
 
       <button type="button" className="btn btn-outline-primary w-100 mb-3 d-inline-flex align-items-center justify-content-center gap-1" onClick={() => setPicking(true)}>
-        <FiPlus /> Add exercise
+        <FiPlus /> Tambah gerakan
       </button>
 
       <div className="card rounded shadow-sm mb-3">
         <div className="card-body">
-          <label className="form-label small mb-1" htmlFor="workout-notes">Notes</label>
-          <textarea id="workout-notes" className="form-control" rows={2} maxLength={2000} placeholder="How did it feel?" value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={saveNotes} />
+          <label className="form-label small mb-1" htmlFor="workout-notes">Catatan</label>
+          <textarea id="workout-notes" className="form-control" rows={2} maxLength={2000} placeholder="Bagaimana rasanya?" value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={saveNotes} />
         </div>
       </div>
 
       <div className="d-flex flex-wrap gap-2 justify-content-between mb-5">
         <button type="button" className="btn btn-outline-danger d-inline-flex align-items-center gap-1" onClick={() => setConfirmDelete(true)}>
-          <FiTrash2 /> {live ? "Discard workout" : "Delete workout"}
+          <FiTrash2 /> {live ? "Buang latihan" : "Hapus latihan"}
         </button>
         {live ? (
           <button type="button" className="btn btn-success d-inline-flex align-items-center gap-1" disabled={isPending || allSets.length === 0} onClick={finish}>
-            <FiCheckCircle /> Finish workout
+            <FiCheckCircle /> Selesaikan latihan
           </button>
         ) : (
-          <Link href="/me/health/workouts" className="btn btn-primary">Done</Link>
+          <Link href="/me/health/workouts" className="btn btn-primary">Selesai</Link>
         )}
       </div>
 
       {picking && <ExercisePicker exercises={allExercises} excludeIds={exercises.map((e) => e.exercise.id)} onPick={pickExercise} onClose={() => setPicking(false)} />}
       {confirmDelete && (
         <ConfirmDialog
-          title={live ? "Discard this workout?" : "Delete this workout?"}
-          message="All its sets will be removed. You can undo right after."
-          confirmLabel={live ? "Discard" : "Delete"}
+          title={live ? "Buang latihan ini?" : "Hapus latihan ini?"}
+          message="Semua set-nya akan dihapus. Kamu bisa mengurungkannya sesaat setelahnya."
+          confirmLabel={live ? "Buang" : "Hapus"}
           isPending={isPending}
           onConfirm={discard}
           onCancel={() => setConfirmDelete(false)}

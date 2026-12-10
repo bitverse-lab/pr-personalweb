@@ -13,7 +13,7 @@ export default function WorkoutsTabs({ tabs, bare = false }: { tabs: WorkoutTab[
   return (
     <div className={bare ? undefined : "card rounded shadow-sm"}>
       <div className={bare ? undefined : "card-body"}>
-        <div className="btn-group btn-group-sm mb-3 flex-wrap" role="tablist" aria-label="Workout sections">
+        <div className="btn-group btn-group-sm mb-3 flex-wrap" role="tablist" aria-label="Bagian latihan">
           {tabs.map((t) => (
             <button key={t.key} type="button" role="tab" aria-selected={active === t.key} className={`btn ${active === t.key ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setActive(t.key)}>
               {t.label}

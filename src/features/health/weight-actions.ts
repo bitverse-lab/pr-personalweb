@@ -27,7 +27,7 @@ export async function getWeightOverview(range?: string) {
 export async function logWeight(input: unknown): Promise<ActionResult<WeightEntryDto>> {
   const userId = await requireUserId();
   const parsed = logWeightSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
   const row = await weightRepository.upsert(userId, parsed.data);
   revalidateHealth();
   return { ok: true, data: { id: row.id, date: row.date, weightKg: row.weightKg, bodyFatPct: row.bodyFatPct, note: row.note } };
@@ -36,9 +36,9 @@ export async function logWeight(input: unknown): Promise<ActionResult<WeightEntr
 export async function deleteWeight(id: string): Promise<ActionResult<WeightEntryDto>> {
   const userId = await requireUserId();
   const parsed = weightIdSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid entry" };
+  if (!parsed.success) return { ok: false, error: "Catatan tidak valid" };
   const row = await weightRepository.delete(parsed.data.id, userId);
-  if (!row) return { ok: false, error: "Entry not found" };
+  if (!row) return { ok: false, error: "Catatan tidak ditemukan" };
   revalidateHealth();
   return { ok: true, data: { id: row.id, date: row.date, weightKg: row.weightKg, bodyFatPct: row.bodyFatPct, note: row.note } };
 }
@@ -53,7 +53,7 @@ export async function getMeasurements() {
 export async function logMeasurement(input: unknown): Promise<ActionResult<{ id: string }>> {
   const userId = await requireUserId();
   const parsed = logMeasurementSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
   const row = await weightRepository.upsertMeasurement(userId, parsed.data);
   revalidateHealth();
   return { ok: true, data: { id: row.id } };
@@ -62,9 +62,9 @@ export async function logMeasurement(input: unknown): Promise<ActionResult<{ id:
 export async function deleteMeasurement(id: string): Promise<ActionResult<{ id: string }>> {
   const userId = await requireUserId();
   const parsed = weightIdSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid entry" };
+  if (!parsed.success) return { ok: false, error: "Catatan tidak valid" };
   const row = await weightRepository.deleteMeasurement(parsed.data.id, userId);
-  if (!row) return { ok: false, error: "Entry not found" };
+  if (!row) return { ok: false, error: "Catatan tidak ditemukan" };
   revalidateHealth();
   return { ok: true, data: { id: row.id } };
 }

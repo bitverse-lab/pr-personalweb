@@ -46,35 +46,35 @@ export function addDays(date: Date, days: number): Date {
   return next;
 }
 
-const time = (d: Date) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const time = (d: Date) => d.toLocaleTimeString("id-ID", { hour: "numeric", minute: "2-digit" });
 
 /**
  * When an event starts, said the way a person would: "now", "in 25 min", "in 2 h 10 min",
  * "tomorrow at 9:00 AM", "Fri at 6:00 PM", then a plain date beyond a week.
  */
 export function relativeStart(start: Date, end: Date, now: Date): string {
-  if (start <= now && now < end) return "now";
+  if (start <= now && now < end) return "sekarang";
   const minutes = Math.round((start.getTime() - now.getTime()) / 60000);
-  if (minutes < 0) return "ended";
-  if (minutes < 60) return minutes <= 1 ? "in 1 min" : `in ${minutes} min`;
+  if (minutes < 0) return "selesai";
+  if (minutes < 60) return minutes <= 1 ? "dalam 1 menit" : `dalam ${minutes} menit`;
   const days = Math.round((startOfDay(start).getTime() - startOfDay(now).getTime()) / 86400000);
   if (days === 0) {
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;
-    return m === 0 ? `in ${h} h` : `in ${h} h ${m} min`;
+    return m === 0 ? `dalam ${h} jam` : `dalam ${h} jam ${m} menit`;
   }
-  if (days === 1) return `tomorrow at ${time(start)}`;
-  if (days < 7) return `${start.toLocaleDateString("en-US", { weekday: "short" })} at ${time(start)}`;
-  return start.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (days === 1) return `besok pukul ${time(start)}`;
+  if (days < 7) return `${start.toLocaleDateString("id-ID", { weekday: "short" })} pukul ${time(start)}`;
+  return start.toLocaleDateString("id-ID", { month: "short", day: "numeric" });
 }
 
 /** "Tue, Nov 10 · 9:00 AM – 10:00 AM", "Tue, Nov 10 · All day", or a span across days. */
 export function formatWhen(start: Date, end: Date, allDay: boolean): string {
-  const day = (d: Date) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const day = (d: Date) => d.toLocaleDateString("id-ID", { weekday: "short", month: "short", day: "numeric" });
   if (allDay) {
     // All-day ends are exclusive (midnight after the last day).
     const lastDay = addDays(end, -1);
-    return dayKey(lastDay) <= dayKey(start) ? `${day(start)} · All day` : `${day(start)} – ${day(lastDay)}`;
+    return dayKey(lastDay) <= dayKey(start) ? `${day(start)} · Seharian` : `${day(start)} – ${day(lastDay)}`;
   }
   if (dayKey(start) === dayKey(end)) return `${day(start)} · ${time(start)} – ${time(end)}`;
   return `${day(start)} ${time(start)} – ${day(end)} ${time(end)}`;
@@ -120,12 +120,12 @@ export function retime(sel: DateSelection, change: { start?: number; end?: numbe
 
 /** "9:00 AM" for minutes after midnight, in the calendar's English wording. */
 export function formatMinutes(minutes: number): string {
-  return atMinutes(new Date(2000, 0, 1), minutes).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return atMinutes(new Date(2000, 0, 1), minutes).toLocaleTimeString("id-ID", { hour: "numeric", minute: "2-digit" });
 }
 
 /** "30 min", "1 hr", "1.5 hr": the length shown beside each end time. */
 export function formatLength(minutes: number): string {
-  return minutes < 60 ? `${minutes} min` : `${Number((minutes / 60).toFixed(2))} hr`;
+  return minutes < 60 ? `${minutes} menit` : `${Number((minutes / 60).toFixed(2))} jam`;
 }
 
 /** A LIKE pattern matching `text` anywhere, literally: % _ and \ in typed text are not wildcards. */

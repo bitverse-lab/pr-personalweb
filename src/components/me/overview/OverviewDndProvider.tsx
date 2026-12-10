@@ -28,7 +28,7 @@ export default function OverviewDndProvider({ children }: { children: React.Reac
       }
       const id = (result.data as { id?: string } | null)?.id;
       // A stray drop is easy; let it be taken back.
-      toast.success(`Scheduled "${dragData.title}" at 9:00`, id ? { action: { label: "Undo", onClick: () => void deleteEvent(id) } } : undefined);
+      toast.success(`"${dragData.title}" dijadwalkan pukul 9:00`, id ? { action: { label: "Urungkan", onClick: () => void deleteEvent(id) } } : undefined);
     });
   };
 

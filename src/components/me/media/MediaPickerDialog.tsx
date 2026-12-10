@@ -28,16 +28,16 @@ export default function MediaPickerDialog({
   const shown = (items ?? []).filter((m) => !excludeIds.includes(m.id));
 
   return (
-    <DialogShell title="Choose from your media library" onClose={onClose} maxWidth={640}>
+    <DialogShell title="Pilih dari pustaka media" onClose={onClose} maxWidth={640}>
       {items === null ? (
         <div className="text-center py-4"><div className="spinner-border spinner-border-sm text-primary" role="status" /></div>
       ) : shown.length === 0 ? (
-        <p className="text-muted small">No other images yet. Upload some first, or add them in Media.</p>
+        <p className="text-muted small">Belum ada gambar lain. Unggah dulu, atau tambahkan di Media.</p>
       ) : (
         <div className="row g-2" style={{ maxHeight: 380, overflowY: "auto" }}>
           {shown.map((m) => (
             <div className="col-4 col-md-3" key={m.id}>
-              <button type="button" className="btn p-0 border rounded overflow-hidden w-100" aria-label={`Use ${m.name}`} title={m.name} onClick={() => onPick(m)}>
+              <button type="button" className="btn p-0 border rounded overflow-hidden w-100" aria-label={`Pakai ${m.name}`} title={m.name} onClick={() => onPick(m)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={m.url!} alt={m.name} loading="lazy" style={{ width: "100%", height: 90, objectFit: "cover", display: "block" }} />
               </button>
@@ -46,7 +46,7 @@ export default function MediaPickerDialog({
         </div>
       )}
       <div className="d-flex justify-content-end mt-3">
-        <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose}>Close</button>
+        <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose}>Tutup</button>
       </div>
     </DialogShell>
   );

@@ -8,7 +8,7 @@ export default function TagInput({
   onChange,
   suggestions = [],
   max = 10,
-  label = "Tags",
+  label = "Tag",
 }: {
   tags: string[];
   onChange: (tags: string[]) => void;
@@ -33,7 +33,7 @@ export default function TagInput({
         {tags.map((t) => (
           <span key={t} className="badge bg-soft-primary text-primary d-inline-flex align-items-center gap-1">
             {t}
-            <button type="button" className="btn p-0 border-0 lh-1 text-primary" aria-label={`Remove tag ${t}`} onClick={() => onChange(tags.filter((x) => x !== t))}>
+            <button type="button" className="btn p-0 border-0 lh-1 text-primary" aria-label={`Hapus tag ${t}`} onClick={() => onChange(tags.filter((x) => x !== t))}>
               <FiX size={12} />
             </button>
           </span>
@@ -43,7 +43,7 @@ export default function TagInput({
           list={`${listId}-list`}
           className="border-0 flex-grow-1"
           style={{ outline: "none", minWidth: 100, background: "transparent" }}
-          placeholder={tags.length >= max ? `Max ${max} tags` : "Add a tag…"}
+          placeholder={tags.length >= max ? `Maks ${max} tag` : "Tambah tag…"}
           disabled={tags.length >= max}
           value={draft}
           onChange={(e) => (e.target.value.endsWith(",") ? add(e.target.value) : setDraft(e.target.value))}

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { FiAlertTriangle } from "react-icons/fi";
 import { checkEventConflicts } from "@/features/calendar/actions";
 
-const time = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const time = (iso: string) => new Date(iso).toLocaleTimeString("id-ID", { hour: "numeric", minute: "2-digit" });
 
 /**
  * Warns, without blocking, when a timed event overlaps another. Double booking is sometimes
@@ -36,7 +36,7 @@ export default function ConflictNote({ start, end, allDay, excludeId }: { start:
     <p className="cal-conflict" role="status">
       <FiAlertTriangle aria-hidden />
       <span>
-        Overlaps {clashes.map((c, i) => (
+        Bentrok dengan {clashes.map((c, i) => (
           <span key={c.id}>
             {i > 0 && ", "}
             <strong>{c.title}</strong> ({time(c.start)}–{time(c.end)})

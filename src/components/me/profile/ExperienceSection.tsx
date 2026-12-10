@@ -51,42 +51,42 @@ function ExperienceDialog({ item, onClose }: { item?: Experience; onClose: () =>
     startTransition(async () => {
       const result = item ? await updateExperience({ id: item.id, data }) : await createExperience(data);
       if (!result.ok) return setError(result.error);
-      toast.success(item ? "Experience updated" : "Experience added");
+      toast.success(item ? "Pengalaman diperbarui" : "Pengalaman ditambahkan");
       onClose();
     });
   };
 
   return (
-    <DialogShell title={item ? "Edit experience" : "Add experience"} onClose={onClose} maxWidth={560}>
+    <DialogShell title={item ? "Ubah pengalaman" : "Tambah pengalaman"} onClose={onClose} maxWidth={560}>
       <form onSubmit={submit}>
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
         <LangTabs value={lang} onChange={setLang} done={cov.done} total={cov.total} />
         {lang === "id" ? (
           <div className="row g-2">
-            <div className="col-12"><label className="form-label small mb-1" htmlFor="x-role-id">Role (Indonesian)</label><input id="x-role-id" lang="id" className="form-control" maxLength={100} placeholder={f.role} value={f.idRole} onChange={set("idRole")} /></div>
-            <div className="col-12"><label className="form-label small mb-1" htmlFor="x-desc-id">Description (Indonesian)</label><textarea id="x-desc-id" lang="id" className="form-control" rows={3} maxLength={1000} placeholder={f.description} value={f.idDescription} onChange={set("idDescription")} /></div>
-            <div className="col-12"><label className="form-label small mb-1" htmlFor="x-ach-id">Achievements, one per line (Indonesian)</label><textarea id="x-ach-id" lang="id" className="form-control" rows={4} placeholder={f.achievements} value={f.idAchievements} onChange={set("idAchievements")} /></div>
+            <div className="col-12"><label className="form-label small mb-1" htmlFor="x-role-id">Posisi (Indonesia)</label><input id="x-role-id" lang="id" className="form-control" maxLength={100} placeholder={f.role} value={f.idRole} onChange={set("idRole")} /></div>
+            <div className="col-12"><label className="form-label small mb-1" htmlFor="x-desc-id">Deskripsi (Indonesia)</label><textarea id="x-desc-id" lang="id" className="form-control" rows={3} maxLength={1000} placeholder={f.description} value={f.idDescription} onChange={set("idDescription")} /></div>
+            <div className="col-12"><label className="form-label small mb-1" htmlFor="x-ach-id">Pencapaian, satu per baris (Indonesia)</label><textarea id="x-ach-id" lang="id" className="form-control" rows={4} placeholder={f.achievements} value={f.idAchievements} onChange={set("idAchievements")} /></div>
           </div>
         ) : (
         <div className="row g-2">
-          <div className="col-md-6"><label className="form-label small mb-1" htmlFor="x-company">Company</label><input id="x-company" className="form-control" maxLength={100} value={f.company} onChange={set("company")} required /></div>
-          <div className="col-md-6"><label className="form-label small mb-1" htmlFor="x-role">Role</label><input id="x-role" className="form-control" maxLength={100} value={f.role} onChange={set("role")} required /></div>
-          <div className="col-md-4"><label className="form-label small mb-1" htmlFor="x-loc">Location</label><input id="x-loc" className="form-control" maxLength={80} value={f.location} onChange={set("location")} /></div>
-          <div className="col-md-4"><label className="form-label small mb-1" htmlFor="x-start">Start</label><input id="x-start" type="month" className="form-control" value={f.start} onChange={set("start")} required /></div>
-          <div className="col-md-4"><label className="form-label small mb-1" htmlFor="x-end">End</label><input id="x-end" type="month" className="form-control" value={f.end} onChange={set("end")} disabled={f.current} required={!f.current} /></div>
+          <div className="col-md-6"><label className="form-label small mb-1" htmlFor="x-company">Perusahaan</label><input id="x-company" className="form-control" maxLength={100} value={f.company} onChange={set("company")} required /></div>
+          <div className="col-md-6"><label className="form-label small mb-1" htmlFor="x-role">Posisi</label><input id="x-role" className="form-control" maxLength={100} value={f.role} onChange={set("role")} required /></div>
+          <div className="col-md-4"><label className="form-label small mb-1" htmlFor="x-loc">Lokasi</label><input id="x-loc" className="form-control" maxLength={80} value={f.location} onChange={set("location")} /></div>
+          <div className="col-md-4"><label className="form-label small mb-1" htmlFor="x-start">Mulai</label><input id="x-start" type="month" className="form-control" value={f.start} onChange={set("start")} required /></div>
+          <div className="col-md-4"><label className="form-label small mb-1" htmlFor="x-end">Selesai</label><input id="x-end" type="month" className="form-control" value={f.end} onChange={set("end")} disabled={f.current} required={!f.current} /></div>
           <div className="col-12">
             <div className="form-check">
               <input id="x-current" type="checkbox" className="form-check-input" checked={f.current} onChange={(e) => setF((c) => ({ ...c, current: e.target.checked }))} />
-              <label className="form-check-label small" htmlFor="x-current">I currently work here</label>
+              <label className="form-check-label small" htmlFor="x-current">Saya masih bekerja di sini</label>
             </div>
           </div>
-          <div className="col-12"><label className="form-label small mb-1" htmlFor="x-desc">Description</label><textarea id="x-desc" className="form-control" rows={3} maxLength={1000} value={f.description} onChange={set("description")} /></div>
-          <div className="col-12"><label className="form-label small mb-1" htmlFor="x-ach">Achievements (one per line)</label><textarea id="x-ach" className="form-control" rows={4} value={f.achievements} onChange={set("achievements")} placeholder={"Reduced page load time by 40%\nLed a team of 4 engineers"} /></div>
+          <div className="col-12"><label className="form-label small mb-1" htmlFor="x-desc">Deskripsi</label><textarea id="x-desc" className="form-control" rows={3} maxLength={1000} value={f.description} onChange={set("description")} /></div>
+          <div className="col-12"><label className="form-label small mb-1" htmlFor="x-ach">Pencapaian (satu per baris)</label><textarea id="x-ach" className="form-control" rows={4} value={f.achievements} onChange={set("achievements")} placeholder={"Mempercepat muat halaman 40%\nMemimpin tim berisi 4 engineer"} /></div>
         </div>
         )}
         <div className="d-flex justify-content-end gap-2 mt-3">
-          <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose} disabled={isPending}>Cancel</button>
-          <button type="submit" className="btn btn-primary btn-sm" disabled={isPending}>Save</button>
+          <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose} disabled={isPending}>Batal</button>
+          <button type="submit" className="btn btn-primary btn-sm" disabled={isPending}>Simpan</button>
         </div>
       </form>
     </DialogShell>
@@ -124,8 +124,8 @@ export default function ExperienceSection({ items }: { items: Experience[] }) {
       const r = await deleteExperience(it.id);
       setDeleting(null);
       if (!r.ok) return toast.error(r.error);
-      toast.success("Experience deleted", {
-        action: { label: "Undo", onClick: () => void createExperience({ company: it.company, role: it.role, location: it.location ?? "", startDate: it.startDate, endDate: it.endDate, description: it.description ?? "", achievements: it.achievements, translations: it.translations }).then((x) => (x.ok ? toast.success("Restored") : toast.error(x.error))) },
+      toast.success("Pengalaman dihapus", {
+        action: { label: "Urungkan", onClick: () => void createExperience({ company: it.company, role: it.role, location: it.location ?? "", startDate: it.startDate, endDate: it.endDate, description: it.description ?? "", achievements: it.achievements, translations: it.translations }).then((x) => (x.ok ? toast.success("Dipulihkan") : toast.error(x.error))) },
       });
     });
   };
@@ -134,24 +134,24 @@ export default function ExperienceSection({ items }: { items: Experience[] }) {
     <div className="card rounded shadow-sm">
       <div className="card-body">
         <div className="d-flex justify-content-between align-items-center mb-3">
-          <h6 className="mb-0">Work experience</h6>
-          <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={() => setEditing("new")}><FiPlus /> Add</button>
+          <h6 className="mb-0">Pengalaman kerja</h6>
+          <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={() => setEditing("new")}><FiPlus /> Tambah</button>
         </div>
         {list.length === 0 ? (
-          <EmptyState icon={FiBriefcase} title="No experience yet" description="Add your roles — newest first. They appear on your CV, About and home page." />
+          <EmptyState icon={FiBriefcase} title="Belum ada pengalaman" description="Tambahkan posisimu — yang terbaru dulu. Tampil di CV, About, dan beranda." />
         ) : (
           <ul className="list-unstyled mb-0">
             {list.map((e, i) => (
               <li key={e.id} className="d-flex align-items-start gap-2 py-3 border-top">
                 <div className="flex-grow-1 min-w-0">
-                  <strong>{e.role}</strong> <span className="text-muted">at {e.company}</span>
-                  <div className="text-muted small">{fmtMonth(e.startDate)} – {e.endDate ? fmtMonth(e.endDate) : "Present"}{e.location && ` · ${e.location}`}</div>
-                  {e.achievements.length > 0 && <div className="text-muted small">{e.achievements.length} achievement{e.achievements.length === 1 ? "" : "s"}</div>}
+                  <strong>{e.role}</strong> <span className="text-muted">di {e.company}</span>
+                  <div className="text-muted small">{fmtMonth(e.startDate)} – {e.endDate ? fmtMonth(e.endDate) : "Sekarang"}{e.location && ` · ${e.location}`}</div>
+                  {e.achievements.length > 0 && <div className="text-muted small">{e.achievements.length} pencapaian</div>}
                 </div>
                 <div className="text-nowrap">
                   <MoveButtons index={i} count={list.length} onMove={(d) => move(i, d)} />
-                  <button type="button" className="btn btn-sm btn-outline-primary border-0" aria-label={`Edit ${e.role}`} onClick={() => setEditing(e)}><FiEdit2 /></button>
-                  <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Delete ${e.role}`} onClick={() => setDeleting(e)}><FiTrash2 /></button>
+                  <button type="button" className="btn btn-sm btn-outline-primary border-0" aria-label={`Ubah ${e.role}`} onClick={() => setEditing(e)}><FiEdit2 /></button>
+                  <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Hapus ${e.role}`} onClick={() => setDeleting(e)}><FiTrash2 /></button>
                 </div>
               </li>
             ))}
@@ -159,7 +159,7 @@ export default function ExperienceSection({ items }: { items: Experience[] }) {
         )}
       </div>
       {editing && <ExperienceDialog item={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
-      {deleting && <ConfirmDialog title="Delete experience?" message={`"${deleting.role}" at ${deleting.company} will be removed from your CV. You can undo right after.`} isPending={isPending} onConfirm={confirmDelete} onCancel={() => setDeleting(null)} />}
+      {deleting && <ConfirmDialog title="Hapus pengalaman?" message={`"${deleting.role}" di ${deleting.company} akan dihapus dari CV. Kamu bisa mengurungkannya sesaat setelahnya.`} isPending={isPending} onConfirm={confirmDelete} onCancel={() => setDeleting(null)} />}
     </div>
   );
 }

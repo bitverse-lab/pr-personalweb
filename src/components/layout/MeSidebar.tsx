@@ -43,40 +43,40 @@ const NAV_GROUPS: NavGroup[] = [
   {
     title: null,
     items: [
-      { label: "Overview", href: "/me", icon: FiHome },
-      { label: "Inbox", href: "/me/inbox", icon: FiInbox },
+      { label: "Ringkasan", href: "/me", icon: FiHome },
+      { label: "Kotak masuk", href: "/me/inbox", icon: FiInbox },
     ],
   },
   {
-    title: "Work",
+    title: "Kerja",
     items: [
-      { label: "Calendar", href: "/me/calendar", icon: FiCalendar },
-      { label: "Tasks", href: "/me/tasks", icon: FiCheckSquare },
-      { label: "Career", href: "/me/career", icon: FiBriefcase },
+      { label: "Kalender", href: "/me/calendar", icon: FiCalendar },
+      { label: "Tugas", href: "/me/tasks", icon: FiCheckSquare },
+      { label: "Karier", href: "/me/career", icon: FiBriefcase },
     ],
   },
   {
-    title: "Life",
+    title: "Hidup",
     items: [
-      { label: "Health", href: "/me/health", icon: FiHeart },
-      { label: "Journal", href: "/me/journal", icon: FiBook },
+      { label: "Kesehatan", href: "/me/health", icon: FiHeart },
+      { label: "Jurnal", href: "/me/journal", icon: FiBook },
     ],
   },
   {
-    title: "Content",
+    title: "Konten",
     items: [
-      { label: "Projects", href: "/me/projects", icon: FiFolder },
-      { label: "Articles", href: "/me/articles", icon: FiFileText },
-      { label: "Testimonials", href: "/me/testimonials", icon: FiMessageSquare },
+      { label: "Proyek", href: "/me/projects", icon: FiFolder },
+      { label: "Artikel", href: "/me/articles", icon: FiFileText },
+      { label: "Testimoni", href: "/me/testimonials", icon: FiMessageSquare },
       { label: "Media", href: "/me/media", icon: FiImage },
     ],
   },
   {
-    title: "Settings",
+    title: "Pengaturan",
     items: [
-      { label: "Settings", href: "/me/settings", icon: FiSettings },
-      { label: "Profile", href: "/me/settings/profile", icon: FiUser },
-      { label: "Account", href: "/me/settings/account", icon: FiShield },
+      { label: "Pengaturan", href: "/me/settings", icon: FiSettings },
+      { label: "Profil", href: "/me/settings/profile", icon: FiUser },
+      { label: "Akun", href: "/me/settings/account", icon: FiShield },
       { label: "Data", href: "/me/settings/data", icon: FiDatabase },
     ],
   },
@@ -112,9 +112,9 @@ function SearchButton({ onOpen }: { onOpen?: () => void }) {
         onOpen?.();
         window.dispatchEvent(new Event(OPEN_SEARCH_EVENT));
       }}
-      aria-label="Search and commands (Ctrl+K)"
+      aria-label="Cari dan perintah (Ctrl+K)"
     >
-      <FiSearch aria-hidden /> <span className="flex-grow-1">Search…</span> <kbd className="small d-none d-lg-inline">Ctrl K</kbd>
+      <FiSearch aria-hidden /> <span className="flex-grow-1">Cari…</span> <kbd className="small d-none d-lg-inline">Ctrl K</kbd>
     </button>
   );
 }
@@ -142,7 +142,7 @@ function NavLinks({ pathname, onNavigate, unread = 0 }: { pathname: string; onNa
             >
               <item.icon /> {item.label}
               {item.href === "/me/inbox" && unread > 0 && (
-                <span className="badge bg-primary ms-auto" aria-label={`${unread} unread message${unread === 1 ? "" : "s"}`}><NumberFlow value={unread} aria-hidden /></span>
+                <span className="badge bg-primary ms-auto" aria-label={`${unread} pesan belum dibaca`}><NumberFlow value={unread} aria-hidden /></span>
               )}
             </Link>
           ))}
@@ -161,7 +161,7 @@ function UserFooter({ user, signOutAction }: MeSidebarProps) {
       </div>
       <form action={signOutAction}>
         <button type="submit" className="btn btn-sm btn-outline-primary d-flex align-items-center gap-2">
-          <FiLogOut /> Sign out
+          <FiLogOut /> Keluar
         </button>
       </form>
     </div>
@@ -207,7 +207,7 @@ export default function MeSidebar({ user, signOutAction, unreadMessages = 0 }: M
       <aside className="me-sidebar d-none d-lg-flex flex-column">
         <div className="me-sidebar-brand">Personal OS</div>
         <SearchButton />
-        <nav aria-label="Main navigation" className="flex-grow-1 overflow-auto">
+        <nav aria-label="Navigasi utama" className="flex-grow-1 overflow-auto">
           <NavLinks pathname={pathname} unread={unreadMessages} />
         </nav>
         <UserFooter user={user} signOutAction={signOutAction} />
@@ -215,12 +215,12 @@ export default function MeSidebar({ user, signOutAction, unreadMessages = 0 }: M
 
       <header className={`me-topbar d-lg-none${showTitle ? " is-scrolled" : ""}`}>
         <div className={`me-topbar-title${showTitle ? "" : " is-hidden"}`}>{pageTitle(pathname)}</div>
-        <button type="button" className="me-icon-btn" aria-label="Search and commands" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}>
+        <button type="button" className="me-icon-btn" aria-label="Cari dan perintah" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}>
           <FiSearch aria-hidden />
         </button>
       </header>
 
-      <nav className="me-bottom-nav d-lg-none" aria-label="Main navigation">
+      <nav className="me-bottom-nav d-lg-none" aria-label="Navigasi utama">
         {BOTTOM_ITEMS.map((item) => (
           <Link key={item.href} href={item.href} className="me-bottom-link" aria-current={isActive(pathname, item.href) ? "page" : undefined}>
             <span className="me-bottom-icon"><item.icon aria-hidden /></span>
@@ -232,30 +232,30 @@ export default function MeSidebar({ user, signOutAction, unreadMessages = 0 }: M
           className="me-bottom-link"
           aria-current={!isOpen && !BOTTOM_ITEMS.some((i) => isActive(pathname, i.href)) ? "page" : undefined}
           aria-expanded={isOpen}
-          aria-label={unreadMessages > 0 ? `More, ${unreadMessages} unread message${unreadMessages === 1 ? "" : "s"}` : "More"}
+          aria-label={unreadMessages > 0 ? `Lainnya, ${unreadMessages} pesan belum dibaca` : "Lainnya"}
           onClick={() => setIsOpen((open) => !open)}
         >
           <span className="me-bottom-icon">
             <FiGrid aria-hidden />
             {unreadMessages > 0 && <span className="me-bottom-dot" aria-hidden />}
           </span>
-          More
+          Lainnya
         </button>
       </nav>
 
       {isOpen && (
         <>
           <div role="presentation" className="me-drawer-backdrop d-lg-none" onClick={() => setIsOpen(false)} />
-          <aside className="me-drawer d-lg-none d-flex flex-column" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <aside className="me-drawer d-lg-none d-flex flex-column" role="dialog" aria-modal="true" aria-label="Menu navigasi">
             <div className="me-drawer-handle" aria-hidden />
             <div className="d-flex align-items-center justify-content-between mb-2">
               <div className="me-sidebar-brand pb-0">Personal OS</div>
-              <button type="button" className="me-icon-btn" aria-label="Close menu" onClick={() => setIsOpen(false)}>
+              <button type="button" className="me-icon-btn" aria-label="Tutup menu" onClick={() => setIsOpen(false)}>
                 <FiX aria-hidden />
               </button>
             </div>
             <SearchButton onOpen={() => setIsOpen(false)} />
-            <nav aria-label="All sections" className="flex-grow-1 overflow-auto">
+            <nav aria-label="Semua bagian" className="flex-grow-1 overflow-auto">
               <NavLinks pathname={pathname} onNavigate={() => setIsOpen(false)} unread={unreadMessages} />
             </nav>
             <UserFooter user={user} signOutAction={signOutAction} />

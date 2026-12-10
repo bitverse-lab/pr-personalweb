@@ -54,8 +54,8 @@ describe("parseQuickTask repeats", () => {
 
 describe("recurrenceLabel", () => {
   it("names the rule plainly", () => {
-    expect(recurrenceLabel("weekly", "2026-11-13")).toBe("Every Fri");
-    expect(recurrenceLabel("monthly", "2026-11-01")).toBe("Every month on the 1st");
-    expect(recurrenceLabel("weekdays", null)).toBe("Every weekday");
+    expect(recurrenceLabel("weekly", "2026-11-13")).toBe("Setiap Jum");
+    expect(recurrenceLabel("monthly", "2026-11-01")).toBe("Setiap bulan tanggal 1");
+    expect(recurrenceLabel("weekdays", null)).toBe("Setiap hari kerja");
   });
 });

@@ -4,7 +4,7 @@ import { openJournalDay } from "@/features/content/journal-actions";
 import { MOOD_COLOR, moodLabel } from "@/features/content/journal-meta";
 import type { JournalSummary } from "@/server/services/journal-service";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Mnt"];
 
 function shiftMonth(month: string, delta: number) {
   const [y, m] = month.split("-").map(Number);
@@ -27,7 +27,7 @@ export default function JournalCalendar({
   const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const offset = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // Monday first
   const byDate = new Map(entries.map((e) => [e.date, e]));
-  const title = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const title = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
   const isCurrent = month >= today.slice(0, 7);
 
   const cells: (number | null)[] = [...Array(offset).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
@@ -36,14 +36,14 @@ export default function JournalCalendar({
     <div className="card rounded shadow-sm mb-3">
       <div className="card-body">
         <div className="d-flex justify-content-between align-items-center mb-2">
-          <Link href={hrefFor(shiftMonth(month, -1))} className="btn btn-sm btn-outline-primary" aria-label="Previous month">
+          <Link href={hrefFor(shiftMonth(month, -1))} className="btn btn-sm btn-outline-primary" aria-label="Bulan sebelumnya">
             <FiChevronLeft />
           </Link>
           <h6 className="mb-0">{title}</h6>
           {isCurrent ? (
-            <button type="button" className="btn btn-sm btn-outline-primary" disabled aria-label="Next month"><FiChevronRight /></button>
+            <button type="button" className="btn btn-sm btn-outline-primary" disabled aria-label="Bulan berikutnya"><FiChevronRight /></button>
           ) : (
-            <Link href={hrefFor(shiftMonth(month, 1))} className="btn btn-sm btn-outline-primary" aria-label="Next month">
+            <Link href={hrefFor(shiftMonth(month, 1))} className="btn btn-sm btn-outline-primary" aria-label="Bulan berikutnya">
               <FiChevronRight />
             </Link>
           )}
@@ -64,7 +64,7 @@ export default function JournalCalendar({
             if (entry) {
               const bg = entry.mood ? MOOD_COLOR[entry.mood] : "var(--app-primary)";
               const dark = !entry.mood || entry.mood >= 3;
-              const label = `${date}: entry, ${entry.wordCount} words${entry.mood ? `, mood ${moodLabel(entry.mood)}` : ""}`;
+              const label = `${date}: ada catatan, ${entry.wordCount} kata${entry.mood ? `, mood ${moodLabel(entry.mood)}` : ""}`;
               return (
                 <Link key={date} href={`/me/journal/${entry.id}`} aria-label={label} title={label} className="text-decoration-none fw-semibold" style={{ ...base, ...ring, background: bg, color: dark ? "#fff" : "var(--app-on-primary-soft)" }}>
                   {day}
@@ -81,14 +81,14 @@ export default function JournalCalendar({
             return (
               <form key={date} action={openJournalDay}>
                 <input type="hidden" name="date" value={date} />
-                <button type="submit" className="btn p-0 border-0 text-muted" aria-label={`Write an entry for ${date}`} title="Write an entry for this day" style={{ ...base, ...ring, background: "var(--app-surface)" }}>
+                <button type="submit" className="btn p-0 border-0 text-muted" aria-label={`Tulis catatan untuk ${date}`} title="Tulis catatan untuk hari ini" style={{ ...base, ...ring, background: "var(--app-surface)" }}>
                   {day}
                 </button>
               </form>
             );
           })}
         </div>
-        <p className="text-muted small mt-3 mb-0">Filled days have an entry; shade shows mood (lighter = lower, darker = higher). Click an empty day to write one.</p>
+        <p className="text-muted small mt-3 mb-0">Hari yang terisi punya catatan; warna menunjukkan mood (lebih terang = lebih rendah, lebih gelap = lebih tinggi). Klik hari kosong untuk menulis.</p>
       </div>
     </div>
   );

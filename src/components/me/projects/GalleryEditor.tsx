@@ -46,7 +46,7 @@ export default function GalleryEditor({
   return (
     <div>
       {items.length === 0 ? (
-        <p className="text-muted small">No images yet. The first image becomes the cover unless you pick another.</p>
+        <p className="text-muted small">Belum ada gambar. Gambar pertama jadi sampul kecuali kamu memilih yang lain.</p>
       ) : (
         <div className="row g-2 mb-3">
           {items.map((item, i) => {
@@ -55,24 +55,24 @@ export default function GalleryEditor({
               <div className="col-6 col-md-4" key={item.mediaId}>
                 <div className={`border rounded overflow-hidden bg-white h-100 ${isCover ? "border-primary" : ""}`} style={isCover ? { borderWidth: 2 } : undefined}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.url} alt={item.caption || `Project image ${i + 1}`} style={{ width: "100%", height: 110, objectFit: "cover", display: "block" }} />
+                  <img src={item.url} alt={item.caption || `Gambar proyek ${i + 1}`} style={{ width: "100%", height: 110, objectFit: "cover", display: "block" }} />
                   <div className="p-2">
                     <input
                       className="form-control form-control-sm mb-1"
-                      placeholder="Caption (optional)"
-                      aria-label={`Caption for image ${i + 1}`}
+                      placeholder="Keterangan (opsional)"
+                      aria-label={`Keterangan gambar ${i + 1}`}
                       maxLength={160}
                       value={item.caption}
                       onChange={(e) => onChange(items.map((x) => (x.mediaId === item.mediaId ? { ...x, caption: e.target.value } : x)))}
                     />
                     <div className="d-flex justify-content-between align-items-center">
                       <button type="button" className={`btn btn-sm ${isCover ? "btn-primary" : "btn-outline-secondary"}`} aria-pressed={isCover} onClick={() => onCoverChange(item.mediaId)}>
-                        <FiStar className="me-1" aria-hidden />{isCover ? "Cover" : "Set cover"}
+                        <FiStar className="me-1" aria-hidden />{isCover ? "Sampul" : "Jadikan sampul"}
                       </button>
                       <span className="text-nowrap">
-                        <button type="button" className="btn btn-sm border-0 p-1" aria-label="Move earlier" disabled={i === 0} onClick={() => move(i, -1)}><FiArrowLeft /></button>
-                        <button type="button" className="btn btn-sm border-0 p-1" aria-label="Move later" disabled={i === items.length - 1} onClick={() => move(i, 1)}><FiArrowRight /></button>
-                        <button type="button" className="btn btn-sm border-0 p-1 text-danger" aria-label="Remove image" onClick={() => remove(item.mediaId)}><FiTrash2 /></button>
+                        <button type="button" className="btn btn-sm border-0 p-1" aria-label="Pindah ke depan" disabled={i === 0} onClick={() => move(i, -1)}><FiArrowLeft /></button>
+                        <button type="button" className="btn btn-sm border-0 p-1" aria-label="Pindah ke belakang" disabled={i === items.length - 1} onClick={() => move(i, 1)}><FiArrowRight /></button>
+                        <button type="button" className="btn btn-sm border-0 p-1 text-danger" aria-label="Hapus gambar" onClick={() => remove(item.mediaId)}><FiTrash2 /></button>
                       </span>
                     </div>
                   </div>
@@ -82,9 +82,9 @@ export default function GalleryEditor({
           })}
         </div>
       )}
-      <UploadDropzone purpose="library" accept="image" compact label="Upload images" onUploaded={(m) => m.url && add(m.id, m.url)} />
+      <UploadDropzone purpose="library" accept="image" compact label="Unggah gambar" onUploaded={(m) => m.url && add(m.id, m.url)} />
       <button type="button" className="btn btn-sm btn-link px-0 mt-1 d-inline-flex align-items-center gap-1" onClick={() => setPicking(true)}>
-        <FiImage aria-hidden /> Choose from media library
+        <FiImage aria-hidden /> Pilih dari pustaka media
       </button>
       {picking && (
         <MediaPickerDialog

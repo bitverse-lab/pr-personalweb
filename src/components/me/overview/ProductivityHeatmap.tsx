@@ -66,7 +66,7 @@ export default function ProductivityHeatmap({ activity, today }: { activity: Act
                 day ? (
                   <div
                     key={day.date}
-                    title={`${day.date}: ${day.count} task${day.count === 1 ? "" : "s"} completed`}
+                    title={`${day.date}: ${day.count} tugas selesai`}
                     style={{
                       width: 12,
                       height: 12,
@@ -85,28 +85,28 @@ export default function ProductivityHeatmap({ activity, today }: { activity: Act
 
       <div className="d-flex align-items-center justify-content-between mt-2">
         <div className="d-flex align-items-center gap-1">
-          <span className="text-muted small me-1">Less</span>
+          <span className="text-muted small me-1">Sedikit</span>
           {HEAT_STEPS.map((color) => (
             <div key={color} style={{ width: 10, height: 10, borderRadius: 2, background: color }} />
           ))}
-          <span className="text-muted small ms-1">More</span>
+          <span className="text-muted small ms-1">Lainnya</span>
         </div>
         <button type="button" className="btn btn-link btn-sm p-0" onClick={() => setShowTable((v) => !v)}>
-          {showTable ? "Hide list" : "View as list"}
+          {showTable ? "Sembunyikan daftar" : "Lihat sebagai daftar"}
         </button>
       </div>
 
       {showTable && (
         <div className="mt-2" style={{ maxHeight: 160, overflowY: "auto" }}>
           {activeDays.length === 0 ? (
-            <p className="text-muted small mb-0">No completions in the last 90 days.</p>
+            <p className="text-muted small mb-0">Tidak ada tugas selesai dalam 90 hari terakhir.</p>
           ) : (
             <div className="table-responsive">
             <table className="table table-sm mb-0">
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Tasks completed</th>
+                  <th>Tanggal</th>
+                  <th>Tugas selesai</th>
                 </tr>
               </thead>
               <tbody>

@@ -19,7 +19,7 @@ interface EventRow {
 }
 
 export function toEventPreview(event: EventRow): EventPreview {
-  const timeLabel = event.allDay ? "All day" : relativeStart(event.startAt, event.endAt, new Date());
+  const timeLabel = event.allDay ? "Seharian" : relativeStart(event.startAt, event.endAt, new Date());
   return { id: event.id, title: event.title, timeLabel, colorHex: eventColorHex(event.color) };
 }
 

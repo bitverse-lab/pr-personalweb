@@ -21,16 +21,16 @@ const initials = (name: string) =>
 // "just now", "3 h ago", "yesterday", "5 days ago", then the date; the exact time is in the tooltip.
 function ago(iso: string) {
   const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  if (minutes < 60 * 24) return `${Math.round(minutes / 60)} h ago`;
+  if (minutes < 1) return "baru saja";
+  if (minutes < 60) return `${minutes} menit lalu`;
+  if (minutes < 60 * 24) return `${Math.round(minutes / 60)} jam lalu`;
   const days = Math.round(minutes / (60 * 24));
-  if (days === 1) return "yesterday";
-  if (days < 7) return `${days} days ago`;
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (days === 1) return "kemarin";
+  if (days < 7) return `${days} hari lalu`;
+  return new Date(iso).toLocaleDateString("id-ID", { month: "short", day: "numeric" });
 }
 
-const fmt = (iso: string) => new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+const fmt = (iso: string) => new Date(iso).toLocaleString("id-ID", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 const PAGE_SIZE = 25;
 
 export default function InboxList({ messages }: { messages: InboxMessage[] }) {
@@ -72,14 +72,14 @@ export default function InboxList({ messages }: { messages: InboxMessage[] }) {
       setTarget(null);
       if (!r.ok) return toast.error(r.error);
       const snap = r.data;
-      toast.success("Message deleted", {
-        action: { label: "Undo", onClick: () => void restoreMessage({ name: snap.name, email: snap.email, subject: snap.subject, message: snap.message, createdAt: snap.createdAt, readAt: snap.readAt }).then((x) => (x.ok ? toast.success("Message restored") : toast.error(x.error))) },
+      toast.success("Pesan dihapus", {
+        action: { label: "Urungkan", onClick: () => void restoreMessage({ name: snap.name, email: snap.email, subject: snap.subject, message: snap.message, createdAt: snap.createdAt, readAt: snap.readAt }).then((x) => (x.ok ? toast.success("Pesan dipulihkan") : toast.error(x.error))) },
       });
     });
   };
 
   if (messages.length === 0) {
-    return <EmptyState icon={FiInbox} title="No messages yet" description="Messages sent through your public contact form will show up here." />;
+    return <EmptyState icon={FiInbox} title="Belum ada pesan" description="Pesan yang dikirim lewat formulir kontak publik akan muncul di sini." />;
   }
 
   return (
@@ -89,8 +89,8 @@ export default function InboxList({ messages }: { messages: InboxMessage[] }) {
         <input
           type="search"
           className="form-control form-control-sm ps-5"
-          placeholder="Search name, email or message"
-          aria-label="Search messages"
+          placeholder="Cari nama, email, atau pesan"
+          aria-label="Cari pesan"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -100,16 +100,16 @@ export default function InboxList({ messages }: { messages: InboxMessage[] }) {
       </div>
       {needle && (
         <p className="text-muted small mb-0" role="status">
-          {shown.length} of {messages.length} {messages.length === 1 ? "message" : "messages"} match “{query.trim()}”
+          {shown.length} dari {messages.length} pesan cocok dengan “{query.trim()}”
         </p>
       )}
 
       {shown.length === 0 ? (
         <EmptyState
           icon={FiSearch}
-          title="No messages match your search"
-          description="Try a shorter search, or a different word from the sender's name or message."
-          actionLabel="Clear search"
+          title="Tidak ada pesan yang cocok"
+          description="Coba kata kunci lebih pendek, atau kata lain dari nama atau pesan pengirim."
+          actionLabel="Hapus pencarian"
           onAction={() => setQuery("")}
         />
       ) : (
@@ -127,12 +127,12 @@ export default function InboxList({ messages }: { messages: InboxMessage[] }) {
                 <span className="flex-grow-1 min-w-0">
                   <span className="d-flex flex-wrap gap-2 align-items-baseline">
                     <strong className={unread ? "" : "fw-normal"}>{m.name}</strong>
-                    {unread && <span className="badge bg-primary">New</span>}
+                    {unread && <span className="badge bg-primary">Baru</span>}
                     <span className="text-muted small" title={fmt(m.createdAt)}>
                       {ago(m.createdAt)}
                     </span>
                   </span>
-                  <span className={`d-block ${isOpen ? "" : "text-truncate"} ${unread ? "fw-semibold" : ""}`}>{m.subject || "(no subject)"}</span>
+                  <span className={`d-block ${isOpen ? "" : "text-truncate"} ${unread ? "fw-semibold" : ""}`}>{m.subject || "(tanpa subjek)"}</span>
                   {!isOpen && <span className="d-block text-muted small text-truncate">{m.message}</span>}
                 </span>
               </button>
@@ -144,14 +144,14 @@ export default function InboxList({ messages }: { messages: InboxMessage[] }) {
                   </p>
                   <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{m.message}</p>
                   <div className="d-flex flex-wrap gap-2">
-                    <a className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject || "your message"}`)}`}>
-                      <FiCornerUpLeft aria-hidden /> Reply
+                    <a className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject || "pesanmu"}`)}`}>
+                      <FiCornerUpLeft aria-hidden /> Balas
                     </a>
                     <button type="button" className="btn btn-sm btn-outline-secondary" disabled={isPending} onClick={() => toggleRead(m, !!unread)}>
-                      Mark as {unread ? "read" : "unread"}
+                      Tandai {unread ? "sudah dibaca" : "belum dibaca"}
                     </button>
                     <button type="button" className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1" onClick={() => setTarget(m)}>
-                      <FiTrash2 aria-hidden /> Delete
+                      <FiTrash2 aria-hidden /> Hapus
                     </button>
                   </div>
                 </div>
@@ -167,10 +167,10 @@ export default function InboxList({ messages }: { messages: InboxMessage[] }) {
         start={pageData.start}
         end={pageData.end}
         total={pageData.total}
-        itemLabel={pageData.total === 1 ? "message" : "messages"}
+        itemLabel="pesan"
         onPageChange={setPage}
       />
-      {target && <ConfirmDialog title="Delete message?" message={`The message from ${target.name} will be deleted. You can undo right after.`} isPending={isPending} onConfirm={confirmDelete} onCancel={() => setTarget(null)} />}
+      {target && <ConfirmDialog title="Hapus pesan?" message={`Pesan dari ${target.name} akan dihapus. Kamu bisa mengurungkannya sesaat setelahnya.`} isPending={isPending} onConfirm={confirmDelete} onCancel={() => setTarget(null)} />}
     </>
   );
 }

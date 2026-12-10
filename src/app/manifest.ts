@@ -15,9 +15,9 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     theme_color: "#2a52c3",
     // Long-press shortcuts on the installed app icon. /me redirects visitors to sign-in, so they are harmless.
     shortcuts: [
-      { name: "Tasks", url: "/me/tasks" },
-      { name: "Calendar", url: "/me/calendar" },
-      { name: "Health", url: "/me/health" },
+      { name: "Tugas", url: "/me/tasks" },
+      { name: "Kalender", url: "/me/calendar" },
+      { name: "Kesehatan", url: "/me/health" },
     ],
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

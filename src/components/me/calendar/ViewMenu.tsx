@@ -28,7 +28,7 @@ export default function ViewMenu({
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
-  const current = options.find((o) => o.value === view)?.label ?? "View";
+  const current = options.find((o) => o.value === view)?.label ?? "Tampilan";
 
   useEffect(() => {
     if (!open) return;
@@ -72,7 +72,7 @@ export default function ViewMenu({
         {current} <FiChevronDown aria-hidden />
       </button>
       {open && (
-        <div className="cal-menu" role="menu" id={menuId} aria-label="View" tabIndex={-1} onKeyDown={onMenuKey}>
+        <div className="cal-menu" role="menu" id={menuId} aria-label="Tampilan" tabIndex={-1} onKeyDown={onMenuKey}>
           {options.map((o) => (
             <button
               key={o.value}

@@ -24,7 +24,7 @@ export default function WeeklyBarChart({
   height?: number;
 }) {
   return (
-    <div style={{ width: "100%", height }} role="img" aria-label={`${label} per week`}>
+    <div style={{ width: "100%", height }} role="img" aria-label={`${label} per minggu`}>
       <ResponsiveContainer>
         <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid stroke={chart.grid} vertical={false} />
@@ -32,8 +32,8 @@ export default function WeeklyBarChart({
           <YAxis allowDecimals={false} tickFormatter={compact} tick={{ fontSize: 11, fill: chart.muted }} axisLine={false} tickLine={false} width={44} />
           <Tooltip
             cursor={{ fill: "rgba(42,120,214,0.08)" }}
-            labelFormatter={(d) => `Week of ${fmtDate(String(d), { month: "short", day: "numeric" })}`}
-            formatter={(v) => [`${Number(v).toLocaleString("en-US")} ${unit}`, label]}
+            labelFormatter={(d) => `Minggu ${fmtDate(String(d), { month: "short", day: "numeric" })}`}
+            formatter={(v) => [`${Number(v).toLocaleString("id-ID")} ${unit}`, label]}
           />
           {target ? <ReferenceLine y={target} stroke={chart.muted} strokeDasharray="5 4" label={{ value: `Target ${target}`, position: "insideTopRight", fontSize: 11, fill: chart.muted }} /> : null}
           <Bar dataKey={dataKey} radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false}>

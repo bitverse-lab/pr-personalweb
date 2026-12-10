@@ -15,7 +15,7 @@ export default function SubtaskProgress({ subtasks }: { subtasks: { done: boolea
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label="Checklist progress"
+        aria-label="Progres checklist"
       >
         <div className="progress-bar bg-primary" style={{ width: `${percent}%` }} />
       </div>

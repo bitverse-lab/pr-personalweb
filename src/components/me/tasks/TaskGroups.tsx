@@ -69,7 +69,7 @@ export default function TaskGroups({
                 </div>
               ) : (
                 <button type="button" className="task-add-btn" onClick={() => setAdding(group.key)}>
-                  <FiPlus aria-hidden /> Add task<span className="visually-hidden"> to {group.label}</span>
+                  <FiPlus aria-hidden /> Tambah tugas<span className="visually-hidden"> ke {group.label}</span>
                 </button>
               ))}
           </section>

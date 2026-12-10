@@ -12,7 +12,7 @@ export default function NewApplicationButton({ companies }: { companies: string[
   return (
     <>
       <button type="button" className="btn btn-primary btn-sm d-inline-flex align-items-center gap-1" onClick={() => setOpen(true)}>
-        <FiPlus /> New application
+        <FiPlus /> Lamaran baru
       </button>
       {open && (
         <ApplicationFormDialog

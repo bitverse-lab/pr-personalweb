@@ -40,11 +40,11 @@ describe("responseRate", () => {
 });
 
 describe("labels", () => {
-  it.each([[0, "today"], [5, "5d"], [21, "3w"], [90, "3mo"]])("%i days reads %s", (d, label) => expect(shortAge(d)).toBe(label));
+  it.each([[0, "hari ini"], [5, "5 hr"], [21, "3 mgg"], [90, "3 bln"]])("%i days reads %s", (d, label) => expect(shortAge(d)).toBe(label));
   it("says when an interview is", () => {
-    expect(untilLabel(new Date(now.getTime() + 45 * 60000), now)).toBe("in 45 min");
-    expect(untilLabel(new Date(2026, 10, 11, 10), now)).toBe("tomorrow");
-    expect(untilLabel(new Date(2026, 10, 14, 10), now)).toBe("in 4 days");
-    expect(untilLabel(new Date(2026, 10, 30, 10), now)).toBe("Nov 30");
+    expect(untilLabel(new Date(now.getTime() + 45 * 60000), now)).toBe("dalam 45 menit");
+    expect(untilLabel(new Date(2026, 10, 11, 10), now)).toBe("besok");
+    expect(untilLabel(new Date(2026, 10, 14, 10), now)).toBe("dalam 4 hari");
+    expect(untilLabel(new Date(2026, 10, 30, 10), now)).toBe("30 Nov");
   });
 });

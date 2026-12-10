@@ -41,28 +41,28 @@ function UrlDialog({ kind, initial, onSubmit, onClose }: { kind: "link" | "image
   };
 
   return (
-    <DialogShell title={kind === "link" ? "Insert link" : "Insert image"} onClose={onClose}>
+    <DialogShell title={kind === "link" ? "Sisipkan link" : "Sisipkan gambar"} onClose={onClose}>
       {kind === "image" && (
-        <div className="btn-group btn-group-sm w-100 mb-3" role="group" aria-label="Image source">
-          <button type="button" className={`btn ${tab === "upload" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setTab("upload")}>Upload</button>
-          <button type="button" className={`btn ${tab === "url" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setTab("url")}>From URL</button>
+        <div className="btn-group btn-group-sm w-100 mb-3" role="group" aria-label="Sumber gambar">
+          <button type="button" className={`btn ${tab === "upload" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setTab("upload")}>Unggah</button>
+          <button type="button" className={`btn ${tab === "url" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setTab("url")}>Dari URL</button>
         </div>
       )}
       {showUpload ? (
         <>
           <UploadDropzone purpose="editor" accept="image" onUploaded={(m) => m.url && onSubmit(m.url)} />
           <div className="d-flex justify-content-end mt-3">
-            <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose}>Cancel</button>
+            <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose}>Batal</button>
           </div>
         </>
       ) : (
         <form onSubmit={submit}>
           {error && <div className="alert alert-danger py-2 small">{error}</div>}
-          <label className="form-label small mb-1" htmlFor="url-input">{kind === "link" ? "URL (leave empty to remove the link)" : "Image URL"}</label>
+          <label className="form-label small mb-1" htmlFor="url-input">{kind === "link" ? "URL (kosongkan untuk menghapus link)" : "URL gambar"}</label>
           <input id="url-input" className="form-control mb-3" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" autoFocus />
           <div className="d-flex justify-content-end gap-2">
-            <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose}>Cancel</button>
-            <button type="submit" className="btn btn-primary btn-sm">Apply</button>
+            <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose}>Batal</button>
+            <button type="submit" className="btn btn-primary btn-sm">Terapkan</button>
           </div>
         </form>
       )}
@@ -90,26 +90,26 @@ function ToolButton({ label, active, disabled, onClick, children }: { label: str
 function Toolbar({ editor, openDialog }: { editor: Editor; openDialog: (k: Exclude<DialogKind, null>) => void }) {
   const chain = () => editor.chain().focus();
   return (
-    <div className="rich-toolbar d-flex flex-wrap align-items-center gap-1 p-2 border-bottom" role="toolbar" aria-label="Formatting">
-      <ToolButton label="Heading" active={editor.isActive("heading", { level: 2 })} onClick={() => chain().toggleHeading({ level: 2 }).run()}><strong>H2</strong></ToolButton>
-      <ToolButton label="Subheading" active={editor.isActive("heading", { level: 3 })} onClick={() => chain().toggleHeading({ level: 3 }).run()}><strong>H3</strong></ToolButton>
+    <div className="rich-toolbar d-flex flex-wrap align-items-center gap-1 p-2 border-bottom" role="toolbar" aria-label="Format">
+      <ToolButton label="Judul" active={editor.isActive("heading", { level: 2 })} onClick={() => chain().toggleHeading({ level: 2 }).run()}><strong>H2</strong></ToolButton>
+      <ToolButton label="Subjudul" active={editor.isActive("heading", { level: 3 })} onClick={() => chain().toggleHeading({ level: 3 }).run()}><strong>H3</strong></ToolButton>
       <span className="vr mx-1" />
-      <ToolButton label="Bold" active={editor.isActive("bold")} onClick={() => chain().toggleBold().run()}><FiBold /></ToolButton>
-      <ToolButton label="Italic" active={editor.isActive("italic")} onClick={() => chain().toggleItalic().run()}><FiItalic /></ToolButton>
-      <ToolButton label="Strikethrough" active={editor.isActive("strike")} onClick={() => chain().toggleStrike().run()}><s>S</s></ToolButton>
-      <ToolButton label="Inline code" active={editor.isActive("code")} onClick={() => chain().toggleCode().run()}><FiCode /></ToolButton>
+      <ToolButton label="Tebal" active={editor.isActive("bold")} onClick={() => chain().toggleBold().run()}><FiBold /></ToolButton>
+      <ToolButton label="Miring" active={editor.isActive("italic")} onClick={() => chain().toggleItalic().run()}><FiItalic /></ToolButton>
+      <ToolButton label="Coret" active={editor.isActive("strike")} onClick={() => chain().toggleStrike().run()}><s>S</s></ToolButton>
+      <ToolButton label="Kode inline" active={editor.isActive("code")} onClick={() => chain().toggleCode().run()}><FiCode /></ToolButton>
       <span className="vr mx-1" />
-      <ToolButton label="Bulleted list" active={editor.isActive("bulletList")} onClick={() => chain().toggleBulletList().run()}><FiList /></ToolButton>
-      <ToolButton label="Numbered list" active={editor.isActive("orderedList")} onClick={() => chain().toggleOrderedList().run()}><span className="fw-semibold">1.</span></ToolButton>
-      <ToolButton label="Quote" active={editor.isActive("blockquote")} onClick={() => chain().toggleBlockquote().run()}><span className="fw-bold">“</span></ToolButton>
-      <ToolButton label="Code block" active={editor.isActive("codeBlock")} onClick={() => chain().toggleCodeBlock().run()}><span className="fw-semibold">{"{ }"}</span></ToolButton>
-      <ToolButton label="Divider" onClick={() => chain().setHorizontalRule().run()}><FiMinus /></ToolButton>
+      <ToolButton label="Daftar berpoin" active={editor.isActive("bulletList")} onClick={() => chain().toggleBulletList().run()}><FiList /></ToolButton>
+      <ToolButton label="Daftar bernomor" active={editor.isActive("orderedList")} onClick={() => chain().toggleOrderedList().run()}><span className="fw-semibold">1.</span></ToolButton>
+      <ToolButton label="Kutipan" active={editor.isActive("blockquote")} onClick={() => chain().toggleBlockquote().run()}><span className="fw-bold">“</span></ToolButton>
+      <ToolButton label="Blok kode" active={editor.isActive("codeBlock")} onClick={() => chain().toggleCodeBlock().run()}><span className="fw-semibold">{"{ }"}</span></ToolButton>
+      <ToolButton label="Pemisah" onClick={() => chain().setHorizontalRule().run()}><FiMinus /></ToolButton>
       <span className="vr mx-1" />
       <ToolButton label="Link (Ctrl+K)" active={editor.isActive("link")} onClick={() => openDialog("link")}><FiLink /></ToolButton>
-      <ToolButton label="Image" onClick={() => openDialog("image")}><FiImage /></ToolButton>
+      <ToolButton label="Gambar" onClick={() => openDialog("image")}><FiImage /></ToolButton>
       <span className="vr mx-1" />
-      <ToolButton label="Undo" disabled={!editor.can().undo()} onClick={() => chain().undo().run()}><FiRotateCcw /></ToolButton>
-      <ToolButton label="Redo" disabled={!editor.can().redo()} onClick={() => chain().redo().run()}><FiRotateCw /></ToolButton>
+      <ToolButton label="Urungkan" disabled={!editor.can().undo()} onClick={() => chain().undo().run()}><FiRotateCcw /></ToolButton>
+      <ToolButton label="Ulangi" disabled={!editor.can().redo()} onClick={() => chain().redo().run()}><FiRotateCw /></ToolButton>
     </div>
   );
 }
@@ -118,7 +118,7 @@ export default function RichEditor({
   initial,
   onChange,
   onReady,
-  placeholder = "Start writing…",
+  placeholder = "Mulai menulis…",
   minHeight = 320,
 }: {
   initial: RichDoc;
@@ -144,7 +144,7 @@ export default function RichEditor({
         const ed = editorRef.current;
         // The reason (too large, wrong type, storage not set up) shows under the toolbar.
         if (!media?.url || !ed) {
-          toast.error(`Could not add ${file.name || "the image"}`);
+          toast.error(`Tidak bisa menambahkan ${file.name || "gambar"}`);
           continue;
         }
         const node = { type: "image", attrs: { src: media.url, alt: "" } };
@@ -221,13 +221,13 @@ export default function RichEditor({
       <Toolbar editor={editor} openDialog={setDialog} />
       {uploading && (
         <div className="rich-uploading small text-muted px-3 py-1" role="status">
-          Uploading image… {progress}%
+          Mengunggah gambar… {progress}%
         </div>
       )}
       {uploadError && !uploading && (
         <div className="alert alert-danger small py-1 px-3 mb-0 rounded-0 d-flex justify-content-between align-items-center" role="alert">
           {uploadError}
-          <button type="button" className="btn-close btn-sm" aria-label="Dismiss" onClick={clearError} />
+          <button type="button" className="btn-close btn-sm" aria-label="Tutup" onClick={clearError} />
         </div>
       )}
       <div role="presentation" className="p-3" style={{ minHeight }} onClick={() => editor.chain().focus().run()}>

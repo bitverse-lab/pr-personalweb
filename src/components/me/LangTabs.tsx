@@ -9,15 +9,15 @@ export type EditLang = "en" | "id";
 export default function LangTabs({ value, onChange, done, total }: { value: EditLang; onChange: (l: EditLang) => void; done: number; total: number }) {
   return (
     <div className="mb-3">
-      <div className="btn-group btn-group-sm" role="group" aria-label="Language of the fields below">
+      <div className="btn-group btn-group-sm" role="group" aria-label="Bahasa kolom di bawah">
         <button type="button" className={`btn ${value === "en" ? "btn-primary" : "btn-outline-primary"}`} aria-pressed={value === "en"} onClick={() => onChange("en")}>
-          English
+          Inggris
         </button>
         <button type="button" className={`btn ${value === "id" ? "btn-primary" : "btn-outline-primary"}`} aria-pressed={value === "id"} onClick={() => onChange("id")}>
-          Bahasa Indonesia <span className="ms-1 opacity-75">{done}/{total}</span>
+          Indonesia <span className="ms-1 opacity-75">{done}/{total}</span>
         </button>
       </div>
-      {value === "id" && <p className="form-text mb-0 mt-2">Shown on the Indonesian pages (/id). A field left empty shows the English there.</p>}
+      {value === "id" && <p className="form-text mb-0 mt-2">Tampil di halaman bahasa Indonesia (/id). Kolom yang kosong akan menampilkan versi Inggris.</p>}
     </div>
   );
 }

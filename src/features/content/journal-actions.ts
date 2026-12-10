@@ -9,7 +9,7 @@ import { todayInUserTz } from "@/lib/timezone";
 import { journalDaySchema, journalFiltersSchema, journalIdSchema, journalNoteSchema, restoreJournalSchema, saveJournalSchema } from "./schema";
 import type { ActionResult } from "@/types/action-result";
 
-const invalid = (e: { issues: { message: string }[] }) => ({ ok: false as const, error: e.issues[0]?.message ?? "Invalid input" });
+const invalid = (e: { issues: { message: string }[] }) => ({ ok: false as const, error: e.issues[0]?.message ?? "Input tidak valid" });
 
 function revalidateJournal() {
   revalidatePath("/me/journal");
@@ -55,9 +55,9 @@ export async function saveJournalEntry(input: unknown): Promise<ActionResult<{ u
 export async function deleteJournalEntry(id: string) {
   const userId = await requireUserId();
   const parsed = journalIdSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false as const, error: "Invalid entry" };
+  if (!parsed.success) return { ok: false as const, error: "Catatan tidak valid" };
   const found = await journalService.entry(userId, parsed.data.id);
-  if (!found) return { ok: false as const, error: "Entry not found" };
+  if (!found) return { ok: false as const, error: "Catatan tidak ditemukan" };
   await journalRepository.delete(userId, parsed.data.id);
   revalidateJournal();
   const { entry } = found;
@@ -70,7 +70,7 @@ export async function restoreJournalEntry(input: unknown): Promise<ActionResult<
   if (!parsed.success) return invalid(parsed.error);
   const { date, ...rest } = parsed.data;
   const row = await journalService.restore(userId, date, rest);
-  if (!row) return { ok: false, error: "Could not restore the entry" };
+  if (!row) return { ok: false, error: "Tidak bisa memulihkan catatan" };
   revalidateJournal();
   return { ok: true, data: { id: row.id } };
 }

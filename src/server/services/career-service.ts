@@ -11,13 +11,13 @@ import type {
 } from "@/features/career/schema";
 
 const STATUS_LABEL: Record<ApplicationStatus, string> = {
-  wishlist: "Wishlist",
-  applied: "Applied",
-  screening: "Screening",
-  interview: "Interview",
-  offer: "Offer",
-  rejected: "Rejected",
-  withdrawn: "Withdrawn",
+  wishlist: "Incaran",
+  applied: "Dilamar",
+  screening: "Seleksi",
+  interview: "Wawancara",
+  offer: "Tawaran",
+  rejected: "Ditolak",
+  withdrawn: "Mundur",
 };
 
 const blankToNull = (value: string | undefined) => (value === undefined ? undefined : value.trim() || null);
@@ -76,8 +76,8 @@ export const careerService = {
         userId,
         application.id,
         "created",
-        `Added to ${STATUS_LABEL[input.status]}`,
-        `${input.roleTitle} at ${company.name}`
+        `Ditambahkan ke ${STATUS_LABEL[input.status]}`,
+        `${input.roleTitle} pukul ${company.name}`
       );
       return application;
     });
@@ -121,8 +121,8 @@ export const careerService = {
         userId,
         id,
         "status_changed",
-        `Moved to ${STATUS_LABEL[status]}`,
-        `From ${STATUS_LABEL[current.status]}`
+        `Dipindah ke ${STATUS_LABEL[status]}`,
+        `Dari ${STATUS_LABEL[current.status]}`
       );
       return updated;
     });
@@ -135,7 +135,7 @@ export const careerService = {
   async addNote(userId: string, applicationId: string, body: string) {
     const application = await repo.findApplicationById(userId, applicationId);
     if (!application) return null;
-    await repo.insertTimeline(db, userId, applicationId, "note", "Note", body);
+    await repo.insertTimeline(db, userId, applicationId, "note", "Catatan", body);
     return application;
   },
 
@@ -151,7 +151,7 @@ export const careerService = {
         phone: input.phone || undefined,
         linkedin: input.linkedin || undefined,
       });
-      await repo.insertTimeline(tx, userId, input.applicationId, "contact_added", `Added contact: ${contact.name}`, contact.role);
+      await repo.insertTimeline(tx, userId, input.applicationId, "contact_added", `Kontak ditambahkan: ${contact.name}`, contact.role);
       return contact;
     });
   },
@@ -169,7 +169,7 @@ export const careerService = {
       const startAt = new Date(input.start);
       const endAt = new Date(input.end);
       const event = await repo.insertCalendarEvent(tx, userId, {
-        title: `Interview: ${application.companyName} — ${application.roleTitle}`,
+        title: `Wawancara: ${application.companyName} — ${application.roleTitle}`,
         description: input.notes || null,
         location: input.locationOrLink || null,
         startAt,
@@ -190,7 +190,7 @@ export const careerService = {
         userId,
         input.applicationId,
         "interview_scheduled",
-        `${input.kind} interview scheduled`,
+        `Wawancara ${input.kind} dijadwalkan`,
         startAt.toISOString()
       );
       return interview;
@@ -232,7 +232,7 @@ export const careerService = {
       if (!current) return null;
       const updated = await repo.updateInterview(tx, userId, id, { status: "cancelled", calendarEventId: null });
       if (current.calendarEventId) await repo.deleteCalendarEvent(tx, userId, current.calendarEventId);
-      await repo.insertTimeline(tx, userId, current.applicationId, "interview_cancelled", `${current.kind} interview cancelled`);
+      await repo.insertTimeline(tx, userId, current.applicationId, "interview_cancelled", `Wawancara ${current.kind} dibatalkan`);
       return updated;
     });
   },
@@ -242,7 +242,7 @@ export const careerService = {
       const current = await repo.findInterview(userId, id, tx);
       if (!current) return null;
       const updated = await repo.updateInterview(tx, userId, id, { status: "completed" });
-      await repo.insertTimeline(tx, userId, current.applicationId, "interview_completed", `${current.kind} interview completed`);
+      await repo.insertTimeline(tx, userId, current.applicationId, "interview_completed", `Wawancara ${current.kind} selesai`);
       return updated;
     });
   },

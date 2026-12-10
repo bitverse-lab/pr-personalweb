@@ -76,7 +76,7 @@ export const nutritionService = {
         // explicit snapshot: quick add, or undo of a deleted item
         values = {
           foodId: input.foodId ?? null,
-          name: input.name ?? "Quick add",
+          name: input.name ?? "Tambah cepat",
           servings: input.servings,
           servingLabel: input.servingLabel ?? null,
           calories: input.calories,

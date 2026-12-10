@@ -24,12 +24,12 @@ export const applicationFiltersSchema = z.object({
 export type ApplicationFilters = z.infer<typeof applicationFiltersSchema>;
 
 export const createApplicationSchema = z.object({
-  companyName: z.string().trim().min(1, "Company is required").max(120),
-  roleTitle: z.string().trim().min(1, "Role is required").max(160),
+  companyName: z.string().trim().min(1, "Perusahaan wajib diisi").max(120),
+  roleTitle: z.string().trim().min(1, "Posisi wajib diisi").max(160),
   status: applicationStatusSchema.default("wishlist"),
   location: optionalText(120),
   workMode: workModeSchema.optional(),
-  jobUrl: z.union([z.literal(""), z.url("Enter a valid URL")]).optional(),
+  jobUrl: z.union([z.literal(""), z.url("Masukkan URL yang valid")]).optional(),
   salaryRange: optionalText(80),
   appliedAt: z.iso.date().optional(),
   notes: optionalText(4000),
@@ -44,7 +44,7 @@ export const updateApplicationSchema = z.object({
   roleTitle: z.string().trim().min(1).max(160).optional(),
   location: optionalText(120),
   workMode: workModeSchema.nullable().optional(),
-  jobUrl: z.union([z.literal(""), z.url("Enter a valid URL")]).optional(),
+  jobUrl: z.union([z.literal(""), z.url("Masukkan URL yang valid")]).optional(),
   salaryRange: optionalText(80),
   appliedAt: z.iso.date().nullable().optional(),
   notes: optionalText(4000),
@@ -58,14 +58,14 @@ export const idSchema = z.object({ id: z.string().uuid() });
 
 export const noteSchema = z.object({
   applicationId: z.string().uuid(),
-  body: z.string().trim().min(1, "Write something first").max(2000),
+  body: z.string().trim().min(1, "Tulis sesuatu dulu").max(2000),
 });
 
 export const contactSchema = z.object({
   applicationId: z.string().uuid(),
-  name: z.string().trim().min(1, "Name is required").max(120),
+  name: z.string().trim().min(1, "Nama wajib diisi").max(120),
   role: optionalText(120),
-  email: z.union([z.literal(""), z.email("Enter a valid email")]).optional(),
+  email: z.union([z.literal(""), z.email("Masukkan email yang valid")]).optional(),
   phone: optionalText(40),
   linkedin: optionalText(200),
 });
@@ -81,7 +81,7 @@ export const interviewSchema = z
     notes: optionalText(2000),
     contactId: z.string().uuid().nullable().optional(),
   })
-  .refine((v) => new Date(v.end) > new Date(v.start), { message: "End must be after start", path: ["end"] });
+  .refine((v) => new Date(v.end) > new Date(v.start), { message: "Selesai harus setelah mulai", path: ["end"] });
 export type InterviewInput = z.infer<typeof interviewSchema>;
 
 export const updateInterviewSchema = z
@@ -94,7 +94,7 @@ export const updateInterviewSchema = z
     notes: optionalText(2000),
     contactId: z.string().uuid().nullable().optional(),
   })
-  .refine((v) => new Date(v.end) > new Date(v.start), { message: "End must be after start", path: ["end"] });
+  .refine((v) => new Date(v.end) > new Date(v.start), { message: "Selesai harus setelah mulai", path: ["end"] });
 export type UpdateInterviewInput = z.infer<typeof updateInterviewSchema>;
 
 export const interviewRangeSchema = z.object({

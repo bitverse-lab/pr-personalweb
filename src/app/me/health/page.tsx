@@ -9,7 +9,7 @@ import { getHealthDashboard } from "@/features/health/dashboard-actions";
 import { weightTrend } from "@/features/health/calc";
 import { fmtDate, fmtDelta } from "@/features/health/format";
 
-const n = (v: number) => Math.round(v).toLocaleString("en-US");
+const n = (v: number) => Math.round(v).toLocaleString("id-ID");
 
 function TrendCard({ title, href, children }: { title: string; href: string; children: React.ReactNode }) {
   return (
@@ -19,7 +19,7 @@ function TrendCard({ title, href, children }: { title: string; href: string; chi
           <div className="d-flex justify-content-between align-items-center mb-2">
             <h3 className="health-card-h">{title}</h3>
             <Link href={href} className="small d-inline-flex align-items-center gap-1">
-              Details <FiArrowRight aria-hidden />
+              Detail <FiArrowRight aria-hidden />
             </Link>
           </div>
           {children}
@@ -42,19 +42,19 @@ export default async function HealthPage() {
     <>
       {!d.hasGoals && (
         <div className="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <span>Set your goals to see targets and progress rings on this page.</span>
+          <span>Atur target untuk melihat sasaran dan cincin progres di halaman ini.</span>
           <Link href="/me/health/goals" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1">
-            <FiTarget /> Set goals
+            <FiTarget /> Atur target
           </Link>
         </div>
       )}
       {workouts.active && (
         <div className="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
           <span>
-            <strong>{workouts.active.name}</strong> is in progress.
+            <strong>{workouts.active.name}</strong> sedang berjalan.
           </span>
           <Link href={`/me/health/workouts/${workouts.active.id}`} className="btn btn-sm btn-warning d-inline-flex align-items-center gap-1">
-            Resume <FiArrowRight />
+            Lanjutkan <FiArrowRight />
           </Link>
         </div>
       )}
@@ -62,34 +62,34 @@ export default async function HealthPage() {
       <section className="card rounded shadow-sm mb-4" aria-labelledby="today-h">
         <div className="card-body">
           <div className="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
-            <h2 id="today-h" className="health-today-h">Today</h2>
+            <h2 id="today-h" className="health-today-h">Hari ini</h2>
             <span className="text-muted small">{fmtDate(today, { weekday: "long", month: "long", day: "numeric" })}</span>
           </div>
           <TodayRings
             rings={[
               {
-                label: "Calories",
-                value: `${n(day.totals.calories)} kcal`,
-                of: remaining === null ? "no target set" : remaining >= 0 ? `${n(remaining)} left of ${n(t.calories!)}` : `${n(-remaining)} over ${n(t.calories!)}`,
+                label: "Kalori",
+                value: `${n(day.totals.calories)} kkal`,
+                of: remaining === null ? "target belum diatur" : remaining >= 0 ? `sisa ${n(remaining)} dari ${n(t.calories!)}` : `lebih ${n(-remaining)} dari ${n(t.calories!)}`,
                 progress: t.calories ? day.totals.calories / t.calories : null,
                 overIsBad: true,
               },
               {
                 label: "Protein",
                 value: `${n(day.totals.protein)} g`,
-                of: t.protein ? `of ${n(t.protein)} g` : "no target set",
+                of: t.protein ? `dari ${n(t.protein)} g` : "target belum diatur",
                 progress: t.protein ? day.totals.protein / t.protein : null,
               },
               {
-                label: "Water",
+                label: "Air",
                 value: `${n(day.waterMl)} ml`,
-                of: t.waterMl ? `of ${n(t.waterMl)} ml` : "no target set",
+                of: t.waterMl ? `dari ${n(t.waterMl)} ml` : "target belum diatur",
                 progress: t.waterMl ? day.waterMl / t.waterMl : null,
               },
               {
-                label: "Workouts",
-                value: `${workouts.week.count} this week`,
-                of: workouts.week.target ? `of ${workouts.week.target} · ${workouts.streak}-day streak` : `${workouts.streak}-day streak`,
+                label: "Latihan",
+                value: `${workouts.week.count} minggu ini`,
+                of: workouts.week.target ? `dari ${workouts.week.target} · streak ${workouts.streak} hari` : `streak ${workouts.streak} hari`,
                 progress: workouts.week.target ? workouts.week.count / workouts.week.target : null,
               },
             ]}
@@ -98,33 +98,33 @@ export default async function HealthPage() {
         </div>
       </section>
 
-      <h2 className="health-section-h">Trends</h2>
+      <h2 className="health-section-h">Tren</h2>
       <div className="row g-3">
-        <TrendCard title="Weight" href="/me/health/weight">
+        <TrendCard title="Berat badan" href="/me/health/weight">
           {trend ? (
             <>
               <p className="health-trend-line">
-                <strong>{trend.trendKg} kg</strong> trend
-                {trend.ratePerWeek !== null && <span> · {fmtDelta(trend.ratePerWeek)} / week</span>}
+                <strong>{trend.trendKg} kg</strong> tren
+                {trend.ratePerWeek !== null && <span> · {fmtDelta(trend.ratePerWeek)} / minggu</span>}
               </p>
               <WeightChart data={weight.chart} targetKg={weight.target?.weightKg ?? null} height={190} compact />
             </>
           ) : (
-            <Empty>Log your weight to see the trend.</Empty>
+            <Empty>Catat berat badanmu untuk melihat trennya.</Empty>
           )}
         </TrendCard>
-        <TrendCard title="Calories · 14 days" href="/me/health/nutrition">
+        <TrendCard title="Kalori · 14 hari" href="/me/health/nutrition">
           {day.history.some((h) => h.calories > 0) ? (
             <CalorieHistoryChart data={day.history} target={t.calories} />
           ) : (
-            <Empty>Log a meal to see your daily calories.</Empty>
+            <Empty>Catat makanan untuk melihat kalori harianmu.</Empty>
           )}
         </TrendCard>
-        <TrendCard title="Workouts per week" href="/me/health/workouts">
+        <TrendCard title="Latihan per minggu" href="/me/health/workouts">
           {weekly.some((w) => w.count > 0) ? (
-            <WeeklyBarChart data={weekly} dataKey="count" label="Workouts" unit="workouts" target={workouts.week.target} />
+            <WeeklyBarChart data={weekly} dataKey="count" label="Latihan" unit="workouts" target={workouts.week.target} />
           ) : (
-            <Empty>Finish a workout to see your weekly rhythm.</Empty>
+            <Empty>Selesaikan satu latihan untuk melihat ritme mingguanmu.</Empty>
           )}
         </TrendCard>
       </div>

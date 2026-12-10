@@ -24,21 +24,21 @@ export default function PaginationControls({
   return (
     <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mt-3">
       <span className="text-muted small" aria-live="polite">
-        Showing {start}–{end} of {total} {itemLabel}
+        Menampilkan {start}–{end} dari {total} {itemLabel}
       </span>
-      <nav aria-label={`${itemLabel} pages`}>
+      <nav aria-label={`${itemLabel} halaman`}>
         <ul className="pagination pagination-sm mb-0">
           <li className={`page-item ${page === 1 ? "disabled" : ""}`}>
             <button type="button" className="page-link" disabled={page === 1} onClick={() => onPageChange(page - 1)}>
-              Previous
+              Sebelumnya
             </button>
           </li>
           <li className="page-item disabled" aria-current="page">
-            <span className="page-link">Page {page} of {pageCount}</span>
+            <span className="page-link">Halaman {page} dari {pageCount}</span>
           </li>
           <li className={`page-item ${page === pageCount ? "disabled" : ""}`}>
             <button type="button" className="page-link" disabled={page === pageCount} onClick={() => onPageChange(page + 1)}>
-              Next
+              Berikutnya
             </button>
           </li>
         </ul>

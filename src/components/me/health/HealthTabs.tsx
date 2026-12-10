@@ -4,18 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
-  { href: "/me/health", label: "Overview", exact: true },
-  { href: "/me/health/weight", label: "Weight" },
-  { href: "/me/health/nutrition", label: "Nutrition" },
-  { href: "/me/health/workouts", label: "Workouts" },
-  { href: "/me/health/body", label: "Body" },
-  { href: "/me/health/goals", label: "Goals" },
+  { href: "/me/health", label: "Ringkasan", exact: true },
+  { href: "/me/health/weight", label: "Berat badan" },
+  { href: "/me/health/nutrition", label: "Nutrisi" },
+  { href: "/me/health/workouts", label: "Latihan" },
+  { href: "/me/health/body", label: "Tubuh" },
+  { href: "/me/health/goals", label: "Target" },
 ];
 
 export default function HealthTabs() {
   const pathname = usePathname();
   return (
-    <nav className="nav nav-pills flex-nowrap overflow-auto mb-4 pb-1" aria-label="Health sections">
+    <nav className="nav nav-pills flex-nowrap overflow-auto mb-4 pb-1" aria-label="Bagian kesehatan">
       {TABS.map((tab) => {
         const active = tab.exact ? pathname === tab.href : pathname.startsWith(tab.href);
         return (

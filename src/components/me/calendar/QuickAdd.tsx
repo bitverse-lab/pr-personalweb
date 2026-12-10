@@ -69,32 +69,32 @@ export default function QuickAdd({
   };
 
   return (
-    <CalendarPopover at={at} label="Add event" onClose={onClose}>
+    <CalendarPopover at={at} label="Tambah acara" onClose={onClose}>
       <form onSubmit={submit}>
-        <label className="visually-hidden" htmlFor="quick-add-title">Event title</label>
+        <label className="visually-hidden" htmlFor="quick-add-title">Judul acara</label>
         <input
           id="quick-add-title"
           className="form-control mb-2"
-          placeholder="Add a title"
+          placeholder="Tambahkan judul"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           maxLength={200}
           autoComplete="off"
           data-autofocus
         />
-        <div className="cal-pop-kinds" role="radiogroup" aria-label="Add as">
+        <div className="cal-pop-kinds" role="radiogroup" aria-label="Tambah sebagai">
           {(["event", "task"] as const).map((k) => (
             <button key={k} type="button" role="radio" aria-checked={kind === k} className={`cal-pop-kind${kind === k ? " is-on" : ""}`} onClick={() => setKind(k)}>
-              {k === "event" ? "Event" : "Task"}
+              {k === "event" ? "Acara" : "Tugas"}
             </button>
           ))}
         </div>
         {kind === "task" ? (
-          <p className="cal-pop-when">Due {start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</p>
+          <p className="cal-pop-when">Tenggat {start.toLocaleDateString("id-ID", { weekday: "short", month: "short", day: "numeric" })}</p>
         ) : sameDay ? (
           <div className="cal-pop-times">
-            <span className="cal-pop-day">{start.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</span>
-            <label className="visually-hidden" htmlFor="quick-add-start">Starts</label>
+            <span className="cal-pop-day">{start.toLocaleDateString("id-ID", { weekday: "short", month: "short", day: "numeric" })}</span>
+            <label className="visually-hidden" htmlFor="quick-add-start">Mulai</label>
             <select id="quick-add-start" className="form-select form-select-sm" value={startMin} onChange={(e) => onSelectionChange(retime(selection, { start: Number(e.target.value) }))}>
               {/* Every quarter hour, the same steps as dragging on the grid. */}
               {Array.from({ length: 96 }, (_, i) => i * 15).map((m) => (
@@ -102,7 +102,7 @@ export default function QuickAdd({
               ))}
             </select>
             <span aria-hidden>–</span>
-            <label className="visually-hidden" htmlFor="quick-add-end">Ends</label>
+            <label className="visually-hidden" htmlFor="quick-add-end">Berakhir</label>
             <select id="quick-add-end" className="form-select form-select-sm" value={endMin} onChange={(e) => onSelectionChange(retime(selection, { end: Number(e.target.value) }))}>
               {Array.from({ length: 96 }, (_, i) => (i + 1) * 15)
                 .filter((m) => m > startMin)
@@ -126,9 +126,9 @@ export default function QuickAdd({
                 checked={selection.allDay}
                 onChange={(e) => onSelectionChange(retime(selection, { allDay: e.target.checked }))}
               />
-              <label className="form-check-label small" htmlFor={allDayId}>All day</label>
+              <label className="form-check-label small" htmlFor={allDayId}>Seharian</label>
             </div>
-            <span id={catLabel} className="visually-hidden">Category</span>
+            <span id={catLabel} className="visually-hidden">Kategori</span>
             <CategoryPicker value={color} onChange={setColor} labelledBy={catLabel} />
             <ConflictNote start={selection.start} end={selection.end} allDay={selection.allDay} />
           </>
@@ -140,10 +140,10 @@ export default function QuickAdd({
             className={`btn btn-sm btn-outline-primary border-0 px-2${kind === "task" ? " invisible" : ""}`}
             onClick={() => onMoreOptions({ title, start: selection.start, end: selection.end, allDay: selection.allDay, color })}
           >
-            More options
+            Opsi lainnya
           </button>
           <button type="submit" className="btn btn-sm btn-primary" disabled={isPending || !title.trim()}>
-            {isPending ? "Saving…" : "Save"}
+            {isPending ? "Saving…" : "Simpan"}
           </button>
         </div>
       </form>

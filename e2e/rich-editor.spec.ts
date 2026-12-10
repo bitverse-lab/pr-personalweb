@@ -11,11 +11,11 @@ test("pasting a link into the rich editor saves", async ({ ownerPage: page }) =>
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 
   await page.goto("/me/projects");
-  await page.getByRole("button", { name: /new project/i }).click();
+  await page.getByRole("button", { name: /proyek baru/i }).click();
   await page.waitForURL(/\/me\/projects\/[0-9a-f-]{36}$/);
   const url = page.url();
   try {
-    await page.getByLabel("Project title").fill(`E2E · Paste ${Date.now().toString(36)}`);
+    await page.getByLabel("Judul proyek").fill(`E2E · Paste ${Date.now().toString(36)}`);
     const editor = page.getByRole("textbox", { name: "Editor" });
     await editor.click();
     await editor.evaluate((el) => {
@@ -31,8 +31,8 @@ test("pasting a link into the rich editor saves", async ({ ownerPage: page }) =>
     expect(errors.filter((e) => /plain objects|null prototype/i.test(e))).toEqual([]);
   } finally {
     await page.goto(url);
-    await page.getByRole("button", { name: /^Delete$/ }).click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("button", { name: /^Hapus$/ }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Hapus" }).click();
     await page.waitForURL(/\/me\/projects$/, { timeout: 30_000 });
   }
 });

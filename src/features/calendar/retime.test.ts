@@ -27,9 +27,9 @@ describe("retime", () => {
 
 describe("formatLength", () => {
   it("says minutes under an hour and hours above", () => {
-    expect(formatLength(45)).toBe("45 min");
-    expect(formatLength(60)).toBe("1 hr");
-    expect(formatLength(90)).toBe("1.5 hr");
+    expect(formatLength(45)).toBe("45 menit");
+    expect(formatLength(60)).toBe("1 jam");
+    expect(formatLength(90)).toBe("1.5 jam");
   });
 });
 

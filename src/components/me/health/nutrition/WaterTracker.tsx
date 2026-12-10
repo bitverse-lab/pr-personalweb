@@ -43,13 +43,13 @@ export default function WaterTracker({
       <div className="card-body">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
           <h6 className="mb-0 d-inline-flex align-items-center gap-2">
-            <FiDroplet className="text-primary" /> Water
+            <FiDroplet className="text-primary" /> Air
           </h6>
           <span className="text-muted small">
-            {totalMl} ml{targetMl ? ` of ${targetMl} ml` : ""}
+            {totalMl} ml{targetMl ? ` dari ${targetMl} ml` : ""}
           </span>
         </div>
-        <div className="progress mb-3" style={{ height: 8 }} role="progressbar" aria-label="Water" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+        <div className="progress mb-3" style={{ height: 8 }} role="progressbar" aria-label="Air" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <div className="progress-bar" style={{ width: `${pct}%`, background: chart.series1 }} />
         </div>
         <div className="d-flex flex-wrap gap-2">
@@ -59,7 +59,7 @@ export default function WaterTracker({
             </button>
           ))}
           <button type="button" className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 ms-auto" disabled={isPending || entries.length === 0} onClick={undo}>
-            <FiRotateCcw /> Undo last
+            <FiRotateCcw /> Urungkan terakhir
           </button>
         </div>
       </div>

@@ -9,7 +9,7 @@ import { basicsSchema, educationSchema, experienceSchema, highlightSchema, idSch
 import type { ActionResult } from "@/types/action-result";
 import type { EducationTr, ExperienceTr, HighlightTr, ProfileTr } from "@/features/content/translations";
 
-const invalid = (e: { issues: { message: string }[] }) => ({ ok: false as const, error: e.issues[0]?.message ?? "Invalid input" });
+const invalid = (e: { issues: { message: string }[] }) => ({ ok: false as const, error: e.issues[0]?.message ?? "Input tidak valid" });
 
 function revalidateProfile() {
   // the name/photo appear in the navbar, footer, metadata and CV on every public page
@@ -79,7 +79,7 @@ export async function setProfilePhoto(input: unknown): Promise<ActionResult<{ ok
   if (!parsed.success) return invalid(parsed.error);
   if (parsed.data.mediaId) {
     const m = await mediaRepository.find(userId, parsed.data.mediaId);
-    if (!m || m.status !== "ready" || m.kind !== "image" || m.bucket !== "public-media") return { ok: false, error: "That image is not available" };
+    if (!m || m.status !== "ready" || m.kind !== "image" || m.bucket !== "public-media") return { ok: false, error: "Gambar itu tidak tersedia" };
   }
   await profileRepository.setPhoto(userId, parsed.data.mediaId);
   revalidateProfile();
@@ -92,7 +92,7 @@ export async function setAboutPhoto(input: unknown): Promise<ActionResult<{ ok: 
   if (!parsed.success) return invalid(parsed.error);
   if (parsed.data.mediaId) {
     const m = await mediaRepository.find(userId, parsed.data.mediaId);
-    if (!m || m.status !== "ready" || m.kind !== "image" || m.bucket !== "public-media") return { ok: false, error: "That image is not available" };
+    if (!m || m.status !== "ready" || m.kind !== "image" || m.bucket !== "public-media") return { ok: false, error: "Gambar itu tidak tersedia" };
   }
   await profileRepository.setAboutPhoto(userId, parsed.data.mediaId);
   revalidateProfile();
@@ -127,7 +127,7 @@ async function updateItem(kind: Kind, input: unknown): Promise<ActionResult<{ id
   const parsed = updateSchema(h.schema).safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const row = await (h.update as (u: string, id: string, v: unknown) => Promise<{ id: string } | null>)(userId, parsed.data.id, parsed.data.data);
-  if (!row) return { ok: false, error: "Not found" };
+  if (!row) return { ok: false, error: "Tidak ditemukan" };
   revalidateProfile();
   return { ok: true, data: { id: row.id } };
 }
@@ -135,9 +135,9 @@ async function updateItem(kind: Kind, input: unknown): Promise<ActionResult<{ id
 async function deleteItem(kind: Kind, id: string): Promise<ActionResult<{ id: string }>> {
   const userId = await requireUserId();
   const parsed = idSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid item" };
+  if (!parsed.success) return { ok: false, error: "Item tidak valid" };
   const row = await (handlers[kind].remove as (u: string, id: string) => Promise<{ id: string } | null>)(userId, parsed.data.id);
-  if (!row) return { ok: false, error: "Not found" };
+  if (!row) return { ok: false, error: "Tidak ditemukan" };
   revalidateProfile();
   return { ok: true, data: { id: row.id } };
 }

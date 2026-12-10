@@ -9,7 +9,7 @@ import { cvFileService, type CvFileDto } from "@/server/services/cv-file-service
 import { isStorageConfigured, StorageNotConfiguredError } from "@/server/storage/client";
 import type { ActionResult } from "@/types/action-result";
 
-const roleSchema = z.enum(ROLES.map((r) => r.slug) as [string, ...string[]], { error: "Unknown role" });
+const roleSchema = z.enum(ROLES.map((r) => r.slug) as [string, ...string[]], { error: "Posisi tidak dikenal" });
 const setSchema = z.object({ role: roleSchema, mediaId: z.uuid() });
 const removeSchema = z.object({ role: roleSchema });
 
@@ -28,7 +28,7 @@ export async function setCvFile(input: unknown): Promise<ActionResult<{ role: st
   const userId = await requireUserId();
   if (!isStorageConfigured()) return { ok: false, error: new StorageNotConfiguredError().message };
   const parsed = setSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
   const result = await cvFileService.set(userId, parsed.data.role, parsed.data.mediaId);
   if (result.ok) revalidateCv();
   return result;
@@ -38,7 +38,7 @@ export async function removeCvFile(input: unknown): Promise<ActionResult<{ role:
   const userId = await requireUserId();
   if (!isStorageConfigured()) return { ok: false, error: new StorageNotConfiguredError().message };
   const parsed = removeSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
   const result = await cvFileService.remove(userId, parsed.data.role);
   if (result.ok) revalidateCv();
   return result;
