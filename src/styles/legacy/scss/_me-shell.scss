@@ -109,9 +109,11 @@ $me-sidebar-width: 260px;
     gap: 8px;
     min-height: 56px;
     padding: env(safe-area-inset-top) 8px 0 16px;
-    background: rgba($white, 0.92);
+    // Same colour as the page, so bar and content read as one surface; a hairline and blur appear
+    // only once content scrolls underneath (Material's "scrolled" app bar state).
+    background: rgba($light, 0.94);
     backdrop-filter: saturate(180%) blur(12px);
-    box-shadow: $shadow;
+    transition: border-color 0.2s ease;
 }
 
 .me-topbar-title {
@@ -158,8 +160,10 @@ $me-sidebar-width: 260px;
     display: flex;
     height: var(--me-bottom-nav-h);
     padding-bottom: env(safe-area-inset-bottom);
-    background: $white;
+    background: rgba($white, 0.96);
+    backdrop-filter: saturate(180%) blur(12px);
     border-top: 1px solid rgba($dark, 0.07);
+    user-select: none;
 }
 
 .me-bottom-link {
@@ -257,6 +261,35 @@ $me-sidebar-width: 260px;
 .me-main > .container-fluid {
     max-width: 1600px;
     margin-inline: auto;
+}
+
+// Phones: app density. The desktop gutters (py-4 px-4 on every page, then 24px inside each card)
+// leave a narrow column; the app bar already gives the top its breathing room.
+@media (max-width: 991.98px) {
+    .me-shell {
+        -webkit-tap-highlight-color: transparent;
+
+        .me-main > .container-fluid {
+            padding: 4px 16px 24px !important;
+        }
+        .me-main .card-body { padding: 16px; }
+
+        .me-page-header { margin-bottom: 16px !important; }
+        .me-page-header h1 { font-size: 1.6rem; }
+        .me-page-desc {
+            font-size: 0.9rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        // Page header rows (title + action button) wrap on phones; give the wrapped row its own gap
+        // instead of letting the button touch the first card.
+        .d-flex:has(> .me-page-header) {
+            margin-bottom: 16px;
+            > .me-page-header { margin-bottom: 0 !important; }
+        }
+    }
 }
 
 .me-setup-card {
@@ -737,7 +770,7 @@ $soft-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
     // ---- Sidebar: one quiet hairline instead of a shadow plus a border ----
     .me-sidebar { box-shadow: none; border-right: 1px solid $soft-line; }
-    .me-topbar { box-shadow: none; border-bottom: 1px solid $soft-line; }
+    .me-topbar { box-shadow: none; border-bottom: 1px solid transparent; &.is-scrolled { border-bottom-color: $soft-line; } }
     .me-nav-link {
         border-radius: $soft-radius-sm;
         color: rgba($dark, 0.85);
@@ -1514,9 +1547,11 @@ $task-detail-w: 360px;
 @keyframes task-drawer-in { from { transform: translateX(40px); opacity: 0; } }
 // Phones and small tablets: the lists become a scrolling row of pills above the list.
 @media (max-width: 991.98px) {
-    .task-app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "main"; }
-    .task-side { display: flex; gap: 6px; padding: 12px; overflow-x: auto; border-right: 0; border-bottom: 1px solid rgba($dark, 0.07); }
-    .task-side .task-nav { display: flex; gap: 6px; }
+    // auto/1fr rows: otherwise min-height's spare space is shared out and the pill row grows tall.
+    .task-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "side" "main"; }
+    // flex-start: without it every pill stretches to the tallest item in the row.
+    .task-side { display: flex; align-items: flex-start; gap: 6px; padding: 12px; overflow-x: auto; scrollbar-width: none; border-right: 0; border-bottom: 1px solid rgba($dark, 0.07); }
+    .task-side .task-nav { display: flex; align-items: flex-start; gap: 6px; }
     .task-side-h { display: none; }
     .task-nav-item { white-space: nowrap; border: 1px solid rgba($dark, 0.1); border-radius: 999px !important; padding: 5px 12px !important; }
     .task-main { padding: 4px 12px 16px; }

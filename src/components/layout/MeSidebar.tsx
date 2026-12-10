@@ -213,7 +213,7 @@ export default function MeSidebar({ user, signOutAction, unreadMessages = 0 }: M
         <UserFooter user={user} signOutAction={signOutAction} />
       </aside>
 
-      <header className="me-topbar d-lg-none">
+      <header className={`me-topbar d-lg-none${showTitle ? " is-scrolled" : ""}`}>
         <div className={`me-topbar-title${showTitle ? "" : " is-hidden"}`}>{pageTitle(pathname)}</div>
         <button type="button" className="me-icon-btn" aria-label="Search and commands" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}>
           <FiSearch aria-hidden />
