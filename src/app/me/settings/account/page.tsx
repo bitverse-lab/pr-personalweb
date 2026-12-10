@@ -31,7 +31,7 @@ export default async function AccountSettingsPage() {
 
   return (
     <div className="container-fluid py-4 px-4">
-      <MePageHeader title="Akun" description="Siapa yang masuk, dan bagaimana workspace ini dilindungi." backHref="/me/settings" backLabel="Kembali ke Pengaturan" />
+      <MePageHeader title="Akun" description="Siapa yang masuk, dan bagaimana workspace ini dilindungi." backHref="/me/settings" backLabel="Pengaturan" />
 
       <div className="row g-3">
         <div className="col-lg-6">

@@ -51,8 +51,8 @@ body:has(.me-shell) { background: var(--me-bg, #f9f9fb); }
         color: var(--me-heading);
         letter-spacing: -0.01em;
     }
-    a { color: var(--me-primary); }
-    a:hover { color: var(--me-primary-strong); }
+    a:not(.btn) { color: var(--me-primary); }
+    a:not(.btn):hover { color: var(--me-primary-strong); }
     kbd { font-family: inherit; }
     hr { border-color: var(--me-line); opacity: 1; }
 

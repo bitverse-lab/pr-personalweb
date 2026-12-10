@@ -340,21 +340,6 @@ $me-sidebar-width: 260px;
     height: 20px;
 }
 
-.me-shell .me-overview-card .features.me-overview-feature .icons {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    background: var(--app-primary-soft);
-    color: var(--me-primary);
-}
-
-.me-shell .me-overview-card .features.me-overview-feature .icons .icon {
-    width: 19px;
-    height: 19px;
-}
-
 // Centered modal dialog (task/event forms, confirmations) — distinct from
 // .me-drawer above, which is specifically the left-edge navigation panel.
 .me-dialog-backdrop {
@@ -1819,27 +1804,6 @@ button.task-title { width: 100%; padding: 0; border: 0; background-color: transp
 // ---------------------------------------------------------------------------
 $career-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
-.career-tiles {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin: 12px 0 16px;
-    @media (max-width: 767.98px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.career-tile {
-    display: flex;
-    flex-direction: column;
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: var(--me-card);
-    border: 1px solid rgba(var(--me-ink-rgb), 0.05);
-    box-shadow: 0 1px 2px rgba(var(--me-shadow-rgb), 0.04);
-}
-.career-tile-n { font-size: 21px; font-weight: 600; line-height: 1.1; color: var(--me-ink); font-variant-numeric: tabular-nums; }
-.career-tile-l { margin-top: 2px; font-size: 13.5px; font-weight: 500; color: var(--me-ink); }
-.career-tile-h { font-size: 12.5px; color: var(--me-muted); }
-.career-tile--primary .career-tile-n { color: var(--me-primary); }
-.career-tile--success .career-tile-n { color: var(--me-success-text); }
 
 .career-h {
     display: flex;

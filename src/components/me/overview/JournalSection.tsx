@@ -22,7 +22,7 @@ export interface JournalSummaryData {
 export default function JournalSection({ summary }: { summary?: JournalSummaryData }) {
   const entries = summary?.entries ?? [];
   return (
-    <OverviewCard title="Jurnal & tulisan" icon={FiBook} href="/me/journal">
+    <OverviewCard tone="purple" title="Jurnal & tulisan" icon={FiBook} href="/me/journal">
       {summary && (
         <form action={openJournalDay} className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
           <input type="hidden" name="date" value={summary.today} />

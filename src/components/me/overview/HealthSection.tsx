@@ -31,7 +31,7 @@ export default function HealthSection({ summary }: { summary?: HealthSummary }) 
     (summary.caloriesToday === 0 && summary.waterMl === 0 && summary.latestWeightKg === null && summary.weekWorkouts === 0 && !summary.activeWorkout);
 
   return (
-    <OverviewCard title="Kesehatan" icon={FiHeart} href="/me/health">
+    <OverviewCard tone="orange" title="Kesehatan" icon={FiHeart} href="/me/health">
       {empty || !summary ? (
         <EmptyState
           icon={FiHeart}
