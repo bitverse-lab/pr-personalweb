@@ -9,6 +9,8 @@ export default function WeightLogForm({ today, lastWeight }: { today: string; la
   const [weight, setWeight] = useState(lastWeight?.toString() ?? "");
   const [bodyFat, setBodyFat] = useState("");
   const [note, setNote] = useState("");
+  // Body fat and a note are occasional; keep the everyday form to date + weight.
+  const [more, setMore] = useState(false);
   const [isPending, startTransition] = useTransition();
   const toast = useToast();
 
@@ -36,6 +38,8 @@ export default function WeightLogForm({ today, lastWeight }: { today: string; la
         <label className="form-label small mb-1" htmlFor="w-kg">Weight (kg)</label>
         <input id="w-kg" type="number" step="0.1" min="20" max="400" inputMode="decimal" className="form-control" value={weight} onChange={(e) => setWeight(e.target.value)} required />
       </div>
+      {more && (
+        <>
       <div className="col-6 col-md-2">
         <label className="form-label small mb-1" htmlFor="w-bf">Body fat % <span className="text-muted">(opt.)</span></label>
         <input id="w-bf" type="number" step="0.1" min="2" max="70" inputMode="decimal" className="form-control" value={bodyFat} onChange={(e) => setBodyFat(e.target.value)} />
@@ -44,7 +48,16 @@ export default function WeightLogForm({ today, lastWeight }: { today: string; la
         <label className="form-label small mb-1" htmlFor="w-note">Note <span className="text-muted">(opt.)</span></label>
         <input id="w-note" className="form-control" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
-      <div className="col-12 col-md-2">
+        </>
+      )}
+      {!more && (
+        <div className="col-12 col-md-auto">
+          <button type="button" className="btn btn-link btn-sm text-nowrap px-0" onClick={() => setMore(true)}>
+            + Body fat, note
+          </button>
+        </div>
+      )}
+      <div className="col-12 col-md-2 ms-md-auto">
         <button type="submit" className="btn btn-primary w-100" disabled={isPending || !weight}>
           {isPending ? "Saving…" : "Log weight"}
         </button>

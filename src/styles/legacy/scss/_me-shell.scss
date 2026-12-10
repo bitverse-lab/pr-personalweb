@@ -1962,6 +1962,67 @@ $career-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 .health-ring.is-over .health-ring-fill { stroke: $a11y-warning; }
 .health-ring-text { transform: rotate(90deg); transform-origin: 26px 26px; font-size: 11px; font-weight: 600; fill: $dark; }
 @keyframes health-ring-in { from { stroke-dashoffset: 138.2; } }
+// Rings read their own circumference (`--ring-c`); the small stat ring keeps the 138.2 above.
+.today-ring .health-ring-fill { stroke-width: 7; animation-name: today-ring-in; }
+.today-ring .health-ring-track { stroke-width: 7; }
+@keyframes today-ring-in { from { stroke-dashoffset: var(--ring-c); } }
+@media (prefers-reduced-motion: reduce) { .health-ring-fill { animation: none; transition: none; } }
+
+// ---- Overview: Today rings, quick log, trends ----
+.health-today-h { margin: 0; font-size: 18px !important; font-weight: 600; color: $dark; }
+.health-section-h { margin: 0 0 12px; font-size: 15px !important; font-weight: 600; color: $dark; }
+.health-card-h { margin: 0; font-size: 15px !important; font-weight: 600; color: $dark; }
+.health-empty { margin: 24px 0; text-align: center; font-size: 13px; color: $a11y-muted; }
+.health-trend-line { margin: 0 0 6px; font-size: 13px; color: $a11y-muted; strong { font-size: 18px; color: $dark; } }
+.today-rings {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+    @media (max-width: 767.98px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.today-ring {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin: 0 !important;
+}
+.today-ring-pct { position: absolute; top: 28px; left: 0; right: 0; font-size: 13px; font-weight: 600; color: $dark; font-variant-numeric: tabular-nums; }
+.today-ring-label { margin-top: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: $a11y-muted; }
+.today-ring-value { font-size: 16px; font-weight: 600; color: $dark; font-variant-numeric: tabular-nums; }
+.today-ring-of { font-size: 12.5px; color: $a11y-muted; }
+.quick-log {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px 28px;
+    padding-top: 16px;
+    border-top: 1px solid rgba($dark, 0.07);
+}
+.quick-log-weight { width: 210px; }
+.quick-log-label { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: $a11y-muted; }
+
+// ---- Weight: trend hero ----
+.weight-hero { display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: flex-start; }
+.weight-hero-main { flex: 1 1 260px; display: flex; flex-direction: column; }
+.weight-hero-label { font-size: 13px; color: $a11y-muted; }
+.weight-hero-n { font-size: 36px; font-weight: 600; line-height: 1.15; color: $dark; font-variant-numeric: tabular-nums; }
+.weight-hero-rate { font-size: 13.5px; color: $dark; }
+.weight-hero-proj { margin: 8px 0 0; font-size: 13.5px; color: $primary; }
+.weight-hero-facts {
+    flex: 1 1 320px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 24px;
+    margin: 0;
+    dt { font-size: 12px; font-weight: 500; color: $a11y-muted; }
+    dd { margin: 0; font-size: 14px; color: $dark; }
+}
+.weight-hero-log { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba($dark, 0.07); }
 
 // Workout history, week by week.
 .wk-week + .wk-week { margin-top: 20px; }

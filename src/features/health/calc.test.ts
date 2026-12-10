@@ -13,6 +13,8 @@ import {
   goalProgress,
   monthlyAverages,
   movingAverage,
+  round1,
+  weightTrend,
   personalRecords,
   suggestTargets,
   sumMacros,
@@ -166,4 +168,29 @@ describe("nutrition", () => {
     ).toEqual({ calories: 301, protein: 9.3, carbs: 30.3, fat: 3.3 });
     expect(sumMacros([])).toEqual({ calories: 0, protein: 0, carbs: 0, fat: 0 });
   });
+});
+
+describe("weightTrend", () => {
+  // 0.1 kg/day down over four weeks: 80.0 → 77.3.
+  const falling = Array.from({ length: 28 }, (_, i) => ({ date: addDays("2026-11-13", i), average: round1(80 - i * 0.1) }));
+
+  it("reports the latest trend weight and the weekly rate", () => {
+    const t = weightTrend(falling, null, "2026-12-10");
+    expect(t?.trendKg).toBe(77.3);
+    expect(t?.ratePerWeek).toBe(-0.7);
+    expect(t?.etaDate).toBeNull();
+  });
+  it("projects when the target is reached at this rate", () => {
+    // 2.3 kg to go at 0.1 kg/day = 23 days.
+    expect(weightTrend(falling, 75, "2026-12-10")?.etaDate).toBe("2027-01-02");
+  });
+  it("gives no date when moving away from the target", () => {
+    expect(weightTrend(falling, 82, "2026-12-10")?.etaDate).toBeNull();
+  });
+  it("needs a week of data before giving a rate", () => {
+    const t = weightTrend(falling.slice(-3), 75, "2026-12-10");
+    expect(t?.ratePerWeek).toBeNull();
+    expect(t?.etaDate).toBeNull();
+  });
+  it("is null with no data", () => expect(weightTrend([], 75, "2026-12-10")).toBeNull());
 });

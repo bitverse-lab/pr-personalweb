@@ -6,9 +6,23 @@ import { chart } from "@/lib/chart-theme";
 import type { WeightChartPoint } from "@/server/services/weight-service";
 
 
-export default function WeightChart({ data, targetKg }: { data: WeightChartPoint[]; targetKg: number | null }) {
+/**
+ * Happy Scale-style: the smoothed trend is the line to read; daily scale weights are faint dots
+ * behind it, because day-to-day water swings are noise. `compact` drops the legend for small cards.
+ */
+export default function WeightChart({
+  data,
+  targetKg,
+  height = 300,
+  compact,
+}: {
+  data: WeightChartPoint[];
+  targetKg: number | null;
+  height?: number;
+  compact?: boolean;
+}) {
   return (
-    <div style={{ width: "100%", height: 300 }} role="img" aria-label="Weight over time with 7-day average">
+    <div style={{ width: "100%", height }} role="img" aria-label="Weight trend (7-day average) with daily weigh-ins">
       <ResponsiveContainer>
         <LineChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
           <CartesianGrid stroke={chart.grid} vertical={false} />
@@ -32,10 +46,19 @@ export default function WeightChart({ data, targetKg }: { data: WeightChartPoint
             unit=" kg"
           />
           <Tooltip labelFormatter={(d) => fmtDate(String(d), { weekday: "short", month: "short", day: "numeric", year: "numeric" })} formatter={(value) => [`${value} kg`]} />
-          <Legend verticalAlign="top" height={28} iconType="plainline" />
+          {!compact && <Legend verticalAlign="top" height={28} />}
           {targetKg && <ReferenceLine y={targetKg} stroke={chart.muted} strokeDasharray="5 4" label={{ value: `Target ${targetKg} kg`, position: "insideBottomRight", fontSize: 11, fill: chart.muted }} />}
-          <Line name="Weight" dataKey="weightKg" stroke={chart.series1} strokeWidth={1.5} dot={{ r: 3, fill: chart.series1 }} activeDot={{ r: 5 }} isAnimationActive={false} />
-          <Line name="7-day average" dataKey="average" stroke={chart.series2} strokeWidth={2.5} dot={false} isAnimationActive={false} />
+          <Line
+            name="Scale"
+            dataKey="weightKg"
+            stroke={chart.series1}
+            strokeOpacity={0}
+            dot={{ r: 2.5, fill: chart.series1, fillOpacity: 0.35, stroke: "none" }}
+            activeDot={{ r: 4 }}
+            legendType="circle"
+            isAnimationActive={false}
+          />
+          <Line name="Trend" legendType="plainline" dataKey="average" stroke={chart.series1} strokeWidth={2.5} dot={false} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>
