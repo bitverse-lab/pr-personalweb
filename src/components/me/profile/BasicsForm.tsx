@@ -61,8 +61,10 @@ export default function BasicsForm({ data }: { data: ProfileData }) {
       <div className="col-lg-4">
         <div className="d-grid gap-3">
           <div className="card rounded shadow-sm">
+            <div className="card-header">
+              <h6 className="card-title">Foto hero</h6>
+            </div>
             <div className="card-body text-center">
-              <h6 className="mb-3 text-start">Foto hero</h6>
               <div className="mb-3">
                 {heroPhotoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -84,8 +86,10 @@ export default function BasicsForm({ data }: { data: ProfileData }) {
           </div>
 
           <div className="card rounded shadow-sm">
+            <div className="card-header">
+              <h6 className="card-title">Foto About Me</h6>
+            </div>
             <div className="card-body text-center">
-              <h6 className="mb-3 text-start">Foto About Me</h6>
               <div className="mb-3">
                 {displayedAboutPhotoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -119,8 +123,10 @@ export default function BasicsForm({ data }: { data: ProfileData }) {
 
       <div className="col-lg-8">
         <form onSubmit={submit} className="card rounded shadow-sm">
+          <div className="card-header">
+            <h6 className="card-title">Tentang kamu</h6>
+          </div>
           <div className="card-body">
-            <h6 className="mb-3">Tentang kamu</h6>
             <LangTabs value={lang} onChange={setLang} done={cov.done} total={cov.total} />
             {lang === "id" ? (
               <div className="row g-3">

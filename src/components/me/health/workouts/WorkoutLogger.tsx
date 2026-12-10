@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { FiArrowLeft, FiCheckCircle, FiClock, FiPlus, FiTrash2 } from "react-icons/fi";
+import { FiCheckCircle, FiClock, FiPlus, FiTrash2 } from "react-icons/fi";
 import {
   addExerciseToWorkout,
   addSetToExercise,
@@ -151,9 +151,6 @@ export default function WorkoutLogger({ data, allExercises }: { data: LoggerData
 
   return (
     <>
-      <Link href="/me/health/workouts" className="text-muted small d-inline-flex align-items-center gap-1 mb-2">
-        <FiArrowLeft /> Semua latihan
-      </Link>
 
       {stale && (
         <div className="alert alert-warning d-flex flex-wrap align-items-center gap-2 mb-3" role="status">

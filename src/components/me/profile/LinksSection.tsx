@@ -81,11 +81,11 @@ export default function LinksSection({ items }: { items: LinkItem[] }) {
 
   return (
     <div className="card rounded shadow-sm">
+      <div className="card-header flex-wrap">
+        <h6 className="card-title">Tautan</h6>
+        <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={() => setEditing("new")}><FiPlus /> Tambah</button>
+      </div>
       <div className="card-body">
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <h6 className="mb-0">Tautan</h6>
-          <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={() => setEditing("new")}><FiPlus /> Tambah</button>
-        </div>
         {list.length === 0 ? (
           <EmptyState icon={FiLink} title="Belum ada tautan" description="Tambahkan LinkedIn, GitHub, portofolio… Tampil di CV." />
         ) : (

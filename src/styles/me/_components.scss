@@ -115,3 +115,68 @@
     .btn-outline-danger.border-0:hover,
     .btn-outline-danger.border-0:focus-visible { background: #d0412e; color: #fff; }
 }
+
+.me-shell {
+    // ---- Tabs: WorldNIC's underlined tab strip ----
+    .me-tabs {
+        gap: 4px;
+        border-bottom: 1px solid var(--me-line);
+        scrollbar-width: none;
+        .nav-link {
+            position: relative;
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 0;
+            background: none;
+            color: var(--me-muted);
+            font-weight: 500;
+            &:hover { color: var(--me-heading); }
+            &.active { color: var(--me-primary); }
+            &.active::after {
+                content: "";
+                position: absolute;
+                left: 10px;
+                right: 10px;
+                bottom: -1px;
+                height: 2px;
+                border-radius: 2px 2px 0 0;
+                background: var(--me-primary);
+            }
+        }
+    }
+
+    .card-header > .card-title { margin-right: auto; }
+}
+
+.me-shell {
+    // ---- Dialogs: WorldNIC modal — header and footer strips around the body ----
+    .me-dialog-panel:has(> .me-dialog-head) {
+        padding: 0;
+        border: 1px solid var(--me-line);
+        border-radius: 14px;
+    }
+    .me-dialog-head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        margin: 0 !important;
+        padding: 16px 20px;
+        background: var(--me-card);
+        border-bottom: 1px solid var(--me-line);
+        h2 { font-size: 1.05rem; font-weight: 600; }
+    }
+    .me-dialog-body { padding: 20px; }
+    .me-dialog-foot {
+        margin: 0 !important;
+        padding: 14px 20px;
+        border-top: 1px solid var(--me-line);
+        background: var(--me-raised);
+    }
+
+    // ---- Forms: WorldNIC field sizing ----
+    .form-label { font-size: 13px; font-weight: 500; color: var(--me-heading); margin-bottom: 6px; }
+    .form-control:not(.form-control-sm):not(textarea),
+    .form-select:not(.form-select-sm) { min-height: 42px; }
+    .form-control, .form-select { border-radius: 10px; font-size: 14px; }
+    .form-text { color: var(--me-muted); }
+}

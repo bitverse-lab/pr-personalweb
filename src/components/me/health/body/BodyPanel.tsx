@@ -75,8 +75,10 @@ export default function BodyPanel({ rows, today }: { rows: MeasurementRow[]; tod
   return (
     <>
       <div className="card rounded shadow-sm mb-4">
+        <div className="card-header">
+          <h6 className="card-title">Catat ukuran</h6>
+        </div>
         <div className="card-body">
-          <h6 className="mb-3">Catat ukuran</h6>
           <form onSubmit={submit} className="row g-2 align-items-end">
             <div className="col-6 col-md-3 col-lg-2">
               <label className="form-label small mb-1" htmlFor="m-date">Tanggal</label>
@@ -134,8 +136,10 @@ export default function BodyPanel({ rows, today }: { rows: MeasurementRow[]; tod
           </div>
 
           <div className="card rounded shadow-sm">
+            <div className="card-header">
+              <h6 className="card-title">Riwayat</h6>
+            </div>
             <div className="card-body">
-              <h6 className="mb-3">Riwayat</h6>
               <div className="table-responsive">
                 <table className="table table-sm align-middle mb-0">
                   <thead>

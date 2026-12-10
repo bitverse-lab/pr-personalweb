@@ -34,20 +34,20 @@ export default function JournalCalendar({
 
   return (
     <div className="card rounded shadow-sm mb-3">
-      <div className="card-body">
-        <div className="d-flex justify-content-between align-items-center mb-2">
-          <Link href={hrefFor(shiftMonth(month, -1))} className="btn btn-sm btn-outline-primary" aria-label="Bulan sebelumnya">
-            <FiChevronLeft />
+      <div className="card-header flex-wrap">
+        <Link href={hrefFor(shiftMonth(month, -1))} className="btn btn-sm btn-outline-primary" aria-label="Bulan sebelumnya">
+          <FiChevronLeft />
+        </Link>
+        <h6 className="card-title">{title}</h6>
+        {isCurrent ? (
+          <button type="button" className="btn btn-sm btn-outline-primary" disabled aria-label="Bulan berikutnya"><FiChevronRight /></button>
+        ) : (
+          <Link href={hrefFor(shiftMonth(month, 1))} className="btn btn-sm btn-outline-primary" aria-label="Bulan berikutnya">
+            <FiChevronRight />
           </Link>
-          <h6 className="mb-0">{title}</h6>
-          {isCurrent ? (
-            <button type="button" className="btn btn-sm btn-outline-primary" disabled aria-label="Bulan berikutnya"><FiChevronRight /></button>
-          ) : (
-            <Link href={hrefFor(shiftMonth(month, 1))} className="btn btn-sm btn-outline-primary" aria-label="Bulan berikutnya">
-              <FiChevronRight />
-            </Link>
-          )}
-        </div>
+        )}
+      </div>
+      <div className="card-body">
         <div className="d-grid text-center small" style={{ gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
           {WEEKDAYS.map((d) => (
             <div key={d} className="text-muted">{d[0]}</div>

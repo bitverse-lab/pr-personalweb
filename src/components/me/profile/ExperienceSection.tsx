@@ -132,11 +132,11 @@ export default function ExperienceSection({ items }: { items: Experience[] }) {
 
   return (
     <div className="card rounded shadow-sm">
+      <div className="card-header flex-wrap">
+        <h6 className="card-title">Pengalaman kerja</h6>
+        <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={() => setEditing("new")}><FiPlus /> Tambah</button>
+      </div>
       <div className="card-body">
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <h6 className="mb-0">Pengalaman kerja</h6>
-          <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={() => setEditing("new")}><FiPlus /> Tambah</button>
-        </div>
         {list.length === 0 ? (
           <EmptyState icon={FiBriefcase} title="Belum ada pengalaman" description="Tambahkan posisimu — yang terbaru dulu. Tampil di CV, About, dan beranda." />
         ) : (

@@ -103,10 +103,12 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
           {upcoming.length > 0 && (
             <div className={nudges.length > 0 ? "col-lg-6" : "col-12"}>
               <section className="card rounded shadow-sm h-100" aria-labelledby="upcoming-h">
-                <div className="card-body">
-                  <h2 id="upcoming-h" className="career-h">
+                <div className="card-header">
+                  <h2 id="upcoming-h" className="card-title career-h">
                     <FiCalendar aria-hidden /> Wawancara mendatang
                   </h2>
+                </div>
+                <div className="card-body">
                   <ul className="list-unstyled career-list mb-0">
                     {upcoming.slice(0, 5).map((i) => (
                       <li key={i.id}>
@@ -130,10 +132,12 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
           {nudges.length > 0 && (
             <div className={upcoming.length > 0 ? "col-lg-6" : "col-12"}>
               <section className="card rounded shadow-sm h-100" aria-labelledby="nudge-h">
-                <div className="card-body">
-                  <h2 id="nudge-h" className="career-h">
+                <div className="card-header">
+                  <h2 id="nudge-h" className="card-title career-h">
                     <FiClock aria-hidden /> Perlu di-follow-up
                   </h2>
+                </div>
+                <div className="card-body">
                   <ul className="list-unstyled career-list mb-0">
                     {nudges.slice(0, 5).map(({ a, days }) => (
                       <li key={a.id}>

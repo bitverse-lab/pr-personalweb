@@ -51,15 +51,15 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
       <div className="row g-3">
         <div className="col-lg-8">
           <div className="card rounded shadow-sm">
+            <div className="card-header flex-wrap gap-2">
+              <h6 className="card-title">Catatan</h6>
+              <form action="/me/journal" role="search" className="d-flex gap-2">
+                {sp.tag && <input type="hidden" name="tag" value={sp.tag} />}
+                <input name="q" className="form-control form-control-sm" style={{ width: 220 }} placeholder="Cari di jurnal…" aria-label="Cari jurnal" defaultValue={sp.q ?? ""} />
+                <button type="submit" className="btn btn-sm btn-outline-primary">Cari</button>
+              </form>
+            </div>
             <div className="card-body">
-              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <h6 className="mb-0">Catatan</h6>
-                <form action="/me/journal" role="search" className="d-flex gap-2">
-                  {sp.tag && <input type="hidden" name="tag" value={sp.tag} />}
-                  <input name="q" className="form-control form-control-sm" style={{ width: 220 }} placeholder="Cari di jurnal…" aria-label="Cari jurnal" defaultValue={sp.q ?? ""} />
-                  <button type="submit" className="btn btn-sm btn-outline-primary">Cari</button>
-                </form>
-              </div>
               {(o.tags.length > 0 || filtered) && (
                 <div className="d-flex flex-wrap gap-1 mb-2 align-items-center">
                   {sp.tag && (
@@ -100,8 +100,10 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
           <JournalCalendar month={o.month} today={o.today} entries={o.monthEntries} hrefFor={(m) => link({ month: m })} />
 
           <div className="card rounded shadow-sm mb-3">
+            <div className="card-header">
+              <h6 className="card-title">Pertanyaan hari ini</h6>
+            </div>
             <div className="card-body">
-              <h6 className="mb-2">Pertanyaan hari ini</h6>
               <p className="fst-italic mb-3">{PROMPTS[promptForDate(o.today)]}</p>
               <form action={openJournalDay}>
                 <input type="hidden" name="date" value={o.today} />
@@ -111,8 +113,10 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
           </div>
 
           <div className="card rounded shadow-sm mb-3">
+            <div className="card-header">
+              <h6 className="card-title">Mood — 30 hari terakhir</h6>
+            </div>
             <div className="card-body">
-              <h6 className="mb-2">Mood — 30 hari terakhir</h6>
               {o.moodSeries.length === 0 ? (
                 <p className="text-muted small mb-0">Pilih mood di catatan untuk melihat trennya.</p>
               ) : (
@@ -122,8 +126,10 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
           </div>
 
           <div className="card rounded shadow-sm">
+            <div className="card-header">
+              <h6 className="card-title">Di hari ini</h6>
+            </div>
             <div className="card-body">
-              <h6 className="mb-2">Di hari ini</h6>
               {o.onThisDay.length === 0 ? (
                 <p className="text-muted small mb-0">Catatan dari tanggal ini di tahun-tahun sebelumnya akan muncul di sini.</p>
               ) : (
