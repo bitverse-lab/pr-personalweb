@@ -32,6 +32,8 @@ interface NavItem {
   label: string;
   href: string;
   icon: IconType;
+  /** Colour of the icon tile; each maps to a palette token in _me-shell.scss. */
+  tone: "blue" | "info" | "red" | "green" | "yellow" | "orange" | "purple" | "lime" | "slate";
 }
 
 interface NavGroup {
@@ -43,41 +45,41 @@ const NAV_GROUPS: NavGroup[] = [
   {
     title: null,
     items: [
-      { label: "Ringkasan", href: "/me", icon: FiHome },
-      { label: "Kotak masuk", href: "/me/inbox", icon: FiInbox },
+      { label: "Ringkasan", href: "/me", icon: FiHome, tone: "blue" },
+      { label: "Kotak masuk", href: "/me/inbox", icon: FiInbox, tone: "info" },
     ],
   },
   {
     title: "Kerja",
     items: [
-      { label: "Kalender", href: "/me/calendar", icon: FiCalendar },
-      { label: "Tugas", href: "/me/tasks", icon: FiCheckSquare },
-      { label: "Karier", href: "/me/career", icon: FiBriefcase },
+      { label: "Kalender", href: "/me/calendar", icon: FiCalendar, tone: "red" },
+      { label: "Tugas", href: "/me/tasks", icon: FiCheckSquare, tone: "green" },
+      { label: "Karier", href: "/me/career", icon: FiBriefcase, tone: "yellow" },
     ],
   },
   {
     title: "Hidup",
     items: [
-      { label: "Kesehatan", href: "/me/health", icon: FiHeart },
-      { label: "Jurnal", href: "/me/journal", icon: FiBook },
+      { label: "Kesehatan", href: "/me/health", icon: FiHeart, tone: "orange" },
+      { label: "Jurnal", href: "/me/journal", icon: FiBook, tone: "purple" },
     ],
   },
   {
     title: "Konten",
     items: [
-      { label: "Proyek", href: "/me/projects", icon: FiFolder },
-      { label: "Artikel", href: "/me/articles", icon: FiFileText },
-      { label: "Testimoni", href: "/me/testimonials", icon: FiMessageSquare },
-      { label: "Media", href: "/me/media", icon: FiImage },
+      { label: "Proyek", href: "/me/projects", icon: FiFolder, tone: "blue" },
+      { label: "Artikel", href: "/me/articles", icon: FiFileText, tone: "info" },
+      { label: "Testimoni", href: "/me/testimonials", icon: FiMessageSquare, tone: "purple" },
+      { label: "Media", href: "/me/media", icon: FiImage, tone: "lime" },
     ],
   },
   {
     title: "Pengaturan",
     items: [
-      { label: "Pengaturan", href: "/me/settings", icon: FiSettings },
-      { label: "Profil", href: "/me/settings/profile", icon: FiUser },
-      { label: "Akun", href: "/me/settings/account", icon: FiShield },
-      { label: "Data", href: "/me/settings/data", icon: FiDatabase },
+      { label: "Pengaturan", href: "/me/settings", icon: FiSettings, tone: "slate" },
+      { label: "Profil", href: "/me/settings/profile", icon: FiUser, tone: "slate" },
+      { label: "Akun", href: "/me/settings/account", icon: FiShield, tone: "slate" },
+      { label: "Data", href: "/me/settings/data", icon: FiDatabase, tone: "slate" },
     ],
   },
 ];
@@ -140,7 +142,7 @@ function NavLinks({ pathname, onNavigate, unread = 0 }: { pathname: string; onNa
               aria-current={isActive(current, item.href) ? "page" : undefined}
               className={`me-nav-link ${isActive(current, item.href) ? "active" : ""}`}
             >
-              <item.icon /> {item.label}
+              <span className={`me-nav-ico me-nav-ico--${item.tone}`} aria-hidden><item.icon /></span> {item.label}
               {item.href === "/me/inbox" && unread > 0 && (
                 <span className="badge bg-primary ms-auto" aria-label={`${unread} pesan belum dibaca`}><NumberFlow value={unread} aria-hidden /></span>
               )}
