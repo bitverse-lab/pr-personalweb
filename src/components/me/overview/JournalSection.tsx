@@ -22,22 +22,22 @@ export interface JournalSummaryData {
 export default function JournalSection({ summary }: { summary?: JournalSummaryData }) {
   const entries = summary?.entries ?? [];
   return (
-    <OverviewCard title="Journal & Writing" icon={FiBook} href="/me/journal">
+    <OverviewCard title="Jurnal & tulisan" icon={FiBook} href="/me/journal">
       {summary && (
         <form action={openJournalDay} className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
           <input type="hidden" name="date" value={summary.today} />
           <span className="small text-muted">
-            {summary.todayWords > 0 ? `${summary.todayWords} words written today` : "Nothing written today yet"}
-            {summary.streak > 0 && ` · ${summary.streak}-day streak`}
+            {summary.todayWords > 0 ? `${summary.todayWords} kata ditulis hari ini` : "Belum menulis hari ini"}
+            {summary.streak > 0 && ` · streak ${summary.streak} hari`}
           </span>
           <button type="submit" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1">
-            <FiEdit3 /> {summary.todayWords > 0 ? "Continue" : "Write today"}
+            <FiEdit3 /> {summary.todayWords > 0 ? "Lanjutkan" : "Tulis hari ini"}
           </button>
         </form>
       )}
 
       {entries.length === 0 ? (
-        <EmptyState icon={FiBook} title="No journal entries yet" description="Write down what's on your mind whenever you're ready." actionLabel="Open Journal" actionHref="/me/journal" />
+        <EmptyState icon={FiBook} title="Belum ada catatan jurnal" description="Tuliskan isi pikiranmu kapan pun kamu siap." actionLabel="Buka Jurnal" actionHref="/me/journal" />
       ) : (
         <ul className="list-unstyled mb-0">
           {entries.map((entry) => (
@@ -54,9 +54,9 @@ export default function JournalSection({ summary }: { summary?: JournalSummaryDa
       {summary && (
         <div className="border-top pt-2 mt-2 small d-flex justify-content-between">
           <span className="text-muted">
-            Articles: {summary.drafts} draft{summary.drafts === 1 ? "" : "s"} · {summary.published} published
+            Artikel: {summary.drafts} draf · {summary.published} terbit
           </span>
-          <Link href="/me/articles">Manage</Link>
+          <Link href="/me/articles">Kelola</Link>
         </div>
       )}
     </OverviewCard>

@@ -20,7 +20,7 @@ export default function NewProjectButton() {
 
   return (
     <button type="button" className="btn btn-primary btn-sm d-inline-flex align-items-center gap-1" disabled={isPending} onClick={create}>
-      <FiPlus /> New project
+      <FiPlus /> Proyek baru
     </button>
   );
 }

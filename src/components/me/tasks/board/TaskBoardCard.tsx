@@ -51,7 +51,7 @@ export default function TaskBoardCard({ task, today }: { task: BoardTask; today:
 
   return (
     <div ref={setNodeRef} className={`task-card${isDragging ? " is-placeholder" : ""}${task.status === "done" ? " is-done" : ""}`}>
-      <div className="task-card-grip" {...listeners} {...attributes} aria-label={`Move "${task.title}"`} aria-roledescription="draggable task">
+      <div className="task-card-grip" {...listeners} {...attributes} aria-label={`Pindahkan "${task.title}"`} aria-roledescription="tugas yang bisa diseret">
         <TaskBoardCardBody task={task} today={today} />
       </div>
       <div className="task-card-actions">

@@ -59,22 +59,22 @@ export function responseRate(statuses: ApplicationStatus[]): { answered: number;
 
 /** "today", "1d", "12d", "3w", "2mo": compact age for cards. */
 export function shortAge(days: number): string {
-  if (days === 0) return "today";
-  if (days < 14) return `${days}d`;
-  if (days < 60) return `${Math.floor(days / 7)}w`;
-  return `${Math.floor(days / 30)}mo`;
+  if (days === 0) return "hari ini";
+  if (days < 14) return `${days} hr`;
+  if (days < 60) return `${Math.floor(days / 7)} mgg`;
+  return `${Math.floor(days / 30)} bln`;
 }
 
 /** "in 45 min", "in 3 h", "tomorrow", "in 4 days", "Nov 30" for an upcoming instant. */
 export function untilLabel(at: Date, now: Date): string {
   const minutes = Math.round((at.getTime() - now.getTime()) / 60000);
-  if (minutes < 0) return "now";
-  if (minutes < 60) return `in ${minutes} min`;
-  if (minutes < 60 * 12) return `in ${Math.round(minutes / 60)} h`;
+  if (minutes < 0) return "sekarang";
+  if (minutes < 60) return `dalam ${minutes} menit`;
+  if (minutes < 60 * 12) return `dalam ${Math.round(minutes / 60)} jam`;
   const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((startOf(at) - startOf(now)) / DAY);
-  if (days <= 0) return "today";
-  if (days === 1) return "tomorrow";
-  if (days < 7) return `in ${days} days`;
-  return at.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (days <= 0) return "hari ini";
+  if (days === 1) return "besok";
+  if (days < 7) return `dalam ${days} hari`;
+  return at.toLocaleDateString("id-ID", { month: "short", day: "numeric" });
 }

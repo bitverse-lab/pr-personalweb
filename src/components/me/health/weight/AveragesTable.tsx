@@ -18,16 +18,16 @@ export default function AveragesTable({ title, rows, limit }: { title: string; r
       <div className="card-body">
         <h6 className="mb-3">{title}</h6>
         {rows.length === 0 ? (
-          <p className="text-muted small mb-0">Log your weight to see averages.</p>
+          <p className="text-muted small mb-0">Catat beratmu untuk melihat rata-rata.</p>
         ) : (
           <div className="table-responsive">
             <table className="table table-sm align-middle mb-0">
               <thead>
                 <tr className="text-muted small">
-                  <th>Period</th>
-                  <th className="text-end">Average</th>
-                  <th className="text-end">Entries</th>
-                  <th className="text-end">Change</th>
+                  <th>Periode</th>
+                  <th className="text-end">Rata-rata</th>
+                  <th className="text-end">Catatan</th>
+                  <th className="text-end">Perubahan</th>
                 </tr>
               </thead>
               <tbody>

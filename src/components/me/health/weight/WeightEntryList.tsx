@@ -26,12 +26,12 @@ export default function WeightEntryList({ entries }: { entries: WeightEntryDto[]
         toast.error(result.error);
         return;
       }
-      toast.success("Entry deleted", {
+      toast.success("Catatan dihapus", {
         action: {
-          label: "Undo",
+          label: "Urungkan",
           onClick: () => {
             void logWeight({ date: entry.date, weightKg: entry.weightKg, bodyFatPct: entry.bodyFatPct ?? "", note: entry.note ?? "" }).then(
-              (r) => (r.ok ? toast.success("Entry restored") : toast.error(r.error))
+              (r) => (r.ok ? toast.success("Catatan dipulihkan") : toast.error(r.error))
             );
           },
         },
@@ -45,10 +45,10 @@ export default function WeightEntryList({ entries }: { entries: WeightEntryDto[]
         <table className="table table-sm align-middle mb-0">
           <thead>
             <tr className="text-muted small">
-              <th>Date</th>
-              <th className="text-end">Weight</th>
-              <th className="text-end">Body fat</th>
-              <th>Note</th>
+              <th>Tanggal</th>
+              <th className="text-end">Berat badan</th>
+              <th className="text-end">Lemak tubuh</th>
+              <th>Catatan</th>
               <th />
             </tr>
           </thead>
@@ -60,7 +60,7 @@ export default function WeightEntryList({ entries }: { entries: WeightEntryDto[]
                 <td className="text-end text-muted">{e.bodyFatPct ? `${e.bodyFatPct}%` : "—"}</td>
                 <td className="text-muted small">{e.note}</td>
                 <td className="text-end">
-                  <button type="button" className="btn btn-sm btn-outline-danger border-0" onClick={() => setTarget(e)} aria-label={`Delete entry ${e.date}`}>
+                  <button type="button" className="btn btn-sm btn-outline-danger border-0" onClick={() => setTarget(e)} aria-label={`Hapus catatan ${e.date}`}>
                     <FiTrash2 />
                   </button>
                 </td>
@@ -71,13 +71,13 @@ export default function WeightEntryList({ entries }: { entries: WeightEntryDto[]
       </div>
       {entries.length > 14 && (
         <button type="button" className="btn btn-sm btn-outline-primary border-0 mt-2" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
-          {showAll ? "Show fewer" : `Show all ${entries.length} entries`}
+          {showAll ? "Tampilkan lebih sedikit" : `Tampilkan semua ${entries.length} catatan`}
         </button>
       )}
       {target && (
         <ConfirmDialog
-          title="Delete entry?"
-          message={`${target.weightKg} kg on ${fmtDate(target.date)} will be deleted. You can undo right after.`}
+          title="Hapus catatan?"
+          message={`${target.weightKg} kg pada ${fmtDate(target.date)} akan dihapus. Kamu bisa mengurungkannya sesaat setelahnya.`}
           isPending={isPending}
           onConfirm={confirmDelete}
           onCancel={() => setTarget(null)}

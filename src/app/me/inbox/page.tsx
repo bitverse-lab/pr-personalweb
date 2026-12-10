@@ -12,20 +12,20 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="container-fluid py-4 px-4">
-      <MePageHeader title="Inbox" description="Messages from your public contact form. Only you can read them." />
+      <MePageHeader title="Kotak masuk" description="Pesan dari formulir kontak publikmu. Hanya kamu yang bisa membacanya." />
 
       {!isEmailConfigured() && (
         <div className="alert alert-info small">
-          Email notifications are off, so check here for new messages. To also get an email for each one, add <code>RESEND_API_KEY</code> (and optionally <code>CONTACT_TO</code>) to <code>.env.local</code> — see the README.
+          Notifikasi email mati, jadi cek pesan baru di sini. Agar juga dapat email untuk setiap pesan, tambahkan <code>RESEND_API_KEY</code> (dan opsional <code>CONTACT_TO</code>) ke <code>.env.local</code> — lihat README.
         </div>
       )}
 
       <div className="card rounded shadow-sm">
         <div className="card-body">
-          <div className="btn-group btn-group-sm mb-3" role="group" aria-label="Filter messages">
-            <Link href="/me/inbox" className={`btn ${!unreadOnly ? "btn-primary" : "btn-outline-primary"}`} aria-current={!unreadOnly ? "true" : undefined}>All</Link>
+          <div className="btn-group btn-group-sm mb-3" role="group" aria-label="Saring pesan">
+            <Link href="/me/inbox" className={`btn ${!unreadOnly ? "btn-primary" : "btn-outline-primary"}`} aria-current={!unreadOnly ? "true" : undefined}>Semua</Link>
             <Link href="/me/inbox?filter=unread" className={`btn ${unreadOnly ? "btn-primary" : "btn-outline-primary"}`} aria-current={unreadOnly ? "true" : undefined}>
-              Unread <span className="ms-1 opacity-75">{unread}</span>
+              Belum dibaca <span className="ms-1 opacity-75">{unread}</span>
             </Link>
           </div>
           <InboxList messages={messages} />

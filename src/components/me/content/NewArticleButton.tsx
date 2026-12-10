@@ -20,7 +20,7 @@ export default function NewArticleButton({ className = "btn btn-primary btn-sm d
 
   return (
     <button type="button" className={className} disabled={isPending} onClick={create}>
-      <FiPlus /> New article
+      <FiPlus /> Artikel baru
     </button>
   );
 }

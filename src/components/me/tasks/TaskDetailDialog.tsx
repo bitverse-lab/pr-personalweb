@@ -45,8 +45,8 @@ export default function TaskDetailDialog({
       )}
       {task.dueDate && (
         <p className="small mb-2">
-          <span className="text-muted">Due:</span>{" "}
-          {new Date(`${task.dueDate}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
+          <span className="text-muted">Tenggat:</span>{" "}
+          {new Date(`${task.dueDate}T00:00:00Z`).toLocaleDateString("id-ID", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
           {" · "}
           <DueText due={task.dueDate} today={dayKey(new Date())} />
         </p>
@@ -56,7 +56,7 @@ export default function TaskDetailDialog({
           {task.description}
         </p>
       ) : (
-        <p className="text-muted small mb-3">No description.</p>
+        <p className="text-muted small mb-3">Tanpa deskripsi.</p>
       )}
 
       {items.length > 0 && (
@@ -71,10 +71,10 @@ export default function TaskDetailDialog({
 
       <div className="d-flex justify-content-end gap-2">
         <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose}>
-          Close
+          Tutup
         </button>
         <button type="button" className="btn btn-primary btn-sm" onClick={onEdit}>
-          Edit
+          Ubah
         </button>
       </div>
     </DialogShell>

@@ -53,7 +53,7 @@ export default function DialogShell({ title, description, onClose, maxWidth = 48
               </p>
             )}
           </div>
-          <button type="button" className="btn-close flex-shrink-0" aria-label="Close dialog" onClick={onClose} />
+          <button type="button" className="btn-close flex-shrink-0" aria-label="Tutup dialog" onClick={onClose} />
         </div>
 
         {children}

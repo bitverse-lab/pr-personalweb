@@ -38,19 +38,19 @@ export function PipelineCardBody({ application, nextInterview, now }: { applicat
       <div className="pl-foot">
         {nextInterview ? (
           <span className="pl-pill pl-pill--interview">
-            <FiCalendar aria-hidden /> Interview {untilLabel(new Date(nextInterview), now)}
+            <FiCalendar aria-hidden /> Wawancara {untilLabel(new Date(nextInterview), now)}
           </span>
         ) : nudge !== null ? (
-          <span className="pl-pill pl-pill--nudge" title="No reply for a while: a short follow-up email often helps">
-            <FiClock aria-hidden /> Follow up · {shortAge(nudge)}
+          <span className="pl-pill pl-pill--nudge" title="Lama tanpa balasan: email follow-up singkat sering membantu">
+            <FiClock aria-hidden /> Follow-up · {shortAge(nudge)}
           </span>
         ) : application.followUpOn ? (
-          <span className="pl-pill pl-pill--interview" title="Follow-up date you set">
-            <FiBell aria-hidden /> Follow up {new Date(`${application.followUpOn}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+          <span className="pl-pill pl-pill--interview" title="Tanggal follow-up yang kamu atur">
+            <FiBell aria-hidden /> Follow-up {new Date(`${application.followUpOn}T00:00:00`).toLocaleDateString("id-ID", { month: "short", day: "numeric" })}
           </span>
         ) : (
-          <span className="pl-age" title="Time in this stage">
-            {inStage === 0 ? "New today" : `${shortAge(inStage)} in stage`}
+          <span className="pl-age" title="Waktu di tahap ini">
+            {inStage === 0 ? "Baru hari ini" : `${shortAge(inStage)} di tahap ini`}
           </span>
         )}
       </div>
@@ -67,8 +67,8 @@ export default function PipelineCard({ application, nextInterview, now }: { appl
       className={`pl-card${isDragging ? " is-placeholder" : ""}`}
       {...listeners}
       {...attributes}
-      aria-label={`${application.roleTitle} at ${application.companyName}. Drag to change stage`}
-      aria-roledescription="draggable application"
+      aria-label={`${application.roleTitle} di ${application.companyName}. Seret untuk mengubah tahap`}
+      aria-roledescription="lamaran yang bisa diseret"
     >
       <PipelineCardBody application={application} nextInterview={nextInterview} now={now} />
     </div>

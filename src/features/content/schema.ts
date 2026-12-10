@@ -10,7 +10,7 @@ export const richDocSchema = z.custom<RichDoc>().superRefine((value, ctx) => {
 
 export const tagListSchema = z
   .array(z.string().trim().min(1).max(30))
-  .max(10, "Use at most 10 tags")
+  .max(10, "Maksimal 10 tag")
   .transform((names) => {
     const seen = new Set<string>();
     return names.filter((n) => {
@@ -25,18 +25,18 @@ const optionalUrl = z
   .string()
   .trim()
   .max(2000)
-  .refine((v) => v === "" || /^https?:\/\//i.test(v), "Cover image must be an http(s) URL")
+  .refine((v) => v === "" || /^https?:\/\//i.test(v), "Gambar sampul harus URL http(s)")
   .nullish();
 
 export const articleTranslations = translationsInput({ title: trText(160), excerpt: trText(400), content: richDocSchema.nullable().optional() });
 
 export const saveArticleSchema = z.object({
   id: z.uuid(),
-  title: z.string().trim().max(160, "Title is too long"),
+  title: z.string().trim().max(160, "Judul terlalu panjang"),
   slug: z.string().trim().max(120),
   // True while the slug still follows the title: a clash is then resolved by numbering, not refused.
   slugAuto: z.boolean().optional(),
-  excerpt: z.string().trim().max(400, "Excerpt must be 400 characters or fewer").nullish(),
+  excerpt: z.string().trim().max(400, "Ringkasan maksimal 400 karakter").nullish(),
   content: richDocSchema,
   coverUrl: optionalUrl,
   tags: tagListSchema,
@@ -97,4 +97,4 @@ export const journalFiltersSchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(30),
 });
 
-export const journalNoteSchema = z.object({ text: z.string().trim().min(1, "Write something first").max(2000, "Keep quick notes under 2000 characters") });
+export const journalNoteSchema = z.object({ text: z.string().trim().min(1, "Tulis sesuatu dulu").max(2000, "Catatan cepat maksimal 2000 karakter") });

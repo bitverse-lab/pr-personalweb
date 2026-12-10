@@ -116,13 +116,13 @@ export const articleService = {
     const problem = validateDoc(input.content) ?? (input.translations?.id?.content ? validateDoc(input.translations.id.content) : null);
     if (problem) return { ok: false, error: problem };
     const current = await articleRepository.findById(userId, id);
-    if (!current) return { ok: false, error: "Article not found" };
+    if (!current) return { ok: false, error: "Artikel tidak ditemukan" };
     let slug = slugify(input.slug);
     let slugError: string | null = null;
     if (await articleRepository.slugTaken(userId, slug, id)) {
       if (input.slugAuto) slug = await uniqueSlug(userId, slug, id);
       else {
-        slugError = `"${slug}" is already used by another article`;
+        slugError = `"${slug}" sudah dipakai artikel lain`;
         slug = current.slug;
       }
     }
@@ -148,7 +148,7 @@ export const articleService = {
       if (updated) await articleRepository.setTags(userId, id, input.tags, tx);
       return updated;
     });
-    if (!row) return { ok: false, error: "Article not found" };
+    if (!row) return { ok: false, error: "Artikel tidak ditemukan" };
     return {
       ok: true,
       data: { updatedAt: row.updatedAt.toISOString(), slug: row.slug, slugError, wasLive: current.status === "published", previousSlug: current.slug },
@@ -157,17 +157,17 @@ export const articleService = {
 
   async setStatus(userId: string, id: string, status: ArticleStatus): Promise<ServiceResult<ArticleListItem>> {
     const current = await articleRepository.findById(userId, id);
-    if (!current) return { ok: false, error: "Article not found" };
+    if (!current) return { ok: false, error: "Artikel tidak ditemukan" };
     if (status === "published") {
-      if (!current.title.trim()) return { ok: false, error: "Give the article a title before publishing" };
-      if (current.wordCount === 0) return { ok: false, error: "Write something before publishing" };
-      if (current.slug.startsWith("draft-")) return { ok: false, error: "Set a URL slug before publishing" };
+      if (!current.title.trim()) return { ok: false, error: "Beri judul artikel sebelum terbit" };
+      if (current.wordCount === 0) return { ok: false, error: "Tulis sesuatu sebelum terbit" };
+      if (current.slug.startsWith("draft-")) return { ok: false, error: "Atur slug URL sebelum terbit" };
     }
     const row = await articleRepository.update(userId, id, {
       status,
       publishedAt: status === "published" ? (current.publishedAt ?? new Date()) : current.publishedAt,
     });
-    if (!row) return { ok: false, error: "Article not found" };
+    if (!row) return { ok: false, error: "Artikel tidak ditemukan" };
     const tagMap = await articleRepository.tagsFor([id]);
     return { ok: true, data: toItem(row, tagMap.get(id) ?? []) };
   },

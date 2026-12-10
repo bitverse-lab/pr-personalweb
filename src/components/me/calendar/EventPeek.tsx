@@ -45,7 +45,7 @@ export function EventPeek({
       <h3 className="cal-pop-title">{event.title}</h3>
       <p className="cal-pop-when">
         {formatWhen(start, end, event.allDay)}
-        {rel && rel !== "ended" && <span className="cal-rel">{rel}</span>}
+        {rel && rel !== "selesai" && <span className="cal-rel">{rel}</span>}
       </p>
       {rule && (
         <p className="cal-pop-meta">
@@ -64,28 +64,28 @@ export function EventPeek({
       )}
       {event.description && <p className="cal-pop-desc">{event.description}</p>}
       {askScope ? (
-        <div className="cal-pop-scope mt-3" role="group" aria-label="Delete recurring event">
-          <p className="mb-2 fw-semibold">Delete recurring event</p>
+        <div className="cal-pop-scope mt-3" role="group" aria-label="Hapus acara berulang">
+          <p className="mb-2 fw-semibold">Hapus acara berulang</p>
           <div className="d-flex flex-wrap gap-1">
-            <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => onDelete("one")}>This event</button>
-            <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => onDelete("all")}>All events</button>
-            <button type="button" className="btn btn-sm btn-outline-primary border-0 ms-auto" onClick={() => setAskScope(false)}>Cancel</button>
+            <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => onDelete("one")}>Acara ini</button>
+            <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => onDelete("all")}>Semua acara</button>
+            <button type="button" className="btn btn-sm btn-outline-primary border-0 ms-auto" onClick={() => setAskScope(false)}>Batal</button>
           </div>
         </div>
       ) : (
       <div className="d-flex gap-1 mt-3">
         <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={onEdit}>
-          <FiEdit2 aria-hidden /> {event.seriesId ? "Edit series" : "Edit"}
+          <FiEdit2 aria-hidden /> {event.seriesId ? "Ubah rangkaian" : "Ubah"}
         </button>
         <button type="button" className="btn btn-sm btn-outline-primary border-0 d-inline-flex align-items-center gap-1" onClick={onDuplicate}>
-          <FiCopy aria-hidden /> Duplicate
+          <FiCopy aria-hidden /> Duplikat
         </button>
         <button
           type="button"
           className="btn btn-sm btn-outline-danger border-0 d-inline-flex align-items-center gap-1 ms-auto"
           onClick={() => (event.seriesId ? setAskScope(true) : onDelete("all"))}
         >
-          <FiTrash2 aria-hidden /> Delete
+          <FiTrash2 aria-hidden /> Hapus
         </button>
       </div>
       )}
@@ -109,15 +109,15 @@ export function TaskPeek({
   const due = new Date(`${task.dueDate}T00:00:00`);
   return (
     <CalendarPopover at={at} label={task.title} onClose={onClose}>
-      <p className="cal-pop-cat">Task</p>
+      <p className="cal-pop-cat">Tugas</p>
       <h3 className={`cal-pop-title${task.done ? " text-decoration-line-through text-muted" : ""}`}>{task.title}</h3>
-      <p className="cal-pop-when">Due {due.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</p>
+      <p className="cal-pop-when">Tenggat {due.toLocaleDateString("id-ID", { weekday: "short", month: "short", day: "numeric" })}</p>
       <div className="d-flex gap-1 mt-3">
         <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={onToggle} disabled={pending}>
-          {task.done ? <FiSquare aria-hidden /> : <FiCheckSquare aria-hidden />} {task.done ? "Mark not done" : "Mark done"}
+          {task.done ? <FiSquare aria-hidden /> : <FiCheckSquare aria-hidden />} {task.done ? "Tandai belum selesai" : "Tandai selesai"}
         </button>
         <Link href="/me/tasks" className="btn btn-sm btn-outline-primary border-0 d-inline-flex align-items-center gap-1 ms-auto">
-          Open in Tasks <FiArrowRight aria-hidden />
+          Buka di Tugas <FiArrowRight aria-hidden />
         </Link>
       </div>
     </CalendarPopover>

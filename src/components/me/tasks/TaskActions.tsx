@@ -21,7 +21,7 @@ export default function TaskActions({ task, onOpen }: { task: TaskActionsTask; o
           type="button"
           className="btn btn-sm btn-outline-primary border-0"
           onClick={() => setDetailOpen(true)}
-          aria-label="View task details"
+          aria-label="Lihat detail tugas"
         >
           <FiEye />
         </button>
@@ -30,7 +30,7 @@ export default function TaskActions({ task, onOpen }: { task: TaskActionsTask; o
         type="button"
         className="btn btn-sm btn-outline-primary border-0"
         onClick={() => (onOpen ? onOpen() : setEditOpen(true))}
-        aria-label="Edit task"
+        aria-label="Ubah tugas"
       >
         <FiEdit2 />
       </button>

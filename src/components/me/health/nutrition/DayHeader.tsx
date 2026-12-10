@@ -18,28 +18,28 @@ export default function DayHeader({ date, today, isEmpty }: { date: string; toda
     startTransition(async () => {
       const result = await copyMealsFromDate({ from: addDays(date, -1), to: date });
       if (!result.ok) return toast.error(result.error);
-      toast.success(`Copied ${result.data.count} items from the previous day`);
+      toast.success(`${result.data.count} item disalin dari hari sebelumnya`);
     });
   };
 
   return (
     <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
       <div className="d-flex align-items-center gap-2">
-        <button type="button" className="btn btn-outline-primary btn-sm" aria-label="Previous day" onClick={() => go(addDays(date, -1))}>
+        <button type="button" className="btn btn-outline-primary btn-sm" aria-label="Hari sebelumnya" onClick={() => go(addDays(date, -1))}>
           <FiChevronLeft />
         </button>
-        <input type="date" className="form-control form-control-sm" style={{ width: 160 }} aria-label="Pick a date" value={date} max={today} onChange={(e) => e.target.value && go(e.target.value)} />
-        <button type="button" className="btn btn-outline-primary btn-sm" aria-label="Next day" disabled={date >= today} onClick={() => go(addDays(date, 1))}>
+        <input type="date" className="form-control form-control-sm" style={{ width: 160 }} aria-label="Pilih tanggal" value={date} max={today} onChange={(e) => e.target.value && go(e.target.value)} />
+        <button type="button" className="btn btn-outline-primary btn-sm" aria-label="Hari berikutnya" disabled={date >= today} onClick={() => go(addDays(date, 1))}>
           <FiChevronRight />
         </button>
         {date !== today && (
-          <button type="button" className="btn btn-link btn-sm" onClick={() => go(today)}>Today</button>
+          <button type="button" className="btn btn-link btn-sm" onClick={() => go(today)}>Hari ini</button>
         )}
         <span className="text-muted small d-none d-md-inline">{fmtDate(date, { weekday: "long", month: "long", day: "numeric" })}</span>
       </div>
       {isEmpty && (
         <button type="button" className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1" disabled={isPending} onClick={copyPrevious}>
-          <FiCopy /> Copy previous day
+          <FiCopy /> Salin hari sebelumnya
         </button>
       )}
     </div>

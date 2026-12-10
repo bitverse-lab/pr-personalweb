@@ -9,11 +9,11 @@ export interface MediaReferences {
 
 export function mediaReferenceLabels(refs: MediaReferences): string[] {
   const labels: string[] = [];
-  if (refs.articles) labels.push(`${refs.articles} article${refs.articles === 1 ? "" : "s"}`);
-  if (refs.journal) labels.push(`${refs.journal} journal entr${refs.journal === 1 ? "y" : "ies"}`);
-  if (refs.projects) labels.push(`${refs.projects} project${refs.projects === 1 ? "" : "s"}`);
-  if (refs.profile) labels.push("your profile photo");
-  if (refs.cv) labels.push(`your CV files (Profile & CV)`);
-  if (refs.applications) labels.push(`${refs.applications} application${refs.applications === 1 ? "" : "s"}`);
+  if (refs.articles) labels.push(`${refs.articles} artikel`);
+  if (refs.journal) labels.push(`${refs.journal} catatan jurnal`);
+  if (refs.projects) labels.push(`${refs.projects} proyek`);
+  if (refs.profile) labels.push("foto profilmu");
+  if (refs.cv) labels.push(`file CV kamu (Profil & CV)`);
+  if (refs.applications) labels.push(`${refs.applications} lamaran`);
   return labels;
 }

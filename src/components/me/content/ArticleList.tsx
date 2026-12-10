@@ -13,7 +13,7 @@ import ArticleStatusBadge from "./ArticleStatusBadge";
 import type { ArticleListItem } from "@/server/services/article-service";
 import AnimatedList from "@/components/shared/AnimatedList";
 
-const fmt = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const fmt = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { month: "short", day: "numeric", year: "numeric" });
 
 export default function ArticleList({ items, filtered }: { items: ArticleListItem[]; filtered: boolean }) {
   const [target, setTarget] = useState<ArticleListItem | null>(null);
@@ -28,8 +28,8 @@ export default function ArticleList({ items, filtered }: { items: ArticleListIte
       setTarget(null);
       if (!result.ok) return toast.error(result.error);
       const snapshot = result.data;
-      toast.success("Article deleted", {
-        action: { label: "Undo", onClick: () => void restoreArticle(snapshot).then((r) => (r.ok ? toast.success("Article restored") : toast.error(r.error))) },
+      toast.success("Artikel dihapus", {
+        action: { label: "Urungkan", onClick: () => void restoreArticle(snapshot).then((r) => (r.ok ? toast.success("Artikel dipulihkan") : toast.error(r.error))) },
       });
     });
   };
@@ -38,15 +38,15 @@ export default function ArticleList({ items, filtered }: { items: ArticleListIte
     startTransition(async () => {
       const result = await setArticleStatus({ id: article.id, status });
       if (!result.ok) return toast.error(result.error);
-      toast.success(status === "archived" ? "Article archived" : "Moved back to drafts");
+      toast.success(status === "archived" ? "Artikel diarsipkan" : "Dikembalikan ke draf");
     });
 
   if (items.length === 0) {
     return (
       <EmptyState
         icon={FiFileText}
-        title={filtered ? "No articles match" : "No articles yet"}
-        description={filtered ? "Try a different filter or search term." : "Start a draft — it stays private until you publish it."}
+        title={filtered ? "Tidak ada artikel yang cocok" : "Belum ada artikel"}
+        description={filtered ? "Coba filter atau kata kunci lain." : "Mulai draf — tetap pribadi sampai kamu menerbitkannya."}
       />
     );
   }
@@ -66,15 +66,15 @@ export default function ArticleList({ items, filtered }: { items: ArticleListIte
             )}
             <Link href={`/me/articles/${a.id}`} className="flex-grow-1 text-decoration-none text-dark min-w-0">
               <div className="d-flex flex-wrap align-items-center gap-2">
-                <strong className="text-truncate">{a.title || "Untitled"}</strong>
+                <strong className="text-truncate">{a.title || "Tanpa judul"}</strong>
                 <ArticleStatusBadge status={a.status} />
                 <TranslationBadge translations={a.translations} fields={["title", "excerpt"]} />
               </div>
               {a.excerpt && <div className="text-muted small text-truncate">{a.excerpt}</div>}
               <div className="text-muted small">
-                {a.status === "published" && a.publishedAt ? `Published ${fmt(a.publishedAt)}` : `Edited ${fmt(a.updatedAt)}`}
+                {a.status === "published" && a.publishedAt ? `Terbit ${fmt(a.publishedAt)}` : `Diubah ${fmt(a.updatedAt)}`}
                 {" · "}
-                {a.wordCount} words · {readingMinutes(a.wordCount)} min read
+                {a.wordCount} kata · {readingMinutes(a.wordCount)} menit baca
                 {a.tags.map((t) => (
                   <span key={t} className="task-tag ms-2">#{t.toLowerCase()}</span>
                 ))}
@@ -82,20 +82,20 @@ export default function ArticleList({ items, filtered }: { items: ArticleListIte
             </Link>
             <div className="text-nowrap">
               {a.status === "published" && (
-                <Link href={`/articles/${a.slug}`} target="_blank" className="btn btn-sm btn-outline-primary border-0" aria-label={`View ${a.title} on the site`}>
+                <Link href={`/articles/${a.slug}`} target="_blank" className="btn btn-sm btn-outline-primary border-0" aria-label={`Lihat ${a.title} di situs`}>
                   <FiExternalLink />
                 </Link>
               )}
               {a.status === "archived" ? (
-                <button type="button" className="btn btn-sm btn-outline-primary border-0" aria-label={`Restore ${a.title} to drafts`} disabled={isPending} onClick={() => changeStatus(a, "draft")}>
+                <button type="button" className="btn btn-sm btn-outline-primary border-0" aria-label={`Kembalikan ${a.title} ke draf`} disabled={isPending} onClick={() => changeStatus(a, "draft")}>
                   <FiRotateCcw />
                 </button>
               ) : (
-                <button type="button" className="btn btn-sm btn-outline-secondary border-0" aria-label={`Archive ${a.title}`} disabled={isPending} onClick={() => changeStatus(a, "archived")}>
+                <button type="button" className="btn btn-sm btn-outline-secondary border-0" aria-label={`Arsipkan ${a.title}`} disabled={isPending} onClick={() => changeStatus(a, "archived")}>
                   <FiArchive />
                 </button>
               )}
-              <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Delete ${a.title}`} onClick={() => setTarget(a)}>
+              <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Hapus ${a.title}`} onClick={() => setTarget(a)}>
                 <FiTrash2 />
               </button>
             </div>
@@ -104,8 +104,8 @@ export default function ArticleList({ items, filtered }: { items: ArticleListIte
       </AnimatedList>
       {target && (
         <ConfirmDialog
-          title="Delete article?"
-          message={`"${target.title || "Untitled"}" will be deleted${target.status === "published" ? " and removed from your public site" : ""}. You can undo right after.`}
+          title="Hapus artikel?"
+          message={`"${target.title || "Tanpa judul"}" akan dihapus${target.status === "published" ? " dan dihilangkan dari situs publik" : ""}. Kamu bisa mengurungkannya sesaat setelahnya.`}
           isPending={isPending}
           onConfirm={confirmDelete}
           onCancel={() => setTarget(null)}

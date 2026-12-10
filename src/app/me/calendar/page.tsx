@@ -14,7 +14,7 @@ export default async function CalendarPage() {
 
   return (
     <div className="container-fluid py-4 px-4">
-      <MePageHeader title="Calendar" description="Plan your days and weeks." />
+      <MePageHeader title="Kalender" description="Rencanakan hari dan minggumu." />
       <CalendarShell
         initialRange={range}
         initialEvents={events.map(toCalendarEventInput)}

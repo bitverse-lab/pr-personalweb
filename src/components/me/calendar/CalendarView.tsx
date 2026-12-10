@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import FullCalendar from "@fullcalendar/react";
+import idLocale from "@fullcalendar/core/locales/id";
 import type { CalendarApi, DatesSetArg, EventClickArg, EventContentArg, EventDropArg } from "@fullcalendar/core";
 import type { EventResizeDoneArg } from "@fullcalendar/interaction";
 import dayGridPlugin from "@fullcalendar/daygrid";
@@ -155,6 +156,9 @@ const CalendarView = function CalendarView({
       plugins={[dayGridPlugin, timeGridPlugin, listPlugin, multiMonthPlugin, interactionPlugin]}
       initialView={initialView}
       headerToolbar={false}
+      locale={idLocale}
+      // The Indonesian locale starts weeks on Monday; the week strip and mini calendars start on Sunday.
+      firstDay={0}
       height={timeGrid ? 760 : "auto"}
       scrollTime="07:00:00"
       eventDisplay="block"

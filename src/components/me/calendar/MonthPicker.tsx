@@ -32,16 +32,16 @@ export default function MonthPicker({
   const today = dayKey(new Date());
   const from = shown ? dayKey(shown.start) : "";
   const to = shown ? dayKey(shown.end) : "";
-  const label = new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const label = new Date(y, m - 1, 1).toLocaleDateString("id-ID", { month: "long", year: "numeric" });
 
   return (
-    <div className="cal-mini" role="group" aria-label="Jump to a date">
+    <div className="cal-mini" role="group" aria-label="Lompat ke tanggal">
       <div className="cal-mini-head">
         <span className="cal-mini-title" aria-live="polite">{label}</span>
-        <button type="button" className="cal-mini-nav" onClick={() => step(-1)} aria-label="Previous month">
+        <button type="button" className="cal-mini-nav" onClick={() => step(-1)} aria-label="Bulan sebelumnya">
           <FiChevronLeft aria-hidden />
         </button>
-        <button type="button" className="cal-mini-nav" onClick={() => step(1)} aria-label="Next month">
+        <button type="button" className="cal-mini-nav" onClick={() => step(1)} aria-label="Bulan berikutnya">
           <FiChevronRight aria-hidden />
         </button>
       </div>
@@ -58,7 +58,7 @@ export default function MonthPicker({
               key={key}
               type="button"
               className={`cal-mini-day${inView ? " is-shown" : ""}${key === today ? " is-today" : ""}${busyDays.has(key) ? " is-busy" : ""}`}
-              aria-label={date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+              aria-label={date.toLocaleDateString("id-ID", { weekday: "long", month: "long", day: "numeric" })}
               aria-current={key === today ? "date" : undefined}
               onClick={() => onPick(date)}
             >

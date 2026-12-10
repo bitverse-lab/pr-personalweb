@@ -57,7 +57,7 @@ export default function CalendarPopover({
         <div className="d-flex align-items-start justify-content-between gap-2">
           <span id={titleId} className="visually-hidden">{label}</span>
           <div className="flex-grow-1 min-w-0">{children}</div>
-          <button type="button" className="btn btn-sm btn-outline-primary border-0 cal-pop-close" onClick={onClose} aria-label="Close">
+          <button type="button" className="btn btn-sm btn-outline-primary border-0 cal-pop-close" onClick={onClose} aria-label="Tutup">
             <FiX aria-hidden />
           </button>
         </div>

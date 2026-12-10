@@ -38,27 +38,27 @@ export default function ProductivityStats({ activity, overdue, today }: { activi
   const { streak, thisWeek, lastWeek } = computeStats(activity, today);
   const delta = thisWeek - lastWeek;
   const DeltaIcon = delta > 0 ? FiArrowUp : delta < 0 ? FiArrowDown : FiMinus;
-  const deltaText = delta === 0 ? "Same as last week" : `${delta > 0 ? "+" : ""}${delta} vs last week`;
+  const deltaText = delta === 0 ? "Sama dengan minggu lalu" : `${delta > 0 ? "+" : ""}${delta} vs minggu lalu`;
 
   return (
     <div className="row row-cols-1 row-cols-sm-3 g-2 mb-4">
       <Tile label="Streak">
         <div className="h3 mb-0 d-flex align-items-center gap-2">
           <FiZap className="text-primary" aria-hidden /> {streak}
-          <span className="text-muted fs-6 fw-normal">{streak === 1 ? "day" : "days"}</span>
+          <span className="text-muted fs-6 fw-normal">{"hari"}</span>
         </div>
       </Tile>
-      <Tile label="Done this week">
+      <Tile label="Selesai minggu ini">
         <div className="h3 mb-0">{thisWeek}</div>
         <div className="small text-muted d-flex align-items-center gap-1">
           <DeltaIcon aria-hidden /> {deltaText}
         </div>
       </Tile>
-      <Tile label="Overdue">
+      <Tile label="Terlambat">
         <div className="h3 mb-0 d-flex align-items-center gap-2">
           {overdue > 0 && <FiAlertTriangle className="text-danger" aria-hidden />} {overdue}
         </div>
-        <div className="small text-muted">{overdue === 0 ? "Nothing overdue" : "open past due date"}</div>
+        <div className="small text-muted">{overdue === 0 ? "Tidak ada yang terlambat" : "terbuka melewati tenggat"}</div>
       </Tile>
     </div>
   );

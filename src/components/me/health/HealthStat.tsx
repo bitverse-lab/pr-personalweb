@@ -31,7 +31,7 @@ export default function HealthStat({
             {hint && <div className="health-stat-hint">{hint}</div>}
           </div>
           {hasRing && (
-            <svg className={`health-ring ${tone}`} viewBox="0 0 52 52" width="52" height="52" role="img" aria-label={`${Math.round(pct * 100)}% of target`}>
+            <svg className={`health-ring ${tone}`} viewBox="0 0 52 52" width="52" height="52" role="img" aria-label={`${Math.round(pct * 100)}% dari target`}>
               <circle cx="26" cy="26" r={r} className="health-ring-track" />
               <circle cx="26" cy="26" r={r} className="health-ring-fill" strokeDasharray={c} strokeDashoffset={c * (1 - Math.min(1, pct))} />
               <text x="26" y="30" textAnchor="middle" className="health-ring-text">

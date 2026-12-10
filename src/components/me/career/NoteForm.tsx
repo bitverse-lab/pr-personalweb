@@ -19,7 +19,7 @@ export default function NoteForm({ applicationId }: { applicationId: string }) {
         return;
       }
       setBody("");
-      toast.success("Note added to the timeline");
+      toast.success("Catatan ditambahkan ke linimasa");
     });
   };
 
@@ -28,12 +28,12 @@ export default function NoteForm({ applicationId }: { applicationId: string }) {
       <input
         name="note"
         className="form-control form-control-sm"
-        placeholder="Add a note to the timeline"
+        placeholder="Tambahkan catatan ke linimasa"
         value={body}
         onChange={(e) => setBody(e.target.value)}
       />
       <button type="submit" className="btn btn-primary btn-sm" disabled={isPending || !body.trim()}>
-        Add
+        Tambah
       </button>
     </form>
   );

@@ -75,19 +75,19 @@ export default function ApplicationFormDialog({
         setError(result.error);
         return;
       }
-      toast.success(isEdit ? "Application updated" : "Application added");
+      toast.success(isEdit ? "Lamaran diperbarui" : "Lamaran ditambahkan");
       onSaved?.(result.data.id);
       onClose();
     });
   };
 
   return (
-    <DialogShell title={isEdit ? "Edit application" : "New application"} onClose={onClose}>
+    <DialogShell title={isEdit ? "Ubah lamaran" : "Lamaran baru"} onClose={onClose}>
       <form onSubmit={handleSubmit}>
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
         <div className="row">
           <div className="col-md-6 mb-3">
-            <label className="form-label" htmlFor="app-company">Company</label>
+            <label className="form-label" htmlFor="app-company">Perusahaan</label>
             <input id="app-company"
               name="company"
               className="form-control"
@@ -103,7 +103,7 @@ export default function ApplicationFormDialog({
             </datalist>
           </div>
           <div className="col-md-6 mb-3">
-            <label className="form-label" htmlFor="app-role">Role</label>
+            <label className="form-label" htmlFor="app-role">Posisi</label>
             <input id="app-role"
               name="role"
               className="form-control"
@@ -116,7 +116,7 @@ export default function ApplicationFormDialog({
         <div className="row">
           {!isEdit && (
             <div className="col-md-6 mb-3">
-              <label className="form-label" htmlFor="app-status">Stage</label>
+              <label className="form-label" htmlFor="app-status">Tahap</label>
               <select id="app-status"
                 name="status"
                 className="form-select"
@@ -132,7 +132,7 @@ export default function ApplicationFormDialog({
             </div>
           )}
           <div className="col-md-6 mb-3">
-            <label className="form-label" htmlFor="app-appliedAt">Applied on</label>
+            <label className="form-label" htmlFor="app-appliedAt">Dilamar pada</label>
             <input id="app-appliedAt"
               name="appliedAt"
               type="date"
@@ -144,7 +144,7 @@ export default function ApplicationFormDialog({
         </div>
         <div className="row">
           <div className="col-md-6 mb-3">
-            <label className="form-label" htmlFor="app-location">Location</label>
+            <label className="form-label" htmlFor="app-location">Lokasi</label>
             <input id="app-location"
               name="location"
               className="form-control"
@@ -153,15 +153,15 @@ export default function ApplicationFormDialog({
             />
           </div>
           <div className="col-md-6 mb-3">
-            <label className="form-label" htmlFor="app-workMode">Work mode</label>
+            <label className="form-label" htmlFor="app-workMode">Mode kerja</label>
             <select id="app-workMode"
               name="workMode"
               className="form-select"
               value={workMode}
               onChange={(e) => setWorkMode(e.target.value as WorkMode | "")}
             >
-              <option value="">Not set</option>
-              <option value="onsite">Onsite</option>
+              <option value="">Belum diatur</option>
+              <option value="onsite">Di kantor</option>
               <option value="hybrid">Hybrid</option>
               <option value="remote">Remote</option>
             </select>
@@ -169,7 +169,7 @@ export default function ApplicationFormDialog({
         </div>
         <div className="row">
           <div className="col-md-6 mb-3">
-            <label className="form-label" htmlFor="app-jobUrl">Job posting URL</label>
+            <label className="form-label" htmlFor="app-jobUrl">URL lowongan</label>
             <input id="app-jobUrl"
               name="jobUrl"
               type="url"
@@ -180,7 +180,7 @@ export default function ApplicationFormDialog({
             />
           </div>
           <div className="col-md-6 mb-3">
-            <label className="form-label" htmlFor="app-salaryRange">Salary range</label>
+            <label className="form-label" htmlFor="app-salaryRange">Rentang gaji</label>
             <input id="app-salaryRange"
               name="salaryRange"
               className="form-control"
@@ -191,11 +191,11 @@ export default function ApplicationFormDialog({
         </div>
         <div className="row">
           <div className="col-md-6 mb-3">
-            <span className="form-label d-block" aria-hidden>Excitement</span>
-            <StarRating value={excitement} onChange={setExcitement} label="Excitement" />
+            <span className="form-label d-block" aria-hidden>Antusiasme</span>
+            <StarRating value={excitement} onChange={setExcitement} label="Antusiasme" />
           </div>
           <div className="col-md-6 mb-3">
-            <label className="form-label" htmlFor="app-followUpOn">Follow up on</label>
+            <label className="form-label" htmlFor="app-followUpOn">Follow-up pada</label>
             <input id="app-followUpOn"
               name="followUpOn"
               type="date"
@@ -206,7 +206,7 @@ export default function ApplicationFormDialog({
           </div>
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor="app-notes">Notes</label>
+          <label className="form-label" htmlFor="app-notes">Catatan</label>
           <textarea id="app-notes"
             name="notes"
             className="form-control"
@@ -217,14 +217,14 @@ export default function ApplicationFormDialog({
         </div>
         <div className="d-flex justify-content-end gap-2">
           <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose} disabled={isPending}>
-            Cancel
+            Batal
           </button>
           <button
             type="submit"
             className="btn btn-primary btn-sm"
             disabled={isPending || !companyName.trim() || !roleTitle.trim()}
           >
-            Save
+            Simpan
           </button>
         </div>
       </form>

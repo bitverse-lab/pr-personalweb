@@ -30,7 +30,7 @@ export default function FoodFormDialog({ food, onClose }: { food?: FoodDto; onCl
     startTransition(async () => {
       const result = food ? await updateFood({ id: food.id, data: f }) : await createFood(f);
       if (!result.ok) return setError(result.error);
-      toast.success(food ? "Food updated" : "Food added");
+      toast.success(food ? "Makanan diperbarui" : "Makanan ditambahkan");
       onClose();
     });
   };
@@ -43,38 +43,38 @@ export default function FoodFormDialog({ food, onClose }: { food?: FoodDto; onCl
   );
 
   return (
-    <DialogShell title={food ? "Edit food" : "New food"} onClose={onClose}>
-      <p className="text-muted small">Values are per one serving. Changing a food never rewrites meals you already logged.</p>
+    <DialogShell title={food ? "Ubah makanan" : "Makanan baru"} onClose={onClose}>
+      <p className="text-muted small">Nilai per satu porsi. Mengubah makanan tidak pernah mengubah catatan makan yang sudah ada.</p>
       <form onSubmit={submit}>
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
         <div className="row g-2 mb-2">
           <div className="col-12 col-md-8">
-            <label className="form-label small mb-1" htmlFor="f-name">Name</label>
+            <label className="form-label small mb-1" htmlFor="f-name">Nama</label>
             <input id="f-name" className="form-control" maxLength={120} value={f.name} onChange={set("name")} required />
           </div>
           <div className="col-12 col-md-4">
-            <label className="form-label small mb-1" htmlFor="f-brand">Brand (opt.)</label>
+            <label className="form-label small mb-1" htmlFor="f-brand">Merek (opsional)</label>
             <input id="f-brand" className="form-control" maxLength={80} value={f.brand} onChange={set("brand")} />
           </div>
           <div className="col-6">
-            <label className="form-label small mb-1" htmlFor="f-size">Serving size</label>
+            <label className="form-label small mb-1" htmlFor="f-size">Ukuran porsi</label>
             <input id="f-size" type="number" min="0.1" step="0.1" className="form-control" value={f.servingSize} onChange={set("servingSize")} required />
           </div>
           <div className="col-6">
-            <label className="form-label small mb-1" htmlFor="f-unit">Unit</label>
+            <label className="form-label small mb-1" htmlFor="f-unit">Satuan</label>
             <select id="f-unit" className="form-select" value={f.servingUnit} onChange={set("servingUnit")}>
               {UNITS.map((u) => (<option key={u} value={u}>{u}</option>))}
             </select>
           </div>
-          {num("Calories (kcal)", "calories", true)}
+          {num("Kalori (kkal)", "calories", true)}
           {num("Protein (g)", "protein")}
-          {num("Carbs (g)", "carbs")}
-          {num("Fat (g)", "fat")}
-          {num("Fiber (g)", "fiber")}
+          {num("Karbo (g)", "carbs")}
+          {num("Lemak (g)", "fat")}
+          {num("Serat (g)", "fiber")}
         </div>
         <div className="d-flex justify-content-end gap-2 mt-3">
-          <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose} disabled={isPending}>Cancel</button>
-          <button type="submit" className="btn btn-primary btn-sm" disabled={isPending || !f.name.trim() || !f.calories}>Save</button>
+          <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose} disabled={isPending}>Batal</button>
+          <button type="submit" className="btn btn-primary btn-sm" disabled={isPending || !f.name.trim() || !f.calories}>Simpan</button>
         </div>
       </form>
     </DialogShell>

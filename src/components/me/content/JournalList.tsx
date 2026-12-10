@@ -9,7 +9,7 @@ import type { JournalSummary } from "@/server/services/journal-service";
 import AnimatedList from "@/components/shared/AnimatedList";
 
 const fmt = (d: string, withYear = true) =>
-  new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", ...(withYear ? { year: "numeric" } : {}), timeZone: "UTC" });
+  new Date(`${d}T00:00:00Z`).toLocaleDateString("id-ID", { weekday: "short", month: "short", day: "numeric", ...(withYear ? { year: "numeric" } : {}), timeZone: "UTC" });
 
 export function MoodBadge({ mood }: { mood: number | null }) {
   const found = MOODS.find((m) => m.value === mood);
@@ -28,8 +28,8 @@ export default function JournalList({ entries, filtered, tagHrefs }: { entries: 
     return (
       <EmptyState
         icon={FiBook}
-        title={filtered ? "No entries match" : "No journal entries yet"}
-        description={filtered ? "Try a different search or tag." : "Write today's entry — it stays private to you."}
+        title={filtered ? "Tidak ada catatan yang cocok" : "Belum ada catatan jurnal"}
+        description={filtered ? "Coba kata kunci atau tag lain." : "Tulis catatan hari ini — hanya kamu yang bisa melihatnya."}
       />
     );
   }
@@ -49,7 +49,7 @@ function GroupedEntries({ entries, tagHrefs }: { entries: JournalSummary[]; tagH
     const key = e.date.slice(0, 7);
     let month = months.find((m) => m.key === key);
     if (!month) {
-      month = { key, label: new Date(`${key}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }), items: [] };
+      month = { key, label: new Date(`${key}-01T00:00:00Z`).toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" }), items: [] };
       months.push(month);
     }
     month.items.push(e);
@@ -61,7 +61,7 @@ function GroupedEntries({ entries, tagHrefs }: { entries: JournalSummary[]; tagH
       {months.map((m) => (
         <section key={m.key} className="jr-month" aria-label={m.label}>
           <h3 className="jr-month-h">
-            {m.label} <span className="jr-month-n">{perMonth(m.key)} {perMonth(m.key) === 1 ? "entry" : "entries"}</span>
+            {m.label} <span className="jr-month-n">{perMonth(m.key)} catatan</span>
           </h3>
           <AnimatedList as="ul" className="list-unstyled mb-0">
             {m.items.map((e) => (
@@ -69,7 +69,7 @@ function GroupedEntries({ entries, tagHrefs }: { entries: JournalSummary[]; tagH
                 <Link href={`/me/journal/${e.id}`} className="jr-link">
                   <span className="jr-date">
                     <span className="jr-day">{new Date(`${e.date}T00:00:00Z`).getUTCDate()}</span>
-                    <span className="jr-wd">{new Date(`${e.date}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}</span>
+                    <span className="jr-wd">{new Date(`${e.date}T00:00:00Z`).toLocaleDateString("id-ID", { weekday: "short", timeZone: "UTC" })}</span>
                   </span>
                   <span className="jr-body">
                     <span className="jr-title">
@@ -80,7 +80,7 @@ function GroupedEntries({ entries, tagHrefs }: { entries: JournalSummary[]; tagH
                   </span>
                 </Link>
                 <div className="jr-meta">
-                  <span>{e.wordCount} words</span>
+                  <span>{e.wordCount} kata</span>
                   {e.tags.map((t) => (
                     <Link key={t} href={tagHrefs[t] ?? `/me/journal?tag=${encodeURIComponent(t)}`} className="task-tag">
                       #{t}
@@ -94,7 +94,7 @@ function GroupedEntries({ entries, tagHrefs }: { entries: JournalSummary[]; tagH
       ))}
       {entries.length > shown && (
         <button type="button" className="btn btn-sm btn-outline-primary border-0 mt-2" onClick={() => setShown((n) => n + PAGE * 2)}>
-          Show older entries ({entries.length - shown} more)
+          Tampilkan catatan lama ({entries.length - shown} lagi)
         </button>
       )}
     </>

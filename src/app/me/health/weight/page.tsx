@@ -12,10 +12,10 @@ import { weightTrend } from "@/features/health/calc";
 import { todayInUserTz } from "@/lib/timezone";
 
 const RANGES = [
-  { value: "30d", label: "30 days" },
-  { value: "90d", label: "90 days" },
-  { value: "1y", label: "1 year" },
-  { value: "all", label: "All" },
+  { value: "30d", label: "30 hari" },
+  { value: "90d", label: "90 hari" },
+  { value: "1y", label: "1 tahun" },
+  { value: "all", label: "Semua" },
 ];
 
 export default async function WeightPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
@@ -26,42 +26,42 @@ export default async function WeightPage({ searchParams }: { searchParams: Promi
   // Every range covers at least the last four weeks, which is all the projection reads.
   const trend = weightTrend(chart, target?.weightKg ?? null, today);
   const projection = !target
-    ? "Set a target weight in Goals to see when you'll get there."
+    ? "Atur berat target di Target untuk melihat kapan kamu sampai."
     : trend?.etaDate
-      ? `At this rate you reach ${target.weightKg} kg around ${fmtDate(trend.etaDate, { month: "short", day: "numeric", year: "numeric" })}.`
+      ? `Dengan laju ini kamu mencapai ${target.weightKg} kg sekitar ${fmtDate(trend.etaDate, { month: "short", day: "numeric", year: "numeric" })}.`
       : trend?.ratePerWeek == null
-        ? "Log a week of weigh-ins to see a projection."
-        : `Not heading toward ${target.weightKg} kg yet.`;
+        ? "Catat penimbangan selama seminggu untuk melihat proyeksi."
+        : `Belum mengarah ke ${target.weightKg} kg.`;
 
   return (
     <>
-      <section className="card rounded shadow-sm mb-4" aria-label="Weight summary">
+      <section className="card rounded shadow-sm mb-4" aria-label="Ringkasan berat badan">
         <div className="card-body">
           <div className="weight-hero">
             <div className="weight-hero-main">
-              <span className="weight-hero-label">Trend weight</span>
+              <span className="weight-hero-label">Berat tren</span>
               <span className="weight-hero-n">{trend ? `${trend.trendKg} kg` : "—"}</span>
               <span className="weight-hero-rate">
-                {trend?.ratePerWeek != null ? `${fmtDelta(trend.ratePerWeek)} per week over the last 4 weeks` : "7-day average of your weigh-ins"}
+                {trend?.ratePerWeek != null ? `${fmtDelta(trend.ratePerWeek)} per minggu dalam 4 minggu terakhir` : "rata-rata 7 hari dari penimbanganmu"}
               </span>
               <p className="weight-hero-proj">{projection}</p>
             </div>
             <dl className="weight-hero-facts">
               <div>
-                <dt>Last weigh-in</dt>
+                <dt>Penimbangan terakhir</dt>
                 <dd>{latest ? `${latest.weightKg} kg · ${fmtDate(latest.date, { weekday: "short", month: "short", day: "numeric" })}` : "—"}</dd>
               </div>
               <div>
-                <dt>This week vs last</dt>
+                <dt>Minggu ini vs lalu</dt>
                 <dd>{fmtDelta(overview.weekDelta)}</dd>
               </div>
               <div>
-                <dt>Goal</dt>
-                <dd>{target ? `${target.progress ?? 0}% of the way to ${target.weightKg} kg` : <Link href="/me/health/goals">Set a target</Link>}</dd>
+                <dt>Target</dt>
+                <dd>{target ? `${target.progress ?? 0}% menuju ${target.weightKg} kg` : <Link href="/me/health/goals">Atur target</Link>}</dd>
               </div>
               <div>
                 <dt>BMI</dt>
-                <dd>{bmi ? `${bmi.value} · ${bmi.category}` : <Link href="/me/health/goals">Add your height</Link>}</dd>
+                <dd>{bmi ? `${bmi.value} · ${bmi.category}` : <Link href="/me/health/goals">Tambahkan tinggi badan</Link>}</dd>
               </div>
             </dl>
           </div>
@@ -76,8 +76,8 @@ export default async function WeightPage({ searchParams }: { searchParams: Promi
           <div className="card-body">
             <EmptyState
               icon={FiTrendingUp}
-              title="No weight entries yet"
-              description="Log your first weight above. Weekly and monthly averages appear automatically."
+              title="Belum ada catatan berat"
+              description="Catat berat pertamamu di atas. Rata-rata mingguan dan bulanan muncul otomatis."
             />
           </div>
         </div>
@@ -86,8 +86,8 @@ export default async function WeightPage({ searchParams }: { searchParams: Promi
           <div className="card rounded shadow-sm mb-4">
             <div className="card-body">
               <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                <h3 className="health-card-h">Trend</h3>
-                <div className="btn-group btn-group-sm" role="group" aria-label="Range">
+                <h3 className="health-card-h">Tren</h3>
+                <div className="btn-group btn-group-sm" role="group" aria-label="Rentang">
                   {RANGES.map((r) => (
                     <Link
                       key={r.value}
@@ -101,7 +101,7 @@ export default async function WeightPage({ searchParams }: { searchParams: Promi
                 </div>
               </div>
               {chart.length === 0 ? (
-                <p className="text-muted small mb-0">No entries in this range.</p>
+                <p className="text-muted small mb-0">Tidak ada catatan di rentang ini.</p>
               ) : (
                 <WeightChart data={chart} targetKg={target?.weightKg ?? null} />
               )}
@@ -110,17 +110,17 @@ export default async function WeightPage({ searchParams }: { searchParams: Promi
 
           <div className="row g-4 mb-4">
             <div className="col-lg-6">
-              <AveragesTable title="Weekly averages" rows={weekly} limit={8} />
+              <AveragesTable title="Rata-rata mingguan" rows={weekly} limit={8} />
             </div>
             <div className="col-lg-6">
-              <AveragesTable title="Monthly averages" rows={monthly} limit={12} />
+              <AveragesTable title="Rata-rata bulanan" rows={monthly} limit={12} />
             </div>
           </div>
 
           <div className="card rounded shadow-sm">
             <div className="card-body">
-              <h6 className="mb-3">Entries</h6>
-              {entries.length === 0 ? <p className="text-muted small mb-0">No entries in this range.</p> : <WeightEntryList entries={entries} />}
+              <h6 className="mb-3">Catatan</h6>
+              {entries.length === 0 ? <p className="text-muted small mb-0">Tidak ada catatan di rentang ini.</p> : <WeightEntryList entries={entries} />}
             </div>
           </div>
         </>

@@ -129,7 +129,7 @@ export const journalService = {
     const problem = validateDoc(input.content);
     if (problem) return { ok: false, error: problem };
     const row = await journalRepository.update(userId, id, derive(input));
-    if (!row) return { ok: false, error: "Entry not found" };
+    if (!row) return { ok: false, error: "Catatan tidak ditemukan" };
     return { ok: true, data: { updatedAt: row.updatedAt.toISOString() } };
   },
 
@@ -140,7 +140,7 @@ export const journalService = {
     const problem = validateDoc(content);
     if (problem) return { ok: false, error: problem };
     const row = await journalRepository.update(userId, entry.id, derive({ title: entry.title, content, mood: entry.mood, tags: entry.tags }));
-    return row ? { ok: true, data: { id: row.id, words: row.wordCount } } : { ok: false, error: "Entry not found" };
+    return row ? { ok: true, data: { id: row.id, words: row.wordCount } } : { ok: false, error: "Catatan tidak ditemukan" };
   },
 
   async restore(userId: string, date: string, input: JournalSaveInput) {

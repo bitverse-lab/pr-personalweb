@@ -8,7 +8,7 @@ import { useToast } from "@/components/shared/ToastProvider";
 
 export default function StartWorkoutButton({
   routineId,
-  label = "Start workout",
+  label = "Mulai latihan",
   className = "btn btn-primary d-inline-flex align-items-center gap-1",
 }: {
   routineId?: string;
@@ -23,7 +23,7 @@ export default function StartWorkoutButton({
     startTransition(async () => {
       const result = await startWorkout({ routineId });
       if (!result.ok) return toast.error(result.error);
-      if (result.data.resumed) toast.success("You already have a workout in progress — resuming it");
+      if (result.data.resumed) toast.success("Kamu masih punya latihan yang berjalan — melanjutkannya");
       router.push(`/me/health/workouts/${result.data.id}`);
     });
 

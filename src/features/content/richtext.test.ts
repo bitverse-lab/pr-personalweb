@@ -32,8 +32,8 @@ describe("validateDoc", () => {
   });
 
   it("rejects unknown nodes and marks", () => {
-    expect(validateDoc(doc({ type: "script", content: [] }))).toMatch(/Unsupported/);
-    expect(validateDoc(doc(p("x", [{ type: "underlineHack" }])))).toMatch(/Unsupported/);
+    expect(validateDoc(doc({ type: "script", content: [] }))).toMatch(/tidak didukung/);
+    expect(validateDoc(doc(p("x", [{ type: "underlineHack" }])))).toMatch(/tidak didukung/);
   });
 
   it("rejects prototype-pollution keys anywhere in the document", () => {
@@ -48,8 +48,8 @@ describe("validateDoc", () => {
   it("rejects absurdly nested or huge documents", () => {
     let nested: unknown = p("deep");
     for (let i = 0; i < 20; i++) nested = { type: "blockquote", content: [nested] };
-    expect(validateDoc(doc(nested))).toMatch(/nested/i);
-    expect(validateDoc(doc(p("x".repeat(500_000))))).toMatch(/too large/i);
+    expect(validateDoc(doc(nested))).toMatch(/bersarang/i);
+    expect(validateDoc(doc(p("x".repeat(500_000))))).toMatch(/terlalu besar/i);
   });
 });
 

@@ -4,18 +4,18 @@ import { trText, translationsInput } from "@/features/content/translations";
 const blankToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
 const optText = (max: number) => z.preprocess(blankToNull, z.string().trim().max(max).nullable().optional().transform((v) => v ?? null));
 const optDate = z.preprocess(blankToNull, z.iso.date().nullable().optional().transform((v) => v ?? null));
-const httpUrl = z.string().trim().max(500).refine((v) => /^https?:\/\//i.test(v), "Must start with http:// or https://");
+const httpUrl = z.string().trim().max(500).refine((v) => /^https?:\/\//i.test(v), "Harus diawali http:// atau https://");
 
 export const basicsSchema = z.object({
-  displayName: z.string().trim().min(1, "Your name is required").max(80),
+  displayName: z.string().trim().min(1, "Nama wajib diisi").max(80),
   headline: optText(120),
   summary: optText(2000),
   location: optText(80),
-  publicEmail: z.preprocess(blankToNull, z.email("Enter a valid email").max(120).nullable().optional().transform((v) => v ?? null)),
+  publicEmail: z.preprocess(blankToNull, z.email("Masukkan email yang valid").max(120).nullable().optional().transform((v) => v ?? null)),
   website: z.preprocess(blankToNull, httpUrl.nullable().optional().transform((v) => v ?? null)),
   roles: z
     .array(z.string().trim().min(1).max(30))
-    .max(6, "Use at most 6 hero words")
+    .max(6, "Maksimal 6 kata hero")
     .default([]),
   availableForWork: z.boolean().default(false),
   availabilityNote: optText(120),
@@ -24,20 +24,20 @@ export const basicsSchema = z.object({
 
 export const experienceSchema = z
   .object({
-    company: z.string().trim().min(1, "Company is required").max(100),
-    role: z.string().trim().min(1, "Role is required").max(100),
+    company: z.string().trim().min(1, "Perusahaan wajib diisi").max(100),
+    role: z.string().trim().min(1, "Posisi wajib diisi").max(100),
     location: optText(80),
-    startDate: z.iso.date("Start date is required"),
+    startDate: z.iso.date("Tanggal mulai wajib diisi"),
     endDate: optDate,
     description: optText(1000),
     achievements: z.array(z.string().trim().min(1).max(200)).max(10).default([]),
     translations: translationsInput({ role: trText(100), description: trText(1000), achievements: z.array(z.string().trim().min(1).max(200)).max(10).optional() }),
   })
-  .refine((v) => !v.endDate || v.endDate >= v.startDate, { message: "End date must be after the start date", path: ["endDate"] });
+  .refine((v) => !v.endDate || v.endDate >= v.startDate, { message: "Tanggal selesai harus setelah tanggal mulai", path: ["endDate"] });
 
 export const educationSchema = z
   .object({
-    school: z.string().trim().min(1, "School is required").max(120),
+    school: z.string().trim().min(1, "Sekolah wajib diisi").max(120),
     degree: optText(100),
     field: optText(100),
     startDate: optDate,
@@ -45,25 +45,25 @@ export const educationSchema = z
     description: optText(600),
     translations: translationsInput({ degree: trText(100), field: trText(100), description: trText(600) }),
   })
-  .refine((v) => !v.startDate || !v.endDate || v.endDate >= v.startDate, { message: "End date must be after the start date", path: ["endDate"] });
+  .refine((v) => !v.startDate || !v.endDate || v.endDate >= v.startDate, { message: "Tanggal selesai harus setelah tanggal mulai", path: ["endDate"] });
 
 export const skillSchema = z.object({
-  name: z.string().trim().min(1, "Skill name is required").max(50),
+  name: z.string().trim().min(1, "Nama keahlian wajib diisi").max(50),
   category: optText(40),
   level: z.coerce.number().int().min(0).max(100),
 });
 
 // One row of the hero's profile.sql: a snake_case key, the value as displayed, and a plain-language note.
 export const highlightSchema = z.object({
-  metric: z.string().trim().min(1, "Key is required").max(40).regex(/^[a-z0-9_]+$/, "Use lower-case letters, digits and underscores, e.g. gpa or ip_rights"),
-  value: z.string().trim().min(1, "Value is required").max(60),
+  metric: z.string().trim().min(1, "Kunci wajib diisi").max(40).regex(/^[a-z0-9_]+$/, "Pakai huruf kecil, angka, dan garis bawah, mis. gpa atau ip_rights"),
+  value: z.string().trim().min(1, "Nilai wajib diisi").max(60),
   note: optText(140),
   translations: translationsInput({ note: trText(140) }),
 });
 
 export const linkSchema = z.object({
-  label: z.string().trim().min(1, "Label is required").max(40),
-  url: z.string().trim().max(500).refine((v) => /^(https?:\/\/|mailto:)/i.test(v), "Must start with http://, https:// or mailto:"),
+  label: z.string().trim().min(1, "Label wajib diisi").max(40),
+  url: z.string().trim().max(500).refine((v) => /^(https?:\/\/|mailto:)/i.test(v), "Harus diawali http://, https://, atau mailto:"),
 });
 
 export const idSchema = z.object({ id: z.uuid() });

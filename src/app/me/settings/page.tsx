@@ -3,15 +3,15 @@ import { FiArrowRight } from "react-icons/fi";
 import MePageHeader from "@/components/me/MePageHeader";
 
 const tiles = [
-  { href: "/me/settings/profile", title: "Profile", description: "Your public name, bio, and photo." },
-  { href: "/me/settings/account", title: "Account", description: "Sign-in and security settings." },
-  { href: "/me/settings/data", title: "Data", description: "Export or manage your data." },
+  { href: "/me/settings/profile", title: "Profil", description: "Nama publik, bio, dan fotomu." },
+  { href: "/me/settings/account", title: "Akun", description: "Pengaturan masuk dan keamanan." },
+  { href: "/me/settings/data", title: "Data", description: "Ekspor atau kelola datamu." },
 ];
 
 export default function SettingsPage() {
   return (
     <div className="container-fluid py-4 px-4">
-      <MePageHeader title="Settings" />
+      <MePageHeader title="Pengaturan" />
       <div className="row row-cols-1 row-cols-md-2 g-4">
         {tiles.map((tile) => (
           <div className="col" key={tile.href}>

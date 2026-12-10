@@ -74,17 +74,17 @@ function InterviewDialog({
         setError(result.error);
         return;
       }
-      toast.success(interview ? "Interview rescheduled" : "Interview scheduled and added to your calendar");
+      toast.success(interview ? "Wawancara dijadwalkan ulang" : "Wawancara dijadwalkan dan ditambahkan ke kalender");
       onClose();
     });
   };
 
   return (
-    <DialogShell title={interview ? "Edit interview" : "Schedule interview"} onClose={onClose}>
+    <DialogShell title={interview ? "Ubah wawancara" : "Jadwalkan wawancara"} onClose={onClose}>
       <form onSubmit={submit}>
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
         <div className="mb-3">
-          <label className="form-label" htmlFor="iv-kind">Type</label>
+          <label className="form-label" htmlFor="iv-kind">Jenis</label>
           <select id="iv-kind" name="kind" className="form-select" value={kind} onChange={(e) => setKind(e.target.value as InterviewKind)}>
             {(Object.keys(INTERVIEW_KIND_LABEL) as InterviewKind[]).map((value) => (
               <option key={value} value={value}>
@@ -95,23 +95,23 @@ function InterviewDialog({
         </div>
         <div className="row">
           <div className="col-6 mb-3">
-            <label className="form-label" htmlFor="iv-start">Start</label>
+            <label className="form-label" htmlFor="iv-start">Mulai</label>
             <input id="iv-start" name="start" type="datetime-local" className="form-control" value={start} onChange={(e) => setStart(e.target.value)} required />
           </div>
           <div className="col-6 mb-3">
-            <label className="form-label" htmlFor="iv-end">End</label>
+            <label className="form-label" htmlFor="iv-end">Selesai</label>
             <input id="iv-end" name="end" type="datetime-local" className="form-control" value={end} onChange={(e) => setEnd(e.target.value)} required />
           </div>
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor="iv-locationOrLink">Location or meeting link</label>
+          <label className="form-label" htmlFor="iv-locationOrLink">Lokasi atau link meeting</label>
           <input id="iv-locationOrLink" name="locationOrLink" className="form-control" value={locationOrLink} onChange={(e) => setLocationOrLink(e.target.value)} />
         </div>
         {contacts.length > 0 && (
           <div className="mb-3">
-            <label className="form-label" htmlFor="iv-contactId">Interviewer</label>
+            <label className="form-label" htmlFor="iv-contactId">Pewawancara</label>
             <select id="iv-contactId" name="contactId" className="form-select" value={contactId} onChange={(e) => setContactId(e.target.value)}>
-              <option value="">Not set</option>
+              <option value="">Belum diatur</option>
               {contacts.map((contact) => (
                 <option key={contact.id} value={contact.id}>
                   {contact.name}
@@ -121,15 +121,15 @@ function InterviewDialog({
           </div>
         )}
         <div className="mb-3">
-          <label className="form-label" htmlFor="iv-notes">Notes</label>
+          <label className="form-label" htmlFor="iv-notes">Catatan</label>
           <textarea id="iv-notes" name="notes" className="form-control" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
         <div className="d-flex justify-content-end gap-2">
           <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose} disabled={isPending}>
-            Cancel
+            Batal
           </button>
           <button type="submit" className="btn btn-primary btn-sm" disabled={isPending}>
-            Save
+            Simpan
           </button>
         </div>
       </form>
@@ -161,7 +161,7 @@ export default function InterviewsCard({
     startTransition(async () => {
       const result = await completeInterview(interview.id);
       if (!result.ok) toast.error(result.error);
-      else toast.success("Interview marked as completed");
+      else toast.success("Wawancara ditandai selesai");
     });
   };
 
@@ -170,7 +170,7 @@ export default function InterviewsCard({
       const result = await cancelInterview(interview.id);
       setCancelling(null);
       if (!result.ok) toast.error(result.error);
-      else toast.success("Interview cancelled and removed from your calendar");
+      else toast.success("Wawancara dibatalkan dan dihapus dari kalender");
     });
   };
 
@@ -178,13 +178,13 @@ export default function InterviewsCard({
     <div className="card rounded shadow-sm mb-3">
       <div className="card-body">
         <div className="d-flex align-items-center justify-content-between mb-2">
-          <h6 className="mb-0">Interviews</h6>
+          <h6 className="mb-0">Wawancara</h6>
           <button type="button" className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1" onClick={() => setDialog({})}>
-            <FiPlus /> Schedule
+            <FiPlus /> Jadwal
           </button>
         </div>
         {interviews.length === 0 ? (
-          <p className="text-muted small mb-0">Scheduled interviews also appear in your calendar.</p>
+          <p className="text-muted small mb-0">Wawancara terjadwal juga muncul di kalender.</p>
         ) : (
           <ul className="list-unstyled mb-0">
             {interviews.map((interview) => (
@@ -192,7 +192,7 @@ export default function InterviewsCard({
                 <div className="d-flex align-items-center justify-content-between gap-2">
                   <div>
                     <div className="d-flex align-items-center gap-2">
-                      <span className="fw-semibold">{INTERVIEW_KIND_LABEL[interview.kind]} interview</span>
+                      <span className="fw-semibold">Wawancara {INTERVIEW_KIND_LABEL[interview.kind]}</span>
                       <span className={STATUS_BADGE[interview.status]}>{interview.status}</span>
                     </div>
                     <div className="text-muted small d-flex flex-wrap gap-2">
@@ -201,18 +201,18 @@ export default function InterviewsCard({
                         {interview.startAt.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                       </span>
                       {interview.locationOrLink && <span>{interview.locationOrLink}</span>}
-                      {interview.status === "scheduled" && !interview.calendarEventId && <span>Not on calendar</span>}
+                      {interview.status === "scheduled" && !interview.calendarEventId && <span>Tidak ada di kalender</span>}
                     </div>
                   </div>
                   {interview.status === "scheduled" && (
                     <div className="d-flex gap-1">
                       <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setDialog({ interview })}>
-                        Edit
+                        Ubah
                       </button>
-                      <button type="button" className="btn btn-sm btn-outline-success" onClick={() => complete(interview)} disabled={isPending} aria-label="Mark completed">
+                      <button type="button" className="btn btn-sm btn-outline-success" onClick={() => complete(interview)} disabled={isPending} aria-label="Tandai selesai">
                         <FiCheck />
                       </button>
-                      <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setCancelling(interview)} aria-label="Cancel interview">
+                      <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => setCancelling(interview)} aria-label="Batalkan wawancara">
                         <FiX />
                       </button>
                     </div>
@@ -234,9 +234,9 @@ export default function InterviewsCard({
       )}
       {cancelling && (
         <ConfirmDialog
-          title="Cancel interview?"
-          message="It will be removed from your calendar and noted on the timeline."
-          confirmLabel="Cancel interview"
+          title="Batalkan wawancara?"
+          message="Wawancara akan dihapus dari kalender dan dicatat di linimasa."
+          confirmLabel="Batalkan wawancara"
           isPending={isPending}
           onConfirm={() => cancel(cancelling)}
           onCancel={() => setCancelling(null)}

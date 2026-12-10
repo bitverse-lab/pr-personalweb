@@ -3,5 +3,5 @@
 import WorkspaceError from "@/components/me/WorkspaceError";
 
 export default function RouteError(props: { error: Error & { digest?: string }; reset: () => void }) {
-  return <WorkspaceError what="your tasks" {...props} />;
+  return <WorkspaceError what="tugas kamu" {...props} />;
 }

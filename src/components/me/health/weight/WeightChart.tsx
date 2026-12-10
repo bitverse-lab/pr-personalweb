@@ -22,7 +22,7 @@ export default function WeightChart({
   compact?: boolean;
 }) {
   return (
-    <div style={{ width: "100%", height }} role="img" aria-label="Weight trend (7-day average) with daily weigh-ins">
+    <div style={{ width: "100%", height }} role="img" aria-label="Tren berat (rata-rata 7 hari) dengan penimbangan harian">
       <ResponsiveContainer>
         <LineChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
           <CartesianGrid stroke={chart.grid} vertical={false} />
@@ -58,7 +58,7 @@ export default function WeightChart({
             legendType="circle"
             isAnimationActive={false}
           />
-          <Line name="Trend" legendType="plainline" dataKey="average" stroke={chart.series1} strokeWidth={2.5} dot={false} isAnimationActive={false} />
+          <Line name="Tren" legendType="plainline" dataKey="average" stroke={chart.series1} strokeWidth={2.5} dot={false} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>

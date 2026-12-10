@@ -37,43 +37,43 @@ const IMAGE_RE = /^https?:\/\//i;
 
 /** Returns a human-readable problem, or null when the document is safe to store and render. */
 export function validateDoc(doc: unknown): string | null {
-  if (!doc || typeof doc !== "object" || (doc as RichNode).type !== "doc") return "Invalid content";
+  if (!doc || typeof doc !== "object" || (doc as RichNode).type !== "doc") return "Konten tidak valid";
   try {
-    if (JSON.stringify(doc).length > MAX_DOC_BYTES) return "This document is too large";
+    if (JSON.stringify(doc).length > MAX_DOC_BYTES) return "Dokumen ini terlalu besar";
   } catch {
-    return "Invalid content";
+    return "Konten tidak valid";
   }
   let count = 0;
 
   const walk = (node: RichNode, depth: number): string | null => {
-    if (++count > MAX_NODES) return "This document is too large";
+    if (++count > MAX_NODES) return "Dokumen ini terlalu besar";
     // Defence in depth against prototype-pollution payloads (e.g. an own "__proto__" attribute) in stored documents.
-    for (const key of Object.keys(node)) if (FORBIDDEN_KEYS.has(key)) return "Invalid content";
-    if (node.attrs && typeof node.attrs === "object") for (const key of Object.keys(node.attrs)) if (FORBIDDEN_KEYS.has(key)) return "Invalid content";
+    for (const key of Object.keys(node)) if (FORBIDDEN_KEYS.has(key)) return "Konten tidak valid";
+    if (node.attrs && typeof node.attrs === "object") for (const key of Object.keys(node.attrs)) if (FORBIDDEN_KEYS.has(key)) return "Konten tidak valid";
     for (const mark of node.marks ?? []) {
       if (mark && typeof mark === "object") {
-        for (const key of Object.keys(mark)) if (FORBIDDEN_KEYS.has(key)) return "Invalid content";
-        if (mark.attrs && typeof mark.attrs === "object") for (const key of Object.keys(mark.attrs)) if (FORBIDDEN_KEYS.has(key)) return "Invalid content";
+        for (const key of Object.keys(mark)) if (FORBIDDEN_KEYS.has(key)) return "Konten tidak valid";
+        if (mark.attrs && typeof mark.attrs === "object") for (const key of Object.keys(mark.attrs)) if (FORBIDDEN_KEYS.has(key)) return "Konten tidak valid";
       }
     }
-    if (depth > MAX_DEPTH) return "Content is nested too deeply";
-    if (typeof node.type !== "string" || !NODE_TYPES.has(node.type)) return `Unsupported content (${String(node.type)})`;
-    if (node.type === "text" && typeof node.text !== "string") return "Invalid content";
+    if (depth > MAX_DEPTH) return "Konten bersarang terlalu dalam";
+    if (typeof node.type !== "string" || !NODE_TYPES.has(node.type)) return `Konten tidak didukung (${String(node.type)})`;
+    if (node.type === "text" && typeof node.text !== "string") return "Konten tidak valid";
     if (node.type === "image") {
       const src = node.attrs?.src;
-      if (typeof src !== "string" || !IMAGE_RE.test(src) || src.length > 2000) return "Images must use an http(s) URL";
+      if (typeof src !== "string" || !IMAGE_RE.test(src) || src.length > 2000) return "Gambar harus memakai URL http(s)";
     }
     for (const mark of node.marks ?? []) {
-      if (typeof mark.type !== "string" || !MARK_TYPES.has(mark.type)) return "Unsupported formatting";
+      if (typeof mark.type !== "string" || !MARK_TYPES.has(mark.type)) return "Format tidak didukung";
       if (mark.type === "link") {
         const href = mark.attrs?.href;
-        if (typeof href !== "string" || !LINK_RE.test(href) || href.length > 2000) return "Links must start with http://, https:// or mailto:";
+        if (typeof href !== "string" || !LINK_RE.test(href) || href.length > 2000) return "Link harus diawali http://, https://, atau mailto:";
       }
     }
     if (node.content !== undefined) {
-      if (!Array.isArray(node.content)) return "Invalid content";
+      if (!Array.isArray(node.content)) return "Konten tidak valid";
       for (const child of node.content) {
-        if (!child || typeof child !== "object") return "Invalid content";
+        if (!child || typeof child !== "object") return "Konten tidak valid";
         const problem = walk(child as RichNode, depth + 1);
         if (problem) return problem;
       }

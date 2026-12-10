@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const session = await auth();
   const userId = session?.user?.id;
-  if (!userId) return new Response("Unauthorized", { status: 401 });
+  if (!userId) return new Response("Tidak diizinkan", { status: 401 });
 
   const payload = await exportService.build(userId);
   const stamp = new Date().toISOString().slice(0, 10);

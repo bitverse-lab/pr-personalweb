@@ -78,8 +78,8 @@ export function formatRule(rule: Rule): string {
 }
 
 const sortDays = (days: Weekday[]) => [...days].sort((a, b) => WEEKDAYS.indexOf(a) - WEEKDAYS.indexOf(b));
-const DAY_NAME = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const NTH = { 1: "first", 2: "second", 3: "third", 4: "fourth", [-1]: "last" } as Record<number, string>;
+const DAY_NAME = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const NTH = { 1: "pertama", 2: "kedua", 3: "ketiga", 4: "keempat", [-1]: "terakhir" } as Record<number, string>;
 const WORKWEEK = ["MO", "TU", "WE", "TH", "FR"];
 
 /** Which "the nth weekday" the date is: 2 for the second Tuesday, -1 when it is also the last one. */
@@ -91,27 +91,27 @@ export function nthOfMonth(date: Date): { n: number; day: Weekday; last: boolean
 
 /** "Weekly on Tuesday", "Every 2 weeks on Mon, Wed, until Jan 5, 2027", as Google Calendar words it. */
 export function describeRule(rule: Rule, start: Date): string {
-  const every = (unit: string) => (rule.interval > 1 ? `Every ${rule.interval} ${unit}s` : null);
+  const every = (unit: string) => (rule.interval > 1 ? `Setiap ${rule.interval} ${unit}` : null);
   let text: string;
-  if (rule.freq === "DAILY") text = every("day") ?? "Daily";
+  if (rule.freq === "DAILY") text = every("hari") ?? "Harian";
   else if (rule.freq === "WEEKLY") {
     const days = sortDays(rule.byDay.length ? rule.byDay : [WEEKDAYS[start.getDay()]]);
-    if (rule.interval === 1 && days.join() === WORKWEEK.join()) text = "Every weekday (Monday to Friday)";
+    if (rule.interval === 1 && days.join() === WORKWEEK.join()) text = "Setiap hari kerja (Senin sampai Jumat)";
     else {
       const names = days.map((d) => DAY_NAME[WEEKDAYS.indexOf(d)]);
       const list = names.length === 1 ? names[0] : names.map((n) => n.slice(0, 3)).join(", ");
-      text = `${every("week") ?? "Weekly"} on ${list}`;
+      text = `${every("minggu") ?? "Mingguan"} pada ${list}`;
     }
   } else if (rule.freq === "MONTHLY") {
-    const on = rule.byNth ? `the ${NTH[rule.byNth.n]} ${DAY_NAME[WEEKDAYS.indexOf(rule.byNth.day)]}` : `day ${start.getDate()}`;
-    text = `${every("month") ?? "Monthly"} on ${on}`;
+    const on = rule.byNth ? `${DAY_NAME[WEEKDAYS.indexOf(rule.byNth.day)]} ${NTH[rule.byNth.n]}` : `tanggal ${start.getDate()}`;
+    text = `${every("bulan") ?? "Bulanan"} pada ${on}`;
   } else {
-    text = `${every("year") ?? "Annually"} on ${start.toLocaleDateString("en-US", { month: "long", day: "numeric" })}`;
+    text = `${every("tahun") ?? "Tahunan"} pada ${start.toLocaleDateString("id-ID", { month: "long", day: "numeric" })}`;
   }
-  if (rule.count) text += rule.count === 1 ? ", once" : `, ${rule.count} times`;
+  if (rule.count) text += rule.count === 1 ? ", sekali" : `, ${rule.count} kali`;
   if (rule.until) {
     const until = new Date(`${rule.until}T00:00:00`);
-    text += `, until ${until.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
+    text += `, sampai ${until.toLocaleDateString("id-ID", { month: "short", day: "numeric", year: "numeric" })}`;
   }
   return text;
 }

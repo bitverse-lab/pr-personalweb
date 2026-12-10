@@ -9,10 +9,10 @@ const SLOW = { timeout: 30_000 };
 
 test("overview shows today's rings and the trends", async ({ ownerPage: page }) => {
   await page.goto("/me/health");
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible(SLOW);
-  await expect(page.getByRole("img", { name: /^Calories: / })).toBeVisible();
-  await expect(page.getByRole("img", { name: /^Workouts: / })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Trends" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hari ini" })).toBeVisible(SLOW);
+  await expect(page.getByRole("img", { name: /^Kalori: / })).toBeVisible();
+  await expect(page.getByRole("img", { name: /^Latihan: / })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tren" })).toBeVisible();
 });
 
 test("quick log adds water and a weigh-in from the overview", async ({ ownerPage: page }) => {
@@ -27,11 +27,11 @@ test("quick log adds water and a weigh-in from the overview", async ({ ownerPage
   try {
     await page.goto("/me/health");
     await page.getByRole("button", { name: "+250 ml" }).click();
-    await expect(page.getByText("+250 ml water")).toBeVisible(SLOW);
+    await expect(page.getByText("+250 ml air")).toBeVisible(SLOW);
     if (nearby === 0) {
-      await page.getByLabel("Weight").fill("71.3");
-      await page.getByRole("button", { name: "Log", exact: true }).click();
-      await expect(page.getByText("Logged 71.3 kg")).toBeVisible(SLOW);
+      await page.getByLabel("Berat badan").fill("71.3");
+      await page.getByRole("button", { name: "Catat", exact: true }).click();
+      await expect(page.getByText("71.3 kg dicatat")).toBeVisible(SLOW);
       await expect(page.locator(".health-trend-line")).toContainText("71.3 kg", SLOW);
     }
   } finally {
@@ -43,31 +43,31 @@ test("quick log adds water and a weigh-in from the overview", async ({ ownerPage
 
 test("weight page leads with the trend and keeps the log form short", async ({ ownerPage: page }) => {
   await page.goto("/me/health/weight");
-  await expect(page.getByText("Trend weight")).toBeVisible(SLOW);
-  await expect(page.getByLabel(/Body fat/)).toHaveCount(0);
-  await page.getByRole("button", { name: "+ Body fat, note" }).click();
-  await expect(page.getByLabel(/Body fat/)).toBeVisible();
+  await expect(page.getByText("Berat tren")).toBeVisible(SLOW);
+  await expect(page.getByLabel(/Lemak tubuh/)).toHaveCount(0);
+  await page.getByRole("button", { name: "+ Lemak tubuh, catatan" }).click();
+  await expect(page.getByLabel(/Lemak tubuh/)).toBeVisible();
 });
 
 test("weight entries start with the last two weeks and unfold", async ({ ownerPage: page }) => {
   await page.goto("/me/health/weight");
-  await expect(page.getByText("Trend weight")).toBeVisible(SLOW);
-  if (await page.getByText("No weight entries yet").isVisible()) test.skip(true, "no weight entries to list");
+  await expect(page.getByText("Berat tren")).toBeVisible(SLOW);
+  if (await page.getByText("Belum ada catatan berat").isVisible()) test.skip(true, "no weight entries to list");
   const rows = page.locator("table").last().locator("tbody tr");
   await expect(rows.first()).toBeVisible(SLOW);
-  const more = page.getByRole("button", { name: /Show all \d+ entries/ });
+  const more = page.getByRole("button", { name: /Tampilkan semua \d+ catatan/ });
   if ((await more.count()) === 0) test.skip(true, "fewer than 15 entries: nothing to fold");
   await expect(rows).toHaveCount(14);
   await more.click();
   expect(await rows.count()).toBeGreaterThan(14);
-  await expect(page.getByRole("button", { name: "Show fewer" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tampilkan lebih sedikit" })).toBeVisible();
 });
 
 test("workout history is grouped by week with totals, and no impossible durations", async ({ ownerPage: page }) => {
   await page.goto("/me/health/workouts");
   const weeks = page.locator(".wk-week");
   await expect(weeks.first()).toBeVisible(SLOW);
-  await expect(weeks.first().locator(".wk-week-totals")).toContainText(/workouts? ·/);
+  await expect(weeks.first().locator(".wk-week-totals")).toContainText(/latihan ·/);
   // A forgotten session must never show as days of training.
   const stats = await page.locator(".wk-row-stats").allTextContents();
   for (const text of stats) {
@@ -88,9 +88,9 @@ test("a workout left open for hours is closed at the length you give it", async 
   await sql`insert into workout_set (user_id, workout_id, exercise_id, exercise_order, set_number, reps, done) values (${owner.id}, ${w.id}, ${exercise.id}, 0, 1, 10, true)`;
   try {
     await page.goto(`/me/health/workouts/${w.id}`);
-    await expect(page.getByText(/probably left running/)).toBeVisible(SLOW);
-    await page.getByLabel("Minutes").fill("45");
-    await page.getByRole("button", { name: "Finish with this time" }).click();
+    await expect(page.getByText(/mungkin lupa diselesaikan/)).toBeVisible(SLOW);
+    await page.getByLabel("Menit").fill("45");
+    await page.getByRole("button", { name: "Selesaikan dengan durasi ini" }).click();
     await page.waitForURL(/\/me\/health\/workouts$/, SLOW);
     const [row] = await sql`select status, extract(epoch from ended_at - started_at)::int as secs from workout where id = ${w.id}`;
     expect(row.status).toBe("completed");

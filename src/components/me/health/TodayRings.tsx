@@ -31,7 +31,7 @@ export default function TodayRings({ rings }: { rings: RingDatum[] }) {
               width="80"
               height="80"
               role="img"
-              aria-label={r.progress === null ? `${r.label}: no target set` : `${r.label}: ${Math.round(pct * 100)}% of target`}
+              aria-label={r.progress === null ? `${r.label}: target belum diatur` : `${r.label}: ${Math.round(pct * 100)}% dari target`}
               style={{ ["--ring-c" as string]: C }}
             >
               <circle cx="40" cy="40" r={R} className="health-ring-track" />

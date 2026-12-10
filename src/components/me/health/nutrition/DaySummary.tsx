@@ -31,23 +31,23 @@ export default function DaySummary({ day }: { day: DayView }) {
         <div className="row g-4 align-items-center">
           <div className="col-md-4 text-center">
             <div className="display-6 mb-0">{totals.calories}</div>
-            <div className="text-muted small">kcal eaten{targets.calories ? ` of ${targets.calories}` : ""}</div>
+            <div className="text-muted small">kkal dimakan{targets.calories ? ` dari ${targets.calories}` : ""}</div>
             {remaining !== null && (
               <div className={`small fw-semibold mt-1 ${remaining < 0 ? "text-danger" : "text-success"}`}>
-                {remaining >= 0 ? `${remaining} kcal remaining` : `${Math.abs(remaining)} kcal over`}
+                {remaining >= 0 ? `sisa ${remaining} kkal` : `lebih ${Math.abs(remaining)} kkal`}
               </div>
             )}
             {targets.calories === null && (
               <div className="small mt-1 text-muted">
-                <Link href="/me/health/goals">Set a calorie goal</Link> to see what is left today.
+                <Link href="/me/health/goals">Atur target kalori</Link> untuk melihat sisa hari ini.
               </div>
             )}
           </div>
           <div className="col-md-8">
-            <Bar label="Calories" value={totals.calories} target={targets.calories} unit="kcal" color="var(--app-primary)" />
+            <Bar label="Kalori" value={totals.calories} target={targets.calories} unit="kcal" color="var(--app-primary)" />
             <Bar label="Protein" value={totals.protein} target={targets.protein} unit="g" color={chart.series1} />
-            <Bar label="Carbs" value={totals.carbs} target={targets.carbs} unit="g" color={chart.series3} />
-            <Bar label="Fat" value={totals.fat} target={targets.fat} unit="g" color={chart.series4} />
+            <Bar label="Karbo" value={totals.carbs} target={targets.carbs} unit="g" color={chart.series3} />
+            <Bar label="Lemak" value={totals.fat} target={targets.fat} unit="g" color={chart.series4} />
           </div>
         </div>
       </div>

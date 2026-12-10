@@ -10,7 +10,7 @@ export default function StarRating({
   value,
   onChange,
   disabled,
-  label = "Excitement",
+  label = "Antusiasme",
   small,
 }: {
   value: number | null;
@@ -23,7 +23,7 @@ export default function StarRating({
   if (!onChange) {
     if (!value) return null;
     return (
-      <span className={cls} role="img" aria-label={`${label}: ${value} of 5`}>
+      <span className={cls} role="img" aria-label={`${label}: ${value} dari 5`}>
         {[1, 2, 3, 4, 5].map((n) => (
           <FiStar key={n} aria-hidden className={n <= value ? "is-on" : undefined} />
         ))}
@@ -38,7 +38,7 @@ export default function StarRating({
           type="button"
           role="radio"
           aria-checked={value === n}
-          aria-label={`${n} star${n > 1 ? "s" : ""}`}
+          aria-label={`${n} bintang`}
           className={value !== null && n <= value ? "is-on" : undefined}
           disabled={disabled}
           onClick={() => onChange(value === n ? null : n)}

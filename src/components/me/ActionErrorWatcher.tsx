@@ -35,14 +35,14 @@ export default function ActionErrorWatcher() {
       try {
         const alive = await isSessionAlive().catch(() => null);
         if (alive === false) {
-          toastRef.current.error("Your session has expired. Please sign in again.", {
-            action: { label: "Sign in", onClick: () => router.push("/login") },
+          toastRef.current.error("Sesimu sudah habis. Silakan masuk lagi.", {
+            action: { label: "Masuk", onClick: () => router.push("/login") },
             durationMs: 15000,
           });
           return;
         }
-        toastRef.current.error(alive === null ? "You appear to be offline. Your change was not saved." : "That did not go through. Please try again.", {
-          action: { label: "Reload", onClick: () => router.refresh() },
+        toastRef.current.error(alive === null ? "Sepertinya kamu offline. Perubahanmu tidak tersimpan." : "Gagal diproses. Silakan coba lagi.", {
+          action: { label: "Muat ulang", onClick: () => router.refresh() },
           durationMs: 10000,
         });
       } finally {

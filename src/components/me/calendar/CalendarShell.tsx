@@ -27,7 +27,7 @@ import type { CalendarApi, CalendarEventInput, CalendarViewMode, EventMove, Scre
 // A grid-shaped placeholder while FullCalendar loads, so the page does not jump from a spinner to a month.
 function GridSkeleton() {
   return (
-    <div className="cal-skeleton" role="status" aria-label="Loading calendar">
+    <div className="cal-skeleton" role="status" aria-label="Memuat kalender">
       <div className="cal-skeleton-head">
         {Array.from({ length: 7 }, (_, i) => (
           <span key={i} className="skeleton" />
@@ -56,12 +56,12 @@ const savedId = (data: unknown) => (data as { id?: string } | null)?.id;
 
 // Google Calendar's order and keys, so the habit carries over.
 const VIEW_OPTIONS: ViewOption[] = [
-  { value: "timeGridDay", label: "Day", key: "d" },
-  { value: "timeGridWeek", label: "Week", key: "w" },
-  { value: "dayGridMonth", label: "Month", key: "m" },
-  { value: "multiMonthYear", label: "Year", key: "y" },
-  { value: "listSchedule", label: "Schedule", key: "a" },
-  { value: "timeGridFourDay", label: "4 days", key: "x" },
+  { value: "timeGridDay", label: "Hari", key: "d" },
+  { value: "timeGridWeek", label: "Minggu", key: "w" },
+  { value: "dayGridMonth", label: "Bulan", key: "m" },
+  { value: "multiMonthYear", label: "Tahun", key: "y" },
+  { value: "listSchedule", label: "Jadwal", key: "a" },
+  { value: "timeGridFourDay", label: "4 hari", key: "x" },
 ];
 
 // Per-viewer conveniences only; the page works the same with storage blocked.
@@ -247,14 +247,14 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
         toast.error(result.error);
         return;
       }
-      toast.success("Event restored");
+      toast.success("Acara dipulihkan");
       land(savedId(result.data));
       refreshAll();
     });
   };
 
   const handleDeleted = (values: EventFormValues) => {
-    toast.success("Event deleted", { action: { label: "Undo", onClick: () => restore(values) } });
+    toast.success("Acara dihapus", { action: { label: "Urungkan", onClick: () => restore(values) } });
   };
 
   // "one" removes a single occurrence of a repeating event; anything else deletes the stored event.
@@ -268,9 +268,9 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
           toast.error(result.error);
           return;
         }
-        toast.success("Event deleted", {
+        toast.success("Acara dihapus", {
           action: {
-            label: "Undo",
+            label: "Urungkan",
             onClick: () =>
               startTransition(async () => {
                 const back = await skip(false);
@@ -304,9 +304,9 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
       }
       land(move.id);
       refreshAll();
-      toast.success("Event moved", {
+      toast.success("Acara dipindah", {
         action: {
-          label: "Undo",
+          label: "Urungkan",
           onClick: () =>
             startTransition(async () => {
               const back = await moveEvent({ id: move.id, ...previous });
@@ -327,7 +327,7 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
         return;
       }
       setPeek(null);
-      toast.success(task.done ? "Task reopened" : "Task done");
+      toast.success(task.done ? "Tugas dibuka lagi" : "Tugas selesai");
       refreshAll();
     });
   };
@@ -479,16 +479,16 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
   return (
     <div className={`card rounded shadow-sm cal-card cal-app${sideOpen ? " is-side-open" : ""}${tasksOpen ? " is-tasks-open" : ""}`}>
       <header className="cal-head">
-        <button type="button" className="cal-icon-btn" onClick={toggleSide} aria-expanded={sideOpen} aria-controls="cal-side" aria-label="Main menu" title="Main menu">
+        <button type="button" className="cal-icon-btn" onClick={toggleSide} aria-expanded={sideOpen} aria-controls="cal-side" aria-label="Menu utama" title="Menu utama">
           <FiMenu aria-hidden />
         </button>
-        <button type="button" className="btn btn-sm btn-outline-primary cal-today" onClick={goToday} disabled={!calendarApi} title={`Today (T) · ${new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}`}>
-          Today
+        <button type="button" className="btn btn-sm btn-outline-primary cal-today" onClick={goToday} disabled={!calendarApi} title={`Hari ini (T) · ${new Date().toLocaleDateString("id-ID", { weekday: "long", month: "long", day: "numeric" })}`}>
+          Hari ini
         </button>
-        <button type="button" className="cal-icon-btn" onClick={goPrev} disabled={!calendarApi} aria-label="Previous period" title="Previous (←)">
+        <button type="button" className="cal-icon-btn" onClick={goPrev} disabled={!calendarApi} aria-label="Periode sebelumnya" title="Sebelumnya (←)">
           <FiChevronLeft aria-hidden />
         </button>
-        <button type="button" className="cal-icon-btn" onClick={goNext} disabled={!calendarApi} aria-label="Next period" title="Next (→)">
+        <button type="button" className="cal-icon-btn" onClick={goNext} disabled={!calendarApi} aria-label="Periode berikutnya" title="Berikutnya (→)">
           <FiChevronRight aria-hidden />
         </button>
         <h2 className="cal-title" aria-live="polite">{rangeTitle}</h2>
@@ -504,11 +504,11 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
               }}
             />
           ) : (
-            <button type="button" className="cal-icon-btn" onClick={() => setSearchOpen(true)} disabled={!calendarApi} aria-label="Search events" title="Search (/)">
+            <button type="button" className="cal-icon-btn" onClick={() => setSearchOpen(true)} disabled={!calendarApi} aria-label="Cari acara" title="Cari (/)">
               <FiSearch aria-hidden />
             </button>
           )}
-          <button type="button" className="cal-icon-btn d-none d-md-inline-flex" onClick={() => setShowKeys(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+          <button type="button" className="cal-icon-btn d-none d-md-inline-flex" onClick={() => setShowKeys(true)} aria-label="Pintasan keyboard" title="Pintasan keyboard (?)">
             <FiHelpCircle aria-hidden />
           </button>
           {!isPhone && (
@@ -517,8 +517,8 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
               options={VIEW_OPTIONS}
               onPick={changeView}
               toggles={[
-                { label: "Show weekends", on: weekends, onToggle: toggleWeekends },
-                { label: "Show completed tasks", on: showDoneTasks, onToggle: toggleDoneTasks },
+                { label: "Tampilkan akhir pekan", on: weekends, onToggle: toggleWeekends },
+                { label: "Tampilkan tugas selesai", on: showDoneTasks, onToggle: toggleDoneTasks },
               ]}
             />
           )}
@@ -527,19 +527,19 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
             className={`cal-icon-btn${tasksOpen ? " is-on" : ""}`}
             onClick={() => toggleTasksPanel()}
             aria-pressed={tasksOpen}
-            aria-label="Tasks"
-            title={tasksOpen ? "Hide tasks" : "Show tasks"}
+            aria-label="Tugas"
+            title={tasksOpen ? "Sembunyikan tugas" : "Tampilkan tugas"}
           >
             <FiCheckSquare aria-hidden />
           </button>
         </div>
       </header>
 
-      <aside id="cal-side" className="cal-side" aria-label="Calendar sidebar">
+      <aside id="cal-side" className="cal-side" aria-label="Sidebar kalender">
         <CreateMenu onEvent={() => setDialog({ values: newEventValues() })} onTask={() => toggleTasksPanel(true)} />
         {!isPhone && <MonthPicker anchor={viewStart} shown={view === "dayGridMonth" || view === "multiMonthYear" ? null : shown} busyDays={busyDays} onPick={pickDate} />}
         <section className="cal-cals" aria-labelledby="cal-cals-h">
-          <h3 id="cal-cals-h" className="cal-cals-h">My calendars</h3>
+          <h3 id="cal-cals-h" className="cal-cals-h">Kalenderku</h3>
           {EVENT_COLOR_KEYS.map((c) => (
             <label key={c} className="cal-cal">
               <input type="checkbox" checked={!hidden.has(c)} onChange={() => toggleCategory(c)} style={{ ["--cal" as string]: EVENT_COLORS[c] }} />
@@ -548,16 +548,16 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
           ))}
           <label className="cal-cal">
             <input type="checkbox" checked={showTasks} onChange={toggleTasks} style={{ ["--cal" as string]: "var(--app-primary)" }} />
-            <span>Tasks</span>
+            <span>Tugas</span>
           </label>
         </section>
         <section className="cal-cals" aria-labelledby="cal-other-h">
-          <h3 id="cal-other-h" className="cal-cals-h">Other calendars</h3>
+          <h3 id="cal-other-h" className="cal-cals-h">Kalender lain</h3>
           <label className="cal-cal">
             <input type="checkbox" checked={showHolidays} onChange={toggleHolidays} style={{ ["--cal" as string]: "var(--app-holiday)" }} />
-            <span>Holidays in Indonesia</span>
+            <span>Hari libur di Indonesia</span>
           </label>
-          {showHolidays && holidays?.length === 0 && <p className="cal-cals-note">Holidays could not be loaded right now.</p>}
+          {showHolidays && holidays?.length === 0 && <p className="cal-cals-note">Hari libur tidak bisa dimuat sekarang.</p>}
         </section>
       </aside>
       {/* On narrow screens an open panel is a drawer; a tap beside it closes it. */}
@@ -578,10 +578,10 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
             <span>
               <strong>Tip:</strong>{" "}
               {isPhone
-                ? "pick a day below to see its plan, then tap + to add an event."
-                : "drag across hours to add an event, drag an event to move it, click a date to open that day. Press ? for shortcuts."}
+                ? "pilih hari di bawah untuk melihat rencananya, lalu ketuk + untuk menambah acara."
+                : "seret melintasi jam untuk menambah acara, seret acara untuk memindahkannya, klik tanggal untuk membuka hari itu. Tekan ? untuk pintasan."}
             </span>
-            <button type="button" className="btn btn-sm btn-outline-primary border-0" onClick={dismissHint} aria-label="Dismiss tip">
+            <button type="button" className="btn btn-sm btn-outline-primary border-0" onClick={dismissHint} aria-label="Tutup tip">
               <FiX aria-hidden />
             </button>
           </div>
@@ -633,7 +633,7 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
       </main>
 
       {isPhone && (
-        <button type="button" className="cal-fab" onClick={() => setDialog({ values: newEventValues() })} aria-label="New event">
+        <button type="button" className="cal-fab" onClick={() => setDialog({ values: newEventValues() })} aria-label="Acara baru">
           <FiPlus aria-hidden />
         </button>
       )}
@@ -655,13 +655,13 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
           onSelectionChange={reselect}
           onTaskCreated={(title) => {
             closeQuickAdd();
-            toast.success(`Task "${title}" added`);
+            toast.success(`Tugas "${title}" ditambahkan`);
             refreshAll();
           }}
           onCreated={(title, id) => {
             closeQuickAdd();
             land(id);
-            toast.success(`"${title}" added`);
+            toast.success(`"${title}" ditambahkan`);
             refreshAll();
           }}
           onMoreOptions={(values) => {
@@ -683,7 +683,7 @@ export default function CalendarShell({ initialEvents, initialRange, today }: Ca
           }}
           onDuplicate={() => {
             setPeek(null);
-            setDialog({ values: { ...stored(peekEvent), id: undefined, title: `${peekEvent.title} (copy)` }, heading: "Duplicate event" });
+            setDialog({ values: { ...stored(peekEvent), id: undefined, title: `${peekEvent.title} (salinan)` }, heading: "Duplikat acara" });
           }}
           onDelete={(scope) => deleteFromPeek(peekEvent, scope)}
         />

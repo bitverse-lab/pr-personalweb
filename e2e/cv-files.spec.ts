@@ -12,12 +12,12 @@ const PDF = Buffer.from("%PDF-1.4\n1 0 obj <<>> endobj\ntrailer <<>>\n%%EOF\n");
 
 test("a CV uploaded for a role is offered on /cv and downloads through a signed link", async ({ ownerPage: page, request }) => {
   await page.goto("/me/settings/profile");
-  await page.getByRole("tab", { name: /^CV files/ }).click();
+  await page.getByRole("tab", { name: /^File CV/ }).click();
   const row = page.locator("li", { hasText: "Frontend Engineer" });
-  test.skip(await row.getByRole("button", { name: /Replace/ }).isVisible(), "the owner has a Frontend CV; not touching it");
+  test.skip(await row.getByRole("button", { name: /Ganti/ }).isVisible(), "the owner has a Frontend CV; not touching it");
 
   const chooser = page.waitForEvent("filechooser");
-  await row.getByRole("button", { name: /Upload PDF/ }).click();
+  await row.getByRole("button", { name: /Unggah PDF/ }).click();
   await (await chooser).setFiles({ name: "e2e-frontend-cv.pdf", mimeType: "application/pdf", buffer: PDF });
   await expect(row).toContainText("e2e-frontend-cv.pdf", SLOW);
 
@@ -33,10 +33,10 @@ test("a CV uploaded for a role is offered on /cv and downloads through a signed 
     expect(res.headers()["cache-control"]).toContain("no-store");
   } finally {
     await page.goto("/me/settings/profile");
-    await page.getByRole("tab", { name: /^CV files/ }).click();
-    await row.getByRole("button", { name: "Remove the Frontend Engineer CV" }).click();
-    await page.getByRole("alertdialog", { name: /Remove CV\?/ }).getByRole("button", { name: "Remove" }).click();
-    await expect(row).toContainText("No CV", SLOW);
+    await page.getByRole("tab", { name: /^File CV/ }).click();
+    await row.getByRole("button", { name: "Hapus CV Frontend Engineer" }).click();
+    await page.getByRole("alertdialog", { name: /Hapus CV\?/ }).getByRole("button", { name: "Hapus" }).click();
+    await expect(row).toContainText("Belum ada CV", SLOW);
   }
   // Removed: the role now leads back to the list instead of a file.
   const gone = await request.get("/cv/download/frontend", { maxRedirects: 0 });

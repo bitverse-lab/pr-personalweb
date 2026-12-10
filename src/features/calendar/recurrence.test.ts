@@ -65,11 +65,11 @@ describe("occurrences", () => {
 
 describe("describeRule", () => {
   it("words rules as Google Calendar does", () => {
-    expect(describeRule(rule("FREQ=WEEKLY"), start)).toBe("Weekly on Tuesday");
-    expect(describeRule(rule("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"), start)).toBe("Every weekday (Monday to Friday)");
-    expect(describeRule(rule("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=5"), start)).toBe("Every 2 weeks on Mon, Wed, 5 times");
-    expect(describeRule(rule("FREQ=MONTHLY;BYDAY=2TU"), start)).toBe("Monthly on the second Tuesday");
-    expect(describeRule(rule("FREQ=YEARLY;UNTIL=20300101"), start)).toBe("Annually on December 8, until Jan 1, 2030");
+    expect(describeRule(rule("FREQ=WEEKLY"), start)).toBe("Mingguan pada Selasa");
+    expect(describeRule(rule("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"), start)).toBe("Setiap hari kerja (Senin sampai Jumat)");
+    expect(describeRule(rule("FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=5"), start)).toBe("Setiap 2 minggu pada Sen, Rab, 5 kali");
+    expect(describeRule(rule("FREQ=MONTHLY;BYDAY=2TU"), start)).toBe("Bulanan pada Selasa kedua");
+    expect(describeRule(rule("FREQ=YEARLY;UNTIL=20300101"), start)).toBe("Tahunan pada 8 Desember, sampai 1 Jan 2030");
   });
 
   it("knows the nth weekday of a date", () => {

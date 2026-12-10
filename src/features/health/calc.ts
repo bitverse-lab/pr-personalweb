@@ -39,10 +39,10 @@ export function calcBmi(weightKg: number, heightCm: number): number {
 }
 
 export function bmiCategory(bmi: number): string {
-  if (bmi < 18.5) return "Underweight";
-  if (bmi < 25) return "Healthy";
-  if (bmi < 30) return "Overweight";
-  return "Obese";
+  if (bmi < 18.5) return "Kurus";
+  if (bmi < 25) return "Normal";
+  if (bmi < 30) return "Berlebih";
+  return "Obesitas";
 }
 
 export function ageFromBirthDate(birthDate: string, today: string): number {
@@ -62,11 +62,11 @@ const ACTIVITY_FACTOR: Record<ActivityLevel, number> = {
 };
 
 export const ACTIVITY_LABEL: Record<ActivityLevel, string> = {
-  sedentary: "Sedentary (desk job, little exercise)",
-  light: "Light (1–3 workouts / week)",
-  moderate: "Moderate (3–5 workouts / week)",
-  active: "Active (6–7 workouts / week)",
-  very_active: "Very active (physical job + training)",
+  sedentary: "Jarang bergerak (kerja kantoran, sedikit olahraga)",
+  light: "Ringan (1–3 latihan / minggu)",
+  moderate: "Sedang (3–5 latihan / minggu)",
+  active: "Aktif (6–7 latihan / minggu)",
+  very_active: "Sangat aktif (kerja fisik + latihan)",
 };
 
 /** Mifflin–St Jeor. */
@@ -136,7 +136,7 @@ function averageBy(points: WeightPoint[], keyOf: (d: string) => string, labelOf:
   return rows;
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
 export function weeklyAverages(points: WeightPoint[]): PeriodAverage[] {
   return averageBy(points, weekStart, (k) => {

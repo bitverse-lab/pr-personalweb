@@ -64,7 +64,7 @@ export default function SubtaskChecklist({ taskId, initial }: { taskId: string; 
                 className="form-check-input"
                 checked={item.done}
                 onChange={() => handleToggle(item)}
-                aria-label={`Mark "${item.title}" ${item.done ? "not done" : "done"}`}
+                aria-label={`Tandai "${item.title}" ${item.done ? "belum selesai" : "selesai"}`}
               />
               <span className={item.done ? "text-muted text-decoration-line-through" : ""}>{item.title}</span>
             </div>
@@ -72,7 +72,7 @@ export default function SubtaskChecklist({ taskId, initial }: { taskId: string; 
               type="button"
               className="btn btn-sm btn-outline-danger border-0"
               onClick={() => handleDelete(item)}
-              aria-label={`Delete "${item.title}"`}
+              aria-label={`Hapus "${item.title}"`}
             >
               <FiTrash2 />
             </button>
@@ -83,7 +83,7 @@ export default function SubtaskChecklist({ taskId, initial }: { taskId: string; 
         <input
           name="subtask"
           className="form-control form-control-sm"
-          placeholder="Add a checklist item"
+          placeholder="Tambah item checklist"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           onKeyDown={(e) => {
@@ -99,7 +99,7 @@ export default function SubtaskChecklist({ taskId, initial }: { taskId: string; 
           onClick={handleAdd}
           disabled={!title.trim()}
         >
-          Add
+          Tambah
         </button>
       </div>
     </div>

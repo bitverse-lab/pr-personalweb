@@ -3,5 +3,5 @@
 import WorkspaceError from "@/components/me/WorkspaceError";
 
 export default function RouteError(props: { error: Error & { digest?: string }; reset: () => void }) {
-  return <WorkspaceError what="your media library" {...props} />;
+  return <WorkspaceError what="pustaka media kamu" {...props} />;
 }

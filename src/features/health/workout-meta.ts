@@ -1,33 +1,33 @@
 import type { Equipment, ExerciseKind, MuscleGroup } from "@/db/schema/health";
 
 export const MUSCLE_LABEL: Record<MuscleGroup, string> = {
-  chest: "Chest",
-  back: "Back",
-  shoulders: "Shoulders",
-  biceps: "Biceps",
-  triceps: "Triceps",
-  legs: "Legs",
-  glutes: "Glutes",
+  chest: "Dada",
+  back: "Punggung",
+  shoulders: "Bahu",
+  biceps: "Bisep",
+  triceps: "Trisep",
+  legs: "Kaki",
+  glutes: "Bokong",
   core: "Core",
-  cardio: "Cardio",
-  full_body: "Full body",
+  cardio: "Kardio",
+  full_body: "Seluruh tubuh",
 };
 
 export const MUSCLE_GROUPS = Object.keys(MUSCLE_LABEL) as MuscleGroup[];
 
 export const EQUIPMENT_LABEL: Record<Equipment, string> = {
-  barbell: "Barbell",
-  dumbbell: "Dumbbell",
-  machine: "Machine",
-  cable: "Cable",
-  bodyweight: "Bodyweight",
-  other: "Other",
+  barbell: "Barbel",
+  dumbbell: "Dumbel",
+  machine: "Mesin",
+  cable: "Kabel",
+  bodyweight: "Beban tubuh",
+  other: "Lainnya",
 };
 
 export const KIND_LABEL: Record<ExerciseKind, string> = {
-  strength: "Strength (kg × reps)",
-  bodyweight: "Bodyweight (reps, optional extra kg)",
-  cardio: "Cardio (time + distance)",
+  strength: "Kekuatan (kg × rep)",
+  bodyweight: "Beban tubuh (rep, opsional tambahan kg)",
+  cardio: "Kardio (waktu + jarak)",
 };
 
 export function fmtDuration(sec: number): string {
@@ -55,10 +55,10 @@ export function sessionMinutes(start: Date, end: Date | null): number | null {
 
 /** 45 → "45 min", 65 → "1 h 5 min", 120 → "2 h". */
 export function fmtMinutes(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 60) return `${minutes} menit`;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  return m ? `${h} h ${m} min` : `${h} h`;
+  return m ? `${h} jam ${m} menit` : `${h} jam`;
 }
 
 /** Monday of the week containing a "YYYY-MM-DD" date (training weeks run Mon-Sun). */

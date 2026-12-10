@@ -24,10 +24,10 @@ export function SaveIndicator({ status, error, onRetry, savedAt }: { status: Sav
   if (status === "error") {
     return (
       <span className="text-danger small d-inline-flex align-items-center gap-1" role="status">
-        <FiAlertCircle /> Not saved: {error}
+        <FiAlertCircle /> Belum tersimpan: {error}
         {onRetry && (
           <button type="button" className="btn btn-link btn-sm p-0 ms-1 d-inline-flex align-items-center gap-1" onClick={onRetry}>
-            <FiRotateCw /> Retry
+            <FiRotateCw /> Coba lagi
           </button>
         )}
       </span>
@@ -40,16 +40,16 @@ export function SaveIndicator({ status, error, onRetry, savedAt }: { status: Sav
       </span>
     );
   }
-  if (status === "dirty") return <span className="text-muted small" role="status">Unsaved changes</span>;
-  const at = savedAt ? ` at ${savedAt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : "";
+  if (status === "dirty") return <span className="text-muted small" role="status">Perubahan belum disimpan</span>;
+  const at = savedAt ? ` pukul ${savedAt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : "";
   if (status === "saved") {
     return (
       <span className="text-success small d-inline-flex align-items-center gap-1" role="status">
-        <FiCheck /> Saved{at}
+        <FiCheck /> Tersimpan{at}
       </span>
     );
   }
-  return <span className="text-muted small" role="status">All changes saved</span>;
+  return <span className="text-muted small" role="status">Semua perubahan tersimpan</span>;
 }
 
 const isHttpUrl = (v: string) => /^https?:\/\/\S+$/i.test(v);
@@ -130,10 +130,10 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
   };
 
   const checklist = [
-    { label: "A title", done: !!title.trim(), required: true },
-    { label: "Some writing", done: words > 0, required: true },
-    { label: "An excerpt for lists and search results", done: !!excerpt.trim(), required: false },
-    { label: "A cover image", done: !!cover && coverValid, required: false },
+    { label: "Judul", done: !!title.trim(), required: true },
+    { label: "Isi tulisan", done: words > 0, required: true },
+    { label: "Ringkasan untuk daftar dan hasil pencarian", done: !!excerpt.trim(), required: false },
+    { label: "Gambar sampul", done: !!cover && coverValid, required: false },
   ];
   const ready = checklist.every((c) => c.done || !c.required);
 
@@ -141,13 +141,13 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
     startTransition(async () => {
       // persist first so the published version is exactly what is on screen
       const problem = await flush();
-      if (problem) return toast.error(`Could not save first: ${problem}`);
+      if (problem) return toast.error(`Tidak bisa menyimpan dulu: ${problem}`);
       const result = await setArticleStatus({ id: article.id, status: next });
       if (!result.ok) return toast.error(result.error);
       setStatus(result.data.status);
       setSavedSlug(result.data.slug);
       setSlugTouched(true);
-      toast.success(next === "published" ? "Published — it is now live on your site" : next === "archived" ? "Article archived" : "Moved back to drafts");
+      toast.success(next === "published" ? "Terbit — sekarang tayang di situsmu" : next === "archived" ? "Artikel diarsipkan" : "Dikembalikan ke draf");
     });
 
   const remove = () =>
@@ -157,26 +157,26 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
       setConfirmDelete(false);
       if (!result.ok) return toast.error(result.error);
       const snapshot = result.data;
-      toast.success("Article deleted", {
-        action: { label: "Undo", onClick: () => void restoreArticle(snapshot).then((r) => (r.ok ? toast.success("Article restored") : toast.error(r.error))) },
+      toast.success("Artikel dihapus", {
+        action: { label: "Urungkan", onClick: () => void restoreArticle(snapshot).then((r) => (r.ok ? toast.success("Artikel dipulihkan") : toast.error(r.error))) },
       });
       router.push("/me/articles");
     });
 
   return (
     <>
-      <h1 className="visually-hidden">Edit article: {title.trim() || "Untitled"}</h1>
+      <h1 className="visually-hidden">Ubah artikel: {title.trim() || "Tanpa judul"}</h1>
       <div className="art-topbar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <Link href="/me/articles" className="text-muted small d-inline-flex align-items-center gap-1">
-          <FiArrowLeft /> All articles
+          <FiArrowLeft /> Semua artikel
         </Link>
         <div className="d-flex align-items-center gap-3">
-          <span title="Ctrl+S saves right away">
+          <span title="Ctrl+S langsung menyimpan">
             <SaveIndicator status={saveStatus} error={error} savedAt={savedAt} onRetry={() => void flush()} />
           </span>
-          <div className="btn-group btn-group-sm" role="group" aria-label="Editor mode">
-            <button type="button" className={`btn ${!preview ? "btn-primary" : "btn-outline-primary"}`} aria-pressed={!preview} onClick={() => setPreview(false)}>Write</button>
-            <button type="button" className={`btn ${preview ? "btn-primary" : "btn-outline-primary"}`} aria-pressed={preview} onClick={() => setPreview(true)}>Preview</button>
+          <div className="btn-group btn-group-sm" role="group" aria-label="Mode editor">
+            <button type="button" className={`btn ${!preview ? "btn-primary" : "btn-outline-primary"}`} aria-pressed={!preview} onClick={() => setPreview(false)}>Tulis</button>
+            <button type="button" className={`btn ${preview ? "btn-primary" : "btn-outline-primary"}`} aria-pressed={preview} onClick={() => setPreview(true)}>Pratinjau</button>
           </div>
         </div>
       </div>
@@ -184,23 +184,23 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
       <div className="row g-3">
         <div className="col-lg-8">
           {preview ? (
-            <article className="card rounded shadow-sm art-preview" aria-label="Preview">
+            <article className="card rounded shadow-sm art-preview" aria-label="Pratinjau">
               <div className="card-body p-4 p-md-5">
                 <p className="text-muted small mb-2">
                   {status === "published" && article.publishedAt
-                    ? new Date(article.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-                    : "Not published yet"}
+                    ? new Date(article.publishedAt).toLocaleDateString("id-ID", { month: "short", day: "numeric", year: "numeric" })
+                    : "Belum terbit"}
                   {" · "}
-                  {readingMinutes(words)} min read
+                  {readingMinutes(words)} menit baca
                 </p>
-                <h1 className="article-title mb-3">{pickText(lang, title, idTitle).trim() || "Untitled"}</h1>
+                <h1 className="article-title mb-3">{pickText(lang, title, idTitle).trim() || "Tanpa judul"}</h1>
                 {pickText(lang, excerpt, idExcerpt).trim() && <p className="lead text-muted">{pickText(lang, excerpt, idExcerpt)}</p>}
                 {cover && coverValid && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={cover} alt="" className="img-fluid rounded my-4 w-100" />
                 )}
                 <div className="reading-col mx-0">
-                  {words === 0 ? <p className="text-muted">Nothing to preview yet.</p> : <RichTextRenderer doc={pickDoc(lang, doc, idDoc)} />}
+                  {words === 0 ? <p className="text-muted">Belum ada yang bisa dipratinjau.</p> : <RichTextRenderer doc={pickDoc(lang, doc, idDoc)} />}
                 </div>
                 {tags.length > 0 && (
                   <div className="d-flex flex-wrap gap-2 mt-4">
@@ -217,16 +217,16 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
               {lang === "en" ? (
                 <input
                   className="form-control form-control-lg fw-semibold mb-3 art-title-input"
-                  placeholder="Article title"
-                  aria-label="Article title"
+                  placeholder="Judul artikel"
+                  aria-label="Judul artikel"
                   maxLength={160}
                   value={title}
                   onChange={(e) => onTitle(e.target.value)}
                 />
               ) : (
                 <>
-                  <input lang="id" className="form-control form-control-lg fw-semibold mb-3 art-title-input" placeholder={title || "Judul artikel"} aria-label="Title in Indonesian" maxLength={160} value={idTitle} onChange={(e) => setIdTitle(e.target.value)} />
-                  <label className="form-label small mb-1" htmlFor="article-excerpt-id">Excerpt (Indonesian)</label>
+                  <input lang="id" className="form-control form-control-lg fw-semibold mb-3 art-title-input" placeholder={title || "Judul artikel"} aria-label="Judul dalam bahasa Indonesia" maxLength={160} value={idTitle} onChange={(e) => setIdTitle(e.target.value)} />
+                  <label className="form-label small mb-1" htmlFor="article-excerpt-id">Ringkasan (Indonesia)</label>
                   <textarea id="article-excerpt-id" lang="id" className="form-control mb-3" rows={2} maxLength={400} placeholder={excerpt} value={idExcerpt} onChange={(e) => setIdExcerpt(e.target.value)} />
                 </>
               )}
@@ -234,13 +234,13 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
           )}
           {/* Kept mounted while previewing and while the other language is shown: unmounting an editor lost its content and undo history. */}
           <div className={preview || lang !== "en" ? "d-none" : undefined}>
-            <RichEditor initial={article.content} onChange={setDoc} placeholder="Tell your story…" minHeight={420} />
+            <RichEditor initial={article.content} onChange={setDoc} placeholder="Ceritakan kisahmu…" minHeight={420} />
           </div>
           <div className={preview || lang !== "id" ? "d-none" : undefined} lang="id">
-            <RichEditor initial={article.translations.id?.content ?? { type: "doc", content: [] }} onChange={setIdDoc} placeholder="Leave empty to show the English article on /id…" minHeight={420} />
+            <RichEditor initial={article.translations.id?.content ?? { type: "doc", content: [] }} onChange={setIdDoc} placeholder="Kosongkan untuk menampilkan artikel bahasa Inggris di /id…" minHeight={420} />
           </div>
           <p className="text-muted small mt-2 mb-0">
-            <NumberFlow value={words} /> words · {readingMinutes(words)} min read
+            <NumberFlow value={words} /> kata · {readingMinutes(words)} menit baca
           </p>
         </div>
 
@@ -248,11 +248,11 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
           <div className="card rounded shadow-sm mb-3">
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center mb-3">
-                <h6 className="mb-0">Publishing</h6>
+                <h6 className="mb-0">Penerbitan</h6>
                 <ArticleStatusBadge status={status} />
               </div>
               {status !== "published" && (
-                <ul className="list-unstyled small mb-3 art-checklist" aria-label="Before publishing">
+                <ul className="list-unstyled small mb-3 art-checklist" aria-label="Sebelum terbit">
                   {checklist.map((c) => (
                     <li key={c.label} className={c.done ? "is-done" : undefined}>
                       {c.done ? <FiCheck aria-hidden /> : <FiCircle aria-hidden />}
@@ -260,7 +260,7 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
                         {c.label}
                         {!c.required && <span className="text-muted"> (optional)</span>}
                       </span>
-                      <span className="visually-hidden">{c.done ? "done" : "to do"}</span>
+                      <span className="visually-hidden">{c.done ? "selesai" : "perlu dilengkapi"}</span>
                     </li>
                   ))}
                 </ul>
@@ -271,39 +271,39 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
                     type="button"
                     className="btn btn-primary d-inline-flex align-items-center justify-content-center gap-1"
                     disabled={isPending || !ready}
-                    title={ready ? undefined : "Add a title and some writing first"}
+                    title={ready ? undefined : "Tambahkan judul dan isi tulisan dulu"}
                     onClick={() => changeStatus("published")}
                   >
-                    <FiGlobe /> Publish
+                    <FiGlobe /> Terbitkan
                   </button>
                 ) : (
                   <>
                     <Link href={`/articles/${savedSlug}`} target="_blank" className="btn btn-outline-primary d-inline-flex align-items-center justify-content-center gap-1">
-                      <FiExternalLink /> View on site
+                      <FiExternalLink /> Lihat di situs
                     </Link>
                     <button type="button" className="btn btn-outline-secondary" disabled={isPending} onClick={() => changeStatus("draft")}>
-                      Unpublish (back to draft)
+                      Batalkan terbit (kembali ke draf)
                     </button>
                   </>
                 )}
                 {status !== "archived" && (
                   <button type="button" className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center gap-1" disabled={isPending} onClick={() => changeStatus("archived")}>
-                    <FiArchive /> Archive
+                    <FiArchive /> Arsipkan
                   </button>
                 )}
                 <button type="button" className="btn btn-outline-danger btn-sm d-inline-flex align-items-center justify-content-center gap-1" disabled={isPending} onClick={() => setConfirmDelete(true)}>
-                  <FiTrash2 /> Delete
+                  <FiTrash2 /> Hapus
                 </button>
               </div>
-              {status === "published" && <p className="text-muted small mt-3 mb-0">Changes you make are published as soon as they save.</p>}
+              {status === "published" && <p className="text-muted small mt-3 mb-0">Perubahanmu langsung terbit begitu tersimpan.</p>}
             </div>
           </div>
 
           <div className="card rounded shadow-sm">
             <div className="card-body">
-              <h6 className="mb-3">Details</h6>
+              <h6 className="mb-3">Detail</h6>
               <div className="mb-3">
-                <label className="form-label small mb-1" htmlFor="article-slug">URL slug</label>
+                <label className="form-label small mb-1" htmlFor="article-slug">Slug URL</label>
                 <div className="input-group input-group-sm has-validation">
                   <span className="input-group-text">/articles/</span>
                   <input
@@ -318,12 +318,12 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
                     }}
                     onBlur={() => setSlug(slugify(slug))}
                   />
-                  {slugError && <div className="invalid-feedback">{slugError}. The article keeps /articles/{savedSlug} until you pick another.</div>}
+                  {slugError && <div className="invalid-feedback">{slugError}. Artikel tetap memakai /articles/{savedSlug} sampai kamu memilih yang lain.</div>}
                 </div>
                 <div id="article-slug-help" className="form-text">
                   {slugTouched ? (
                     <>
-                      {status === "published" ? "Changing it changes the public link. " : ""}
+                      {status === "published" ? "Mengubahnya akan mengubah link publik. " : ""}
                       <button
                         type="button"
                         className="btn btn-link btn-sm p-0 align-baseline"
@@ -333,45 +333,45 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
                           setSlug(slugify(title));
                         }}
                       >
-                        Follow the title
+                        Ikuti judul
                       </button>
                     </>
                   ) : (
-                    "Follows the title until you edit it."
+                    "Mengikuti judul sampai kamu mengubahnya."
                   )}
                 </div>
               </div>
               <div className="mb-3">
                 <div className="d-flex justify-content-between align-items-baseline">
-                  <label className="form-label small mb-1" htmlFor="article-excerpt">Excerpt</label>
+                  <label className="form-label small mb-1" htmlFor="article-excerpt">Ringkasan</label>
                   {!excerpt.trim() && words > 0 && (
                     <button type="button" className="btn btn-link btn-sm p-0" onClick={() => setExcerpt(openingExcerpt(plain))}>
-                      Use the opening
+                      Pakai pembuka
                     </button>
                   )}
                 </div>
-                <textarea id="article-excerpt" className="form-control" rows={3} maxLength={400} value={excerpt} onChange={(e) => setExcerpt(e.target.value)} placeholder="A short summary shown in article lists and search results" />
+                <textarea id="article-excerpt" className="form-control" rows={3} maxLength={400} value={excerpt} onChange={(e) => setExcerpt(e.target.value)} placeholder="Ringkasan singkat di daftar artikel dan hasil pencarian" />
                 <div className={`form-text${excerpt.length > 300 ? " text-warning" : ""}`}>{excerpt.length}/400</div>
               </div>
               <div className="mb-3">
-                <label className="form-label small mb-1" htmlFor="article-cover">Cover image</label>
+                <label className="form-label small mb-1" htmlFor="article-cover">Gambar sampul</label>
                 {cover && coverValid ? (
                   <div className="mb-2 art-cover">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={cover} alt="Cover preview" className="img-fluid rounded" />
-                    <button type="button" className="btn btn-sm btn-link text-danger px-0" onClick={() => setCoverUrl("")}>Remove cover</button>
+                    <img src={cover} alt="Pratinjau sampul" className="img-fluid rounded" />
+                    <button type="button" className="btn btn-sm btn-link text-danger px-0" onClick={() => setCoverUrl("")}>Hapus sampul</button>
                   </div>
                 ) : (
-                  <UploadDropzone purpose="cover" accept="image" compact label="Upload a cover image" onUploaded={(m) => m.url && setCoverUrl(m.url)} />
+                  <UploadDropzone purpose="cover" accept="image" compact label="Unggah gambar sampul" onUploaded={(m) => m.url && setCoverUrl(m.url)} />
                 )}
                 <input
                   id="article-cover"
                   className={`form-control form-control-sm mt-2${coverValid ? "" : " is-invalid"}`}
-                  placeholder="…or paste an image URL"
+                  placeholder="…atau tempel URL gambar"
                   value={coverUrl}
                   onChange={(e) => setCoverUrl(e.target.value)}
                 />
-                {!coverValid && <div className="invalid-feedback">Use a full link starting with https://. The rest of the article still saves.</div>}
+                {!coverValid && <div className="invalid-feedback">Pakai link lengkap yang diawali https://. Bagian artikel lainnya tetap tersimpan.</div>}
               </div>
               <TagInput tags={tags} onChange={setTags} suggestions={tagSuggestions} />
             </div>
@@ -381,8 +381,8 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
 
       {confirmDelete && (
         <ConfirmDialog
-          title="Delete article?"
-          message={status === "published" ? "It will be removed from your public site. You can undo right after." : "You can undo right after."}
+          title="Hapus artikel?"
+          message={status === "published" ? "Akan dihapus dari situs publik. Kamu bisa mengurungkannya sesaat setelahnya." : "Kamu bisa mengurungkannya sesaat setelahnya."}
           isPending={isPending}
           onConfirm={remove}
           onCancel={() => setConfirmDelete(false)}

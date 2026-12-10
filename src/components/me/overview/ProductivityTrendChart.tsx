@@ -21,7 +21,7 @@ function toWeeklyBuckets(activity: ActivityPoint[], weeks: number, today: string
     let total = 0;
     for (let d = 0; d < 7; d++) total += countByDay.get(addDaysTo(weekEnd, -d)) ?? 0;
     buckets.push({
-      label: new Date(`${weekEnd}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
+      label: new Date(`${weekEnd}T00:00:00Z`).toLocaleDateString("id-ID", { month: "short", day: "numeric", timeZone: "UTC" }),
       count: total,
     });
   }
@@ -40,7 +40,7 @@ export default function ProductivityTrendChart({ activity, today }: { activity: 
           <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: chart.muted }} axisLine={false} tickLine={false} width={28} />
           <Tooltip
             cursor={{ fill: "rgba(42,120,214,0.08)" }}
-            formatter={(value) => [`${value} completed`, "Tasks"]}
+            formatter={(value) => [`${value} selesai`, "Tugas"]}
           />
           <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={20}>
             {data.map((_, i) => <Cell key={i} fill={i === data.length - 1 ? chart.series1 : chart.series1Recede} />)}

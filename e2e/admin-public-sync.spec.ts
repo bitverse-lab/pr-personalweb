@@ -13,30 +13,30 @@ const SLOW = { timeout: 30_000 };
 
 const tag = () => Date.now().toString(36);
 // ConfirmDialog renders role="alertdialog"; Playwright matches roles exactly.
-const confirmDelete = (page: Page, title: RegExp) => page.getByRole("alertdialog", { name: title }).getByRole("button", { name: "Delete" }).click();
+const confirmDelete = (page: Page, title: RegExp) => page.getByRole("alertdialog", { name: title }).getByRole("button", { name: "Hapus" }).click();
 
 async function newProject(page: Page, title: string) {
   await page.goto("/me/projects");
-  await page.getByRole("button", { name: /new project/i }).click();
+  await page.getByRole("button", { name: /proyek baru/i }).click();
   await page.waitForURL(/\/me\/projects\/[0-9a-f-]{36}$/);
-  await page.getByLabel("Project title").fill(title);
+  await page.getByLabel("Judul proyek").fill(title);
   await page.getByRole("textbox", { name: "Editor" }).fill("A short case study written by the end-to-end test.");
   return page.url();
 }
 
 async function publish(page: Page) {
-  await page.getByRole("button", { name: /^Publish$/ }).click();
-  await expect(page.getByRole("link", { name: "View on site" })).toBeVisible(SLOW);
+  await page.getByRole("button", { name: /^Terbitkan$/ }).click();
+  await expect(page.getByRole("link", { name: "Lihat di situs" })).toBeVisible(SLOW);
 }
 
 async function unpublish(page: Page) {
-  await page.getByRole("button", { name: "Unpublish (back to draft)" }).click();
-  await expect(page.getByRole("button", { name: /^Publish$/ })).toBeVisible(SLOW);
+  await page.getByRole("button", { name: "Batalkan terbit (kembali ke draf)" }).click();
+  await expect(page.getByRole("button", { name: /^Terbitkan$/ })).toBeVisible(SLOW);
 }
 
 async function deleteFromEditor(page: Page, editorUrl: string, dialog: RegExp) {
   await page.goto(editorUrl);
-  await page.getByRole("button", { name: /^Delete$/ }).click();
+  await page.getByRole("button", { name: /^Hapus$/ }).click();
   await confirmDelete(page, dialog);
   await page.waitForURL(/\/me\/(projects|articles)$/, SLOW);
 }
@@ -66,7 +66,7 @@ test("a published project appears on the public site, and leaves it when unpubli
     await expect(page.getByText(title)).toHaveCount(0);
     expect((await page.goto(`/projects/${slug}`))?.status()).toBe(404);
   } finally {
-    await deleteFromEditor(page, editor, /Delete project\?/);
+    await deleteFromEditor(page, editor, /Hapus proyek\?/);
   }
 });
 
@@ -75,8 +75,8 @@ test("a featured project shows on the home page until unfeatured", async ({ owne
   const editor = await newProject(page, title);
   try {
     await publish(page);
-    await page.getByRole("button", { name: "☆ Feature on home page" }).click();
-    await expect(page.getByRole("button", { name: "★ Featured on home page" })).toBeVisible(SLOW);
+    await page.getByRole("button", { name: "☆ Tampilkan di beranda" }).click();
+    await expect(page.getByRole("button", { name: "★ Tampil di beranda" })).toBeVisible(SLOW);
     await page.goto("/");
     // Home fills its three slots featured-first, then newest, so an unfeatured project can still
     // appear; what must follow the admin flag is whether its card is marked featured.
@@ -84,22 +84,22 @@ test("a featured project shows on the home page until unfeatured", async ({ owne
     await expect(card).toHaveAttribute("data-featured", "");
 
     await page.goto(editor);
-    await page.getByRole("button", { name: "★ Featured on home page" }).click();
-    await expect(page.getByRole("button", { name: "☆ Feature on home page" })).toBeVisible(SLOW);
+    await page.getByRole("button", { name: "★ Tampil di beranda" }).click();
+    await expect(page.getByRole("button", { name: "☆ Tampilkan di beranda" })).toBeVisible(SLOW);
     await page.goto("/");
     await expect(page.locator("[data-case][data-featured]").filter({ has: page.getByRole("link", { name: title }) })).toHaveCount(0);
   } finally {
-    await deleteFromEditor(page, editor, /Delete project\?/);
+    await deleteFromEditor(page, editor, /Hapus proyek\?/);
   }
 });
 
 test("a published article reaches the list, its page, the feed and the sitemap", async ({ ownerPage: page, request }) => {
   const title = `E2E · Sync article ${tag()}`;
   await page.goto("/me/articles");
-  await page.getByRole("button", { name: /new article/i }).click();
+  await page.getByRole("button", { name: /artikel baru/i }).click();
   await page.waitForURL(/\/me\/articles\/[0-9a-f-]{36}$/);
   const editor = page.url();
-  await page.getByLabel("Article title").fill(title);
+  await page.getByLabel("Judul artikel").fill(title);
   await page.getByRole("textbox", { name: "Editor" }).fill("An article body written by the end-to-end test.");
   const slug = await page.locator("#article-slug").inputValue();
   expect(slug).toMatch(/^e2e-/);
@@ -120,7 +120,7 @@ test("a published article reaches the list, its page, the feed and the sitemap",
     expect(await (await request.get("/feed.xml")).text()).not.toContain(slug);
     expect(await (await request.get("/sitemap.xml")).text()).not.toContain(slug);
   } finally {
-    await deleteFromEditor(page, editor, /Delete article\?/);
+    await deleteFromEditor(page, editor, /Hapus artikel\?/);
   }
 });
 
@@ -128,27 +128,27 @@ test("a published testimonial shows on the home page until hidden", async ({ own
   const name = `E2E · Reviewer ${tag()}`;
   const quote = `End-to-end testimonial ${tag()}`;
   await page.goto("/me/testimonials");
-  await page.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("button", { name: "Tambah" }).click();
   await page.locator("#t-quote").fill(quote);
   await page.locator("#t-name").fill(name);
-  await page.getByRole("dialog", { name: "Add testimonial" }).getByRole("button", { name: "Save" }).click();
+  await page.getByRole("dialog", { name: "Tambah testimoni" }).getByRole("button", { name: "Simpan" }).click();
   const row = page.getByRole("listitem").filter({ hasText: name });
   await expect(row).toBeVisible(SLOW);
   try {
-    await row.getByRole("button", { name: "Show on home page" }).click();
-    await expect(row.getByRole("button", { name: "Hide from home page" })).toBeVisible(SLOW);
+    await row.getByRole("button", { name: "Tampilkan di beranda" }).click();
+    await expect(row.getByRole("button", { name: "Sembunyikan dari beranda" })).toBeVisible(SLOW);
     await page.goto("/");
     await expect(page.getByText(quote)).toBeVisible();
 
     await page.goto("/me/testimonials");
-    await row.getByRole("button", { name: "Hide from home page" }).click();
-    await expect(row.getByRole("button", { name: "Show on home page" })).toBeVisible(SLOW);
+    await row.getByRole("button", { name: "Sembunyikan dari beranda" }).click();
+    await expect(row.getByRole("button", { name: "Tampilkan di beranda" })).toBeVisible(SLOW);
     await page.goto("/");
     await expect(page.getByText(quote)).toHaveCount(0);
   } finally {
     await page.goto("/me/testimonials");
-    await page.getByRole("button", { name: `Delete testimonial from ${name}` }).click();
-    await confirmDelete(page, /Delete testimonial\?/);
+    await page.getByRole("button", { name: `Hapus testimoni dari ${name}` }).click();
+    await confirmDelete(page, /Hapus testimoni\?/);
     await expect(page.getByText(name)).toHaveCount(0, SLOW);
   }
 });
@@ -159,16 +159,16 @@ test("an added experience appears on the CV and home pages, and goes when delete
   // Experience lives in a tab panel that stays hidden until its tab ("Experience (n)") is selected.
   const openExperienceTab = async () => {
     await page.goto("/me/settings/profile");
-    await page.getByRole("tab", { name: /^Experience/ }).click();
-    return page.getByRole("tabpanel").filter({ hasText: "Work experience" });
+    await page.getByRole("tab", { name: /^Pengalaman/ }).click();
+    return page.getByRole("tabpanel").filter({ hasText: "Pengalaman kerja" });
   };
-  await (await openExperienceTab()).getByRole("button", { name: "Add", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Add experience" });
+  await (await openExperienceTab()).getByRole("button", { name: "Tambah", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Tambah pengalaman" });
   await dialog.locator("#x-company").fill(company);
   await dialog.locator("#x-role").fill(role);
   await dialog.locator("#x-start").fill("2024-01");
   await dialog.locator("#x-current").check();
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await dialog.getByRole("button", { name: "Simpan" }).click();
   await expect(dialog).toHaveCount(0, SLOW);
   try {
     // the experience timeline renders on /cv and the home page (not /about)
@@ -177,8 +177,8 @@ test("an added experience appears on the CV and home pages, and goes when delete
       await expect(page.getByText(company).first()).toBeVisible();
     }
   } finally {
-    await (await openExperienceTab()).getByRole("button", { name: `Delete ${role}` }).click();
-    await confirmDelete(page, /Delete experience\?/);
+    await (await openExperienceTab()).getByRole("button", { name: `Hapus ${role}` }).click();
+    await confirmDelete(page, /Hapus pengalaman\?/);
     await expect(page.getByText(role)).toHaveCount(0, SLOW);
   }
   await page.goto("/cv");

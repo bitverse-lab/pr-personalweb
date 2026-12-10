@@ -11,22 +11,22 @@ test("bottom bar navigates, and More opens every section as a sheet", async ({ o
   const bar = page.locator(".me-bottom-nav");
   await expect(bar).toBeVisible(SLOW);
   await expect(page.locator(".me-sidebar")).toBeHidden();
-  await expect(bar.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
+  await expect(bar.getByRole("link", { name: "Ringkasan" })).toHaveAttribute("aria-current", "page");
 
-  await bar.getByRole("link", { name: "Tasks" }).click();
+  await bar.getByRole("link", { name: "Tugas" }).click();
   await expect(page).toHaveURL(/\/me\/tasks/, SLOW);
-  await expect(page.locator(".me-topbar-title")).toHaveText("Tasks");
+  await expect(page.locator(".me-topbar-title")).toHaveText("Tugas");
   await expect(page.locator(".me-topbar-title")).toHaveClass(/is-hidden/); // the page h1 is still in view
-  await expect(bar.getByRole("link", { name: "Tasks" })).toHaveAttribute("aria-current", "page");
+  await expect(bar.getByRole("link", { name: "Tugas" })).toHaveAttribute("aria-current", "page");
 
-  await bar.getByRole("button", { name: /^More/ }).click();
-  const sheet = page.getByRole("dialog", { name: "Navigation menu" });
+  await bar.getByRole("button", { name: /^Lainnya/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Menu navigasi" });
   await expect(sheet).toBeVisible();
-  await sheet.getByRole("link", { name: "Journal" }).click();
+  await sheet.getByRole("link", { name: "Jurnal" }).click();
   await expect(page).toHaveURL(/\/me\/journal/, SLOW);
   await expect(sheet).toBeHidden();
-  await expect(page.locator(".me-topbar-title")).toHaveText("Journal");
-  await expect(bar.getByRole("button", { name: /^More/ })).toHaveAttribute("aria-current", "page");
+  await expect(page.locator(".me-topbar-title")).toHaveText("Jurnal");
+  await expect(bar.getByRole("button", { name: /^Lainnya/ })).toHaveAttribute("aria-current", "page");
 });
 
 test("content is not hidden behind the bottom bar", async ({ ownerPage: page }) => {

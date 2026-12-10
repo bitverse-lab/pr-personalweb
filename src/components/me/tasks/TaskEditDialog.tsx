@@ -26,7 +26,7 @@ interface TaskEditDialogProps {
 
 export default function TaskEditDialog({ initialValues, onClose }: TaskEditDialogProps) {
   return (
-    <DialogShell title="Edit task" onClose={onClose}>
+    <DialogShell title="Ubah tugas" onClose={onClose}>
       <TaskEditForm initialValues={initialValues} onCancel={onClose} onSaved={onClose} />
     </DialogShell>
   );
@@ -84,7 +84,7 @@ export function TaskEditForm({
       <form onSubmit={handleSubmit}>
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
         <div className="mb-3">
-          <label className="form-label" htmlFor={`${idPrefix}-title`}>Title</label>
+          <label className="form-label" htmlFor={`${idPrefix}-title`}>Judul</label>
           <input id={`${idPrefix}-title`}
             name="title"
             className="form-control"
@@ -94,7 +94,7 @@ export function TaskEditForm({
           />
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor={`${idPrefix}-description`}>Description</label>
+          <label className="form-label" htmlFor={`${idPrefix}-description`}>Deskripsi</label>
           <textarea id={`${idPrefix}-description`}
             name="description"
             className="form-control"
@@ -105,7 +105,7 @@ export function TaskEditForm({
         </div>
         <div className="row">
           <div className="col-6 mb-3">
-            <label className="form-label" htmlFor={`${idPrefix}-dueDate`}>Due date</label>
+            <label className="form-label" htmlFor={`${idPrefix}-dueDate`}>Tenggat</label>
             <input id={`${idPrefix}-dueDate`}
               name="dueDate"
               type="date"
@@ -115,46 +115,46 @@ export function TaskEditForm({
             />
           </div>
           <div className="col-6 mb-3">
-            <label className="form-label" htmlFor={`${idPrefix}-priority`}>Priority</label>
+            <label className="form-label" htmlFor={`${idPrefix}-priority`}>Prioritas</label>
             <select id={`${idPrefix}-priority`}
               name="priority"
               className="form-select"
               value={priority}
               onChange={(e) => setPriority(e.target.value as TaskPriority | "")}
             >
-              <option value="">None</option>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
+              <option value="">Tidak ada</option>
+              <option value="low">Rendah</option>
+              <option value="medium">Sedang</option>
+              <option value="high">Tinggi</option>
             </select>
           </div>
           <div className="col-12 mb-3">
-            <label className="form-label" htmlFor={`${idPrefix}-repeat`}>Repeat</label>
+            <label className="form-label" htmlFor={`${idPrefix}-repeat`}>Ulangi</label>
             <select id={`${idPrefix}-repeat`} className="form-select" value={recurrence} onChange={(e) => setRecurrence(e.target.value as TaskRecurrence | "")} aria-describedby={`${idPrefix}-repeat-help`}>
-              <option value="">Does not repeat</option>
+              <option value="">Tidak berulang</option>
               {RECURRENCES.map((r) => (
                 <option key={r} value={r}>{recurrenceLabel(r, dueDate || null)}</option>
               ))}
             </select>
-            <div id={`${idPrefix}-repeat-help`} className="form-text">Ticking it off schedules the next one.</div>
+            <div id={`${idPrefix}-repeat-help`} className="form-text">Menceklisnya akan menjadwalkan yang berikutnya.</div>
           </div>
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor={`${idPrefix}-tags`}>Tags</label>
+          <label className="form-label" htmlFor={`${idPrefix}-tags`}>Tag</label>
           <input id={`${idPrefix}-tags`}
             name="tags"
             className="form-control"
-            placeholder="comma, separated, tags"
+            placeholder="tag, dipisah, koma"
             value={tagsInput}
             onChange={(e) => setTagsInput(e.target.value)}
           />
         </div>
         <div className="d-flex justify-content-end gap-2">
           <button type="button" className="btn btn-outline-primary btn-sm" onClick={onCancel} disabled={isPending}>
-            Cancel
+            Batal
           </button>
           <button type="submit" className="btn btn-primary btn-sm" disabled={isPending || !title.trim()}>
-            Save
+            Simpan
           </button>
         </div>
       </form>

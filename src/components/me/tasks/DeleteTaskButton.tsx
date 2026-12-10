@@ -42,7 +42,7 @@ export default function DeleteTaskButton({ task }: { task: DeletableTask }) {
         toast.error(result.error);
         return;
       }
-      toast.success("Task restored");
+      toast.success("Tugas dipulihkan");
     });
   };
 
@@ -54,7 +54,7 @@ export default function DeleteTaskButton({ task }: { task: DeletableTask }) {
         toast.error(result.error);
         return;
       }
-      toast.success("Task deleted", { action: { label: "Undo", onClick: handleUndo } });
+      toast.success("Tugas dihapus", { action: { label: "Urungkan", onClick: handleUndo } });
     });
   };
 
@@ -64,14 +64,14 @@ export default function DeleteTaskButton({ task }: { task: DeletableTask }) {
         type="button"
         className="btn btn-sm btn-outline-danger border-0"
         onClick={() => setConfirming(true)}
-        aria-label="Delete task"
+        aria-label="Hapus tugas"
       >
         <FiTrash2 />
       </button>
       {confirming && (
         <ConfirmDialog
-          title="Delete task?"
-          message={`"${task.title}" will be deleted. You can undo right after.`}
+          title="Hapus tugas?"
+          message={`"${task.title}" akan dihapus. Kamu bisa mengurungkannya sesaat setelahnya.`}
           isPending={isPending}
           onConfirm={handleConfirm}
           onCancel={() => setConfirming(false)}

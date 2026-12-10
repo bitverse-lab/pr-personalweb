@@ -4,13 +4,13 @@ const blankToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? 
 const optText = (max: number) => z.preprocess(blankToNull, z.string().trim().max(max).nullable().optional().transform((v) => v ?? null));
 
 export const testimonialSchema = z.object({
-  quote: z.string().trim().min(10, "The quote is a little short").max(700, "Keep the quote under 700 characters"),
-  authorName: z.string().trim().min(1, "Who said it?").max(80),
+  quote: z.string().trim().min(10, "Kutipannya terlalu pendek").max(700, "Kutipan maksimal 700 karakter"),
+  authorName: z.string().trim().min(1, "Siapa yang mengatakannya?").max(80),
   authorRole: optText(80),
   company: optText(80),
   sourceUrl: z.preprocess(
     blankToNull,
-    z.string().trim().max(500).refine((v) => /^https?:\/\//i.test(v), "Must start with http:// or https://").nullable().optional().transform((v) => v ?? null)
+    z.string().trim().max(500).refine((v) => /^https?:\/\//i.test(v), "Harus diawali http:// atau https://").nullable().optional().transform((v) => v ?? null)
   ),
 });
 

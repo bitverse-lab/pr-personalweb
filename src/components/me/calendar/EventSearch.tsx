@@ -55,8 +55,8 @@ export function EventSearch({ onPick, onClose }: Props) {
       <input
         type="text"
         className="form-control form-control-sm"
-        placeholder="Search events"
-        aria-label="Search events"
+        placeholder="Cari acara"
+        aria-label="Cari acara"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={(e) => {
@@ -70,14 +70,14 @@ export function EventSearch({ onPick, onClose }: Props) {
         autoFocus
         maxLength={100}
       />
-      <button type="button" className="cal-icon-btn" onClick={onClose} aria-label="Close search">
+      <button type="button" className="cal-icon-btn" onClick={onClose} aria-label="Tutup pencarian">
         <FiX aria-hidden />
       </button>
 
       {hits && (
         <div className="cal-search-results" aria-live="polite">
           {hits.length === 0 ? (
-            <p className="cal-search-empty">{loading ? "Searching…" : "No events match."}</p>
+            <p className="cal-search-empty">{loading ? "Searching…" : "Tidak ada acara yang cocok."}</p>
           ) : (
             <ul>
               {hits.map((ev) => (

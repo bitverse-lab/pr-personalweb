@@ -26,7 +26,7 @@ export async function requestUpload(input: unknown): Promise<ActionResult<{ medi
   const userId = await requireUserId();
   if (!isStorageConfigured()) return notConfigured;
   const parsed = requestSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid file" };
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "File tidak valid" };
   return mediaService.requestUpload(userId, parsed.data);
 }
 
@@ -34,7 +34,7 @@ export async function confirmUpload(id: string): Promise<ActionResult<MediaDto>>
   const userId = await requireUserId();
   if (!isStorageConfigured()) return notConfigured;
   const parsed = idSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid upload" };
+  if (!parsed.success) return { ok: false, error: "Unggahan tidak valid" };
   const result = await mediaService.confirmUpload(userId, parsed.data.id);
   if (result.ok) revalidatePath("/me/media");
   return result;
@@ -57,7 +57,7 @@ export async function deleteMedia(id: string): Promise<ActionResult<{ id: string
   const userId = await requireUserId();
   if (!isStorageConfigured()) return notConfigured;
   const parsed = idSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid file" };
+  if (!parsed.success) return { ok: false, error: "File tidak valid" };
   const result = await mediaService.remove(userId, parsed.data.id);
   if (result.ok) {
     revalidatePath("/me/media");
@@ -70,7 +70,7 @@ export async function getDocumentDownloadUrl(id: string): Promise<ActionResult<{
   const userId = await requireUserId();
   if (!isStorageConfigured()) return notConfigured;
   const parsed = idSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid file" };
+  if (!parsed.success) return { ok: false, error: "File tidak valid" };
   return mediaService.signedDownloadUrl(userId, parsed.data.id);
 }
 

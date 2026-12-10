@@ -25,7 +25,7 @@ export default async function MeLayout({ children }: { children: React.ReactNode
   return (
     <ToastProvider>
       <a href="#me-main" className="visually-hidden-focusable position-fixed top-0 start-0 m-2 p-2 bg-white text-dark rounded shadow" style={{ zIndex: 2000 }}>
-        Skip to main content
+        Lompat ke konten utama
       </a>
       <div className="me-shell">
         <MeSidebar user={session.user ?? {}} signOutAction={signOutAction} unreadMessages={unreadMessages} />

@@ -64,7 +64,7 @@ export default function GoalsForm({ initial, currentWeightKg, today }: { initial
     startTransition(async () => {
       const result = await saveHealthProfile(f);
       if (!result.ok) toast.error(result.error);
-      else toast.success("Goals saved");
+      else toast.success("Target tersimpan");
     });
   };
 
@@ -79,20 +79,20 @@ export default function GoalsForm({ initial, currentWeightKg, today }: { initial
     <form onSubmit={submit}>
       <div className="card rounded shadow-sm mb-4">
         <div className="card-body">
-          <h6 className="mb-3">About you</h6>
+          <h6 className="mb-3">Tentang kamu</h6>
           <div className="row g-3">
-            {field("Height (cm)", "heightCm", { type: "number", step: "0.1", min: 80, max: 260 })}
+            {field("Tinggi (cm)", "heightCm", { type: "number", step: "0.1", min: 80, max: 260 })}
             <div className="col-6 col-md-4">
-              <label className="form-label small mb-1" htmlFor="g-sex">Sex (for calorie formula)</label>
+              <label className="form-label small mb-1" htmlFor="g-sex">Jenis kelamin (untuk rumus kalori)</label>
               <select id="g-sex" className="form-select" value={f.sex} onChange={set("sex")}>
-                <option value="">Not set</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
+                <option value="">Belum diatur</option>
+                <option value="male">Laki-laki</option>
+                <option value="female">Perempuan</option>
               </select>
             </div>
-            {field("Birth date", "birthDate", { type: "date", max: today })}
+            {field("Tanggal lahir", "birthDate", { type: "date", max: today })}
             <div className="col-12 col-md-8">
-              <label className="form-label small mb-1" htmlFor="g-activity">Activity level</label>
+              <label className="form-label small mb-1" htmlFor="g-activity">Tingkat aktivitas</label>
               <select id="g-activity" className="form-select" value={f.activityLevel} onChange={set("activityLevel")}>
                 {(Object.keys(ACTIVITY_LABEL) as ActivityLevel[]).map((k) => (
                   <option key={k} value={k}>{ACTIVITY_LABEL[k]}</option>
@@ -105,18 +105,18 @@ export default function GoalsForm({ initial, currentWeightKg, today }: { initial
 
       <div className="card rounded shadow-sm mb-4">
         <div className="card-body">
-          <h6 className="mb-3">Weight goal</h6>
+          <h6 className="mb-3">Target berat</h6>
           <div className="row g-3">
             <div className="col-6 col-md-4">
-              <label className="form-label small mb-1" htmlFor="g-goal">Goal</label>
+              <label className="form-label small mb-1" htmlFor="g-goal">Target</label>
               <select id="g-goal" className="form-select" value={f.goalType} onChange={set("goalType")}>
-                <option value="lose">Lose weight</option>
-                <option value="maintain">Maintain</option>
-                <option value="gain">Gain weight</option>
+                <option value="lose">Turunkan berat</option>
+                <option value="maintain">Pertahankan</option>
+                <option value="gain">Naikkan berat</option>
               </select>
             </div>
-            {field("Target weight (kg)", "targetWeightKg", { type: "number", step: "0.1", min: 20, max: 400 })}
-            {f.goalType !== "maintain" && field("Rate (kg / week)", "weeklyRateKg", { type: "number", step: "0.05", min: 0, max: 2 })}
+            {field("Berat target (kg)", "targetWeightKg", { type: "number", step: "0.1", min: 20, max: 400 })}
+            {f.goalType !== "maintain" && field("Laju (kg / minggu)", "weeklyRateKg", { type: "number", step: "0.05", min: 0, max: 2 })}
           </div>
         </div>
       </div>
@@ -124,34 +124,34 @@ export default function GoalsForm({ initial, currentWeightKg, today }: { initial
       <div className="card rounded shadow-sm mb-4">
         <div className="card-body">
           <div className="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-            <h6 className="mb-0">Daily targets</h6>
+            <h6 className="mb-0">Target harian</h6>
             {estimate && (
               <button type="button" className="btn btn-sm btn-outline-primary" onClick={applySuggestion}>
-                Apply suggestion
+                Pakai saran
               </button>
             )}
           </div>
           {estimate ? (
             <p className="small text-muted">
-              Based on {currentWeightKg} kg: BMR <strong>{estimate.bmr}</strong> kcal, maintenance (TDEE) <strong>{estimate.tdee}</strong> kcal. Suggested:{" "}
-              <strong>{estimate.targets.calories} kcal</strong> · {estimate.targets.proteinG} g protein · {estimate.targets.carbsG} g carbs · {estimate.targets.fatG} g fat.
+              Berdasarkan {currentWeightKg} kg: BMR <strong>{estimate.bmr}</strong> kkal, pemeliharaan (TDEE) <strong>{estimate.tdee}</strong> kkal. Saran:{" "}
+              <strong>{estimate.targets.calories} kkal</strong> · {estimate.targets.proteinG} g protein · {estimate.targets.carbsG} g karbo · {estimate.targets.fatG} g lemak.
             </p>
           ) : (
-            <p className="small text-muted">Log your weight and fill height, sex and birth date to get a calorie suggestion.</p>
+            <p className="small text-muted">Catat beratmu dan isi tinggi, jenis kelamin, serta tanggal lahir untuk mendapat saran kalori.</p>
           )}
           <div className="row g-3">
-            {field("Calories (kcal)", "dailyCalories", { type: "number", min: 800, max: 10000 })}
+            {field("Kalori (kkal)", "dailyCalories", { type: "number", min: 800, max: 10000 })}
             {field("Protein (g)", "proteinG", { type: "number", min: 0 })}
-            {field("Carbs (g)", "carbsG", { type: "number", min: 0 })}
-            {field("Fat (g)", "fatG", { type: "number", min: 0 })}
-            {field("Water (ml)", "waterMl", { type: "number", step: 50, min: 500 })}
-            {field("Workouts / week", "weeklyWorkoutTarget", { type: "number", min: 0, max: 14 })}
+            {field("Karbo (g)", "carbsG", { type: "number", min: 0 })}
+            {field("Lemak (g)", "fatG", { type: "number", min: 0 })}
+            {field("Air (ml)", "waterMl", { type: "number", step: 50, min: 500 })}
+            {field("Latihan / minggu", "weeklyWorkoutTarget", { type: "number", min: 0, max: 14 })}
           </div>
         </div>
       </div>
 
       <button type="submit" className="btn btn-primary" disabled={isPending}>
-        {isPending ? "Saving…" : "Save goals"}
+        {isPending ? "Saving…" : "Simpan target"}
       </button>
     </form>
   );

@@ -27,7 +27,7 @@ function revalidateCareer(includeCalendar = false) {
   if (includeCalendar) revalidatePath("/me/calendar");
 }
 
-const firstIssue = (issues: { message: string }[]) => issues[0]?.message ?? "Invalid input";
+const firstIssue = (issues: { message: string }[]) => issues[0]?.message ?? "Input tidak valid";
 
 // --- Queries ---
 
@@ -75,7 +75,7 @@ export async function updateApplication(input: unknown): Promise<ActionResult<{ 
   const parsed = updateApplicationSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error.issues) };
   const row = await careerService.updateApplication(userId, parsed.data);
-  if (!row) return { ok: false, error: "Application not found" };
+  if (!row) return { ok: false, error: "Lamaran tidak ditemukan" };
   revalidateCareer();
   return { ok: true, data: { id: row.id } };
 }
@@ -83,9 +83,9 @@ export async function updateApplication(input: unknown): Promise<ActionResult<{ 
 export async function changeApplicationStatus(input: unknown): Promise<ActionResult<{ id: string }>> {
   const userId = await requireUserId();
   const parsed = changeStatusSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "Invalid status" };
+  if (!parsed.success) return { ok: false, error: "Status tidak valid" };
   const row = await careerService.changeStatus(userId, parsed.data.id, parsed.data.status, await todayInUserTz());
-  if (!row) return { ok: false, error: "Application not found" };
+  if (!row) return { ok: false, error: "Lamaran tidak ditemukan" };
   revalidateCareer();
   return { ok: true, data: { id: row.id } };
 }
@@ -93,9 +93,9 @@ export async function changeApplicationStatus(input: unknown): Promise<ActionRes
 export async function deleteApplication(id: string): Promise<ActionResult<{ id: string }>> {
   const userId = await requireUserId();
   const parsed = idSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid application" };
+  if (!parsed.success) return { ok: false, error: "Lamaran tidak valid" };
   const row = await careerService.deleteApplication(userId, parsed.data.id);
-  if (!row) return { ok: false, error: "Application not found" };
+  if (!row) return { ok: false, error: "Lamaran tidak ditemukan" };
   revalidateCareer(true);
   return { ok: true, data: { id: row.id } };
 }
@@ -105,7 +105,7 @@ export async function addNote(input: unknown): Promise<ActionResult<{ id: string
   const parsed = noteSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error.issues) };
   const row = await careerService.addNote(userId, parsed.data.applicationId, parsed.data.body);
-  if (!row) return { ok: false, error: "Application not found" };
+  if (!row) return { ok: false, error: "Lamaran tidak ditemukan" };
   revalidateCareer();
   return { ok: true, data: { id: row.id } };
 }
@@ -115,7 +115,7 @@ export async function addContact(input: unknown): Promise<ActionResult<{ id: str
   const parsed = contactSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error.issues) };
   const row = await careerService.addContact(userId, parsed.data);
-  if (!row) return { ok: false, error: "Application not found" };
+  if (!row) return { ok: false, error: "Lamaran tidak ditemukan" };
   revalidateCareer();
   return { ok: true, data: { id: row.id } };
 }
@@ -123,9 +123,9 @@ export async function addContact(input: unknown): Promise<ActionResult<{ id: str
 export async function deleteContact(id: string): Promise<ActionResult<{ id: string }>> {
   const userId = await requireUserId();
   const parsed = idSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid contact" };
+  if (!parsed.success) return { ok: false, error: "Kontak tidak valid" };
   const row = await careerService.deleteContact(userId, parsed.data.id);
-  if (!row) return { ok: false, error: "Contact not found" };
+  if (!row) return { ok: false, error: "Kontak tidak ditemukan" };
   revalidateCareer();
   return { ok: true, data: { id: row.id } };
 }
@@ -135,7 +135,7 @@ export async function createInterview(input: unknown): Promise<ActionResult<{ id
   const parsed = interviewSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error.issues) };
   const row = await careerService.createInterview(userId, parsed.data);
-  if (!row) return { ok: false, error: "Application or contact not found" };
+  if (!row) return { ok: false, error: "Lamaran atau kontak tidak ditemukan" };
   revalidateCareer(true);
   return { ok: true, data: { id: row.id } };
 }
@@ -145,7 +145,7 @@ export async function updateInterview(input: unknown): Promise<ActionResult<{ id
   const parsed = updateInterviewSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error.issues) };
   const row = await careerService.updateInterview(userId, parsed.data);
-  if (!row) return { ok: false, error: "Interview not found" };
+  if (!row) return { ok: false, error: "Wawancara tidak ditemukan" };
   revalidateCareer(true);
   return { ok: true, data: { id: row.id } };
 }
@@ -153,9 +153,9 @@ export async function updateInterview(input: unknown): Promise<ActionResult<{ id
 export async function cancelInterview(id: string): Promise<ActionResult<{ id: string }>> {
   const userId = await requireUserId();
   const parsed = idSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid interview" };
+  if (!parsed.success) return { ok: false, error: "Wawancara tidak valid" };
   const row = await careerService.cancelInterview(userId, parsed.data.id);
-  if (!row) return { ok: false, error: "Interview not found" };
+  if (!row) return { ok: false, error: "Wawancara tidak ditemukan" };
   revalidateCareer(true);
   return { ok: true, data: { id: row.id } };
 }
@@ -163,9 +163,9 @@ export async function cancelInterview(id: string): Promise<ActionResult<{ id: st
 export async function completeInterview(id: string): Promise<ActionResult<{ id: string }>> {
   const userId = await requireUserId();
   const parsed = idSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid interview" };
+  if (!parsed.success) return { ok: false, error: "Wawancara tidak valid" };
   const row = await careerService.completeInterview(userId, parsed.data.id);
-  if (!row) return { ok: false, error: "Interview not found" };
+  if (!row) return { ok: false, error: "Wawancara tidak ditemukan" };
   revalidateCareer();
   return { ok: true, data: { id: row.id } };
 }

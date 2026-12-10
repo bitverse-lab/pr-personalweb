@@ -79,8 +79,8 @@ export default function PipelineBoard({
         return;
       }
       if (withUndo) {
-        toast.success(`${moved.companyName} moved to ${STATUS_META[to].label}`, {
-          action: { label: "Undo", onClick: () => move(id, to, from, false) },
+        toast.success(`${moved.companyName} dipindah ke ${STATUS_META[to].label}`, {
+          action: { label: "Urungkan", onClick: () => move(id, to, from, false) },
         });
       }
     });
@@ -117,7 +117,7 @@ export default function PipelineBoard({
       {closedCount > 0 && (
         <button type="button" className="pl-closed-toggle" aria-expanded={showClosed} onClick={() => setShowClosed((v) => !v)}>
           {showClosed ? <FiChevronDown aria-hidden /> : <FiChevronRight aria-hidden />}
-          {showClosed ? "Hide" : "Show"} closed ({closedCount})
+          {showClosed ? "Sembunyikan" : "Tampilkan"} ditutup ({closedCount})
         </button>
       )}
       <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" }}>

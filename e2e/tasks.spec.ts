@@ -14,36 +14,36 @@ const row = (page: Page, name: string) => page.locator(".task-row").filter({ has
 
 test("smart capture reads date, tag and priority from one line", async ({ ownerPage: page }) => {
   await page.goto("/me/tasks");
-  const input = page.getByLabel("New task");
+  const input = page.getByLabel("Tugas baru");
   await input.fill(`${title} tomorrow #e2e !high`);
   const chips = page.locator(".task-chips");
-  await expect(chips.getByRole("button", { name: /Tomorrow/ })).toBeVisible();
-  await expect(chips.getByRole("button", { name: /high/ })).toBeVisible();
+  await expect(chips.getByRole("button", { name: /Besok/ })).toBeVisible();
+  await expect(chips.getByRole("button", { name: /Tinggi/ })).toBeVisible();
   await input.press("Enter");
 
   const tomorrow = page.locator("#group-tomorrow");
   await expect(row(page, title)).toBeVisible(SLOW);
   await expect(tomorrow.getByText(title, { exact: true })).toBeVisible();
-  await expect(row(page, title).getByText("High")).toBeVisible();
+  await expect(row(page, title).getByText("Tinggi")).toBeVisible();
   await expect(row(page, title).getByRole("link", { name: "#e2e" })).toBeVisible();
 });
 
 test("a rejected reading goes back into the title", async ({ ownerPage: page }) => {
   await page.goto("/me/tasks");
-  const input = page.getByLabel("New task");
+  const input = page.getByLabel("Tugas baru");
   await input.fill(`E2E · Next ${tag} friday #e2e`);
-  await page.locator(".task-chips").getByRole("button", { name: /Fri/ }).click();
+  await page.locator(".task-chips").getByRole("button", { name: /Jum/ }).click();
   await input.press("Enter");
   await expect(row(page, `E2E · Next ${tag} friday`)).toBeVisible(SLOW);
 });
 
 test("the due date reschedules from the row, with undo", async ({ ownerPage: page }) => {
   await page.goto("/me/tasks");
-  await row(page, title).getByRole("button", { name: /Change due date/ }).click();
-  await page.getByRole("menuitem", { name: /^Today/ }).click();
+  await row(page, title).getByRole("button", { name: /Ubah tenggat/ }).click();
+  await page.getByRole("menuitem", { name: /^Hari ini/ }).click();
   await expect(page.locator("#group-today").getByText(title, { exact: true })).toBeVisible(SLOW);
 
-  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByRole("button", { name: "Urungkan" }).click();
   await expect(page.locator("#group-tomorrow").getByText(title, { exact: true })).toBeVisible(SLOW);
 });
 
@@ -51,10 +51,10 @@ test("completing a task can be undone", async ({ ownerPage: page }) => {
   await page.goto("/me/tasks");
   await row(page, title).getByRole("checkbox").check();
   await expect(row(page, title)).toHaveClass(/is-done/);
-  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByRole("button", { name: "Urungkan" }).click();
   // The row un-ticks before the server has it; wait for the server's answer so the next
   // navigation cannot cut the reopen short.
-  await expect(page.getByText("Task reopened")).toBeVisible(SLOW);
+  await expect(page.getByText("Tugas dibuka lagi")).toBeVisible(SLOW);
   await expect(row(page, title).getByRole("checkbox")).not.toBeChecked(SLOW);
   await expect(page.locator("#group-tomorrow").getByText(title, { exact: true })).toBeVisible(SLOW);
 });
@@ -62,8 +62,8 @@ test("completing a task can be undone", async ({ ownerPage: page }) => {
 test("the title opens the details panel; Escape closes it", async ({ ownerPage: page }) => {
   await page.goto("/me/tasks");
   await row(page, title).getByRole("button", { name: title, exact: true }).click();
-  const panel = page.getByRole("complementary", { name: "Task details" });
-  await expect(panel.getByLabel("Title")).toHaveValue(title);
+  const panel = page.getByRole("complementary", { name: "Detail tugas" });
+  await expect(panel.getByLabel("Judul")).toHaveValue(title);
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
 });
@@ -71,14 +71,14 @@ test("the title opens the details panel; Escape closes it", async ({ ownerPage: 
 test("sidebar lists and tags filter the list; adding under Tomorrow dates it tomorrow", async ({ ownerPage: page }) => {
   const later = `E2E · Inline ${tag}`;
   await page.goto("/me/tasks?tag=e2e");
-  await expect(page.locator(".task-head-title")).toHaveText("All tasks · #e2e");
+  await expect(page.locator(".task-head-title")).toHaveText("Semua tugas · #e2e");
   await expect(row(page, title)).toBeVisible(SLOW);
 
   // The capture task is due tomorrow: Upcoming has it, Today does not.
-  await page.getByRole("link", { name: /^Upcoming/ }).click();
-  await expect(page.locator(".task-head-title")).toHaveText("Upcoming · #e2e", SLOW);
+  await page.getByRole("link", { name: /^Mendatang/ }).click();
+  await expect(page.locator(".task-head-title")).toHaveText("Mendatang · #e2e", SLOW);
   await expect(row(page, title)).toBeVisible(SLOW);
-  await page.getByRole("button", { name: "Add task to Tomorrow" }).click();
+  await page.getByRole("button", { name: "Tambah tugas ke Besok" }).click();
   const inline = page.locator("#task-add-tomorrow");
   await inline.fill(later);
   await inline.press("Enter");
@@ -86,8 +86,8 @@ test("sidebar lists and tags filter the list; adding under Tomorrow dates it tom
   // It kept the tag being viewed.
   await expect(row(page, later).getByRole("link", { name: "#e2e" })).toBeVisible();
 
-  await page.getByRole("link", { name: /^Today/ }).click();
-  await expect(page.locator(".task-head-title")).toHaveText("Today · #e2e", SLOW);
+  await page.getByRole("link", { name: /^Hari ini/ }).click();
+  await expect(page.locator(".task-head-title")).toHaveText("Hari ini · #e2e", SLOW);
   await expect(row(page, title)).toHaveCount(0);
 });
 
@@ -95,13 +95,13 @@ test("editing can clear the due date and priority", async ({ ownerPage: page }) 
   await page.goto("/me/tasks");
   const r = row(page, title);
   await r.hover();
-  await r.getByRole("button", { name: /edit/i }).click();
-  const panel = page.getByRole("complementary", { name: "Task details" });
-  await panel.getByLabel("Due date").fill("");
-  await panel.getByLabel("Priority").selectOption("");
-  await panel.getByRole("button", { name: "Save" }).click();
+  await r.getByRole("button", { name: "Ubah tugas" }).click();
+  const panel = page.getByRole("complementary", { name: "Detail tugas" });
+  await panel.getByLabel("Tenggat").fill("");
+  await panel.getByLabel("Prioritas").selectOption("");
+  await panel.getByRole("button", { name: "Simpan" }).click();
   await expect(page.locator("#group-nodate").getByText(title, { exact: true })).toBeVisible(SLOW);
-  await expect(row(page, title).getByText("High")).toHaveCount(0);
+  await expect(row(page, title).getByText("Tinggi")).toHaveCount(0);
 });
 
 test("board: drag a card to In progress, then undo", async ({ ownerPage: page }) => {
@@ -122,7 +122,7 @@ test("board: drag a card to In progress, then undo", async ({ ownerPage: page })
   await page.mouse.up();
 
   await expect(page.locator(".task-col--in_progress").getByText(title, { exact: true })).toBeVisible(SLOW);
-  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByRole("button", { name: "Urungkan" }).click();
   await expect(page.locator(".task-col--todo").getByText(title, { exact: true })).toBeVisible(SLOW);
   // The board updates before the server does; reload to prove the undo was actually saved.
   await expect(async () => {
@@ -134,15 +134,15 @@ test("board: drag a card to In progress, then undo", async ({ ownerPage: page })
 test("a repeating task comes back on its next day when ticked off, and Undo takes that back", async ({ ownerPage: page }) => {
   const habit = `E2E · Stretch ${tag}`;
   await page.goto("/me/tasks");
-  const input = page.getByLabel("New task");
+  const input = page.getByLabel("Tugas baru");
   await input.fill(`${habit} daily`);
-  await expect(page.locator(".task-chips").getByRole("button", { name: /Every day/ })).toBeVisible();
+  await expect(page.locator(".task-chips").getByRole("button", { name: /Setiap hari/ })).toBeVisible();
   await input.press("Enter");
   const today = page.locator("#group-today");
-  await expect(today.locator(".task-row").filter({ hasText: habit }).getByText("Every day")).toBeVisible(SLOW);
+  await expect(today.locator(".task-row").filter({ hasText: habit }).getByText("Setiap hari")).toBeVisible(SLOW);
 
   await row(page, habit).first().getByRole("checkbox").check();
-  const toast = page.getByText(/Done\. Next one on/);
+  const toast = page.getByText(/Selesai\. Berikutnya pada/);
   await expect(toast).toBeVisible(SLOW);
   await page.reload();
   await expect(page.locator("#group-tomorrow").getByText(habit, { exact: true })).toBeVisible(SLOW);

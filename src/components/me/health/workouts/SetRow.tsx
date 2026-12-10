@@ -17,7 +17,7 @@ const parse = (v: string): number | null => {
 
 function previousLabel(kind: ExerciseKind, p: LoggerExercise["previous"][number] | undefined) {
   if (!p) return "—";
-  if (kind === "cardio") return `${p.durationSec ? Math.round(p.durationSec / 60) : 0} min · ${p.distanceKm ?? 0} km`;
+  if (kind === "cardio") return `${p.durationSec ? Math.round(p.durationSec / 60) : 0} menit · ${p.distanceKm ?? 0} km`;
   if (!p.reps && !p.weightKg) return "—";
   return `${p.weightKg ? `${p.weightKg} kg × ` : ""}${p.reps ?? 0}`;
 }
@@ -62,7 +62,7 @@ export default function SetRow({
           type="button"
           className={`btn btn-sm py-0 px-2 ${set.isWarmup ? "btn-warning" : "btn-outline-secondary"}`}
           aria-pressed={set.isWarmup}
-          title="Toggle warm-up set"
+          title="Jadikan/batalkan set pemanasan"
           onClick={() => onChange({ isWarmup: !set.isWarmup })}
         >
           {set.isWarmup ? "W" : label}
@@ -77,7 +77,7 @@ export default function SetRow({
           inputMode="decimal"
           className="form-control form-control-sm text-center"
           style={{ minWidth: 64 }}
-          aria-label={kind === "cardio" ? "Minutes" : "Weight in kg"}
+          aria-label={kind === "cardio" ? "Menit" : "Berat dalam kg"}
           value={a}
           onChange={(e) => setA(e.target.value)}
           onBlur={commitA}
@@ -91,19 +91,19 @@ export default function SetRow({
           inputMode="decimal"
           className="form-control form-control-sm text-center"
           style={{ minWidth: 64 }}
-          aria-label={kind === "cardio" ? "Distance in km" : "Reps"}
+          aria-label={kind === "cardio" ? "Jarak dalam km" : "Rep"}
           value={b}
           onChange={(e) => setB(e.target.value)}
           onBlur={commitB}
         />
       </td>
       <td className="text-center text-nowrap">
-        {isPr && <span className="badge bg-warning text-dark me-1" title="Personal record">PR</span>}
+        {isPr && <span className="badge bg-warning text-dark me-1" title="Rekor pribadi">PR</span>}
         <button
           type="button"
           className={`btn btn-sm ${set.done ? "btn-success" : "btn-outline-success"}`}
           aria-pressed={set.done}
-          aria-label={set.done ? "Mark set as not done" : "Mark set as done"}
+          aria-label={set.done ? "Tandai set belum selesai" : "Tandai set selesai"}
           onClick={() => {
             // flush any draft before toggling so the completed set carries what is on screen
             commitA();
@@ -115,7 +115,7 @@ export default function SetRow({
         </button>
       </td>
       <td className="text-end">
-        <button type="button" className="btn btn-sm btn-outline-danger border-0 py-0" aria-label="Delete set" onClick={onDelete}>
+        <button type="button" className="btn btn-sm btn-outline-danger border-0 py-0" aria-label="Hapus set" onClick={onDelete}>
           <FiX />
         </button>
       </td>

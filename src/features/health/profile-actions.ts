@@ -14,7 +14,7 @@ export async function getHealthProfile() {
 export async function saveHealthProfile(input: unknown): Promise<ActionResult<{ ok: true }>> {
   const userId = await requireUserId();
   const parsed = saveProfileSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Input tidak valid" };
   const v = parsed.data;
   await healthProfileRepository.upsert(userId, {
     heightCm: v.heightCm ?? null,

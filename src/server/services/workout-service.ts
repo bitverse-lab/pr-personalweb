@@ -185,7 +185,7 @@ export const workoutService = {
         notes: r.notes,
         exercises: routineExercises
           .filter((re) => re.routineId === r.id)
-          .map((re) => ({ exerciseId: re.exerciseId, name: nameOf.get(re.exerciseId) ?? "Unknown", targetSets: re.targetSets, targetReps: re.targetReps })),
+          .map((re) => ({ exerciseId: re.exerciseId, name: nameOf.get(re.exerciseId) ?? "Tidak dikenal", targetSets: re.targetSets, targetReps: re.targetReps })),
       })),
       exercises,
       records,
@@ -216,7 +216,7 @@ export const workoutService = {
       if (input.routineId && !routine) return null;
       const workout = await workoutRepository.insertWorkout(
         userId,
-        { date: input.date, name: input.name?.trim() || routine?.name || "Workout", routineId: routine?.id ?? null },
+        { date: input.date, name: input.name?.trim() || routine?.name || "Latihan", routineId: routine?.id ?? null },
         tx
       );
       if (routine) {

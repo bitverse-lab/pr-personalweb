@@ -10,7 +10,7 @@ import { ROLES } from "@/features/roles/roles";
 import { useUpload } from "@/hooks/useUpload";
 import type { CvFileDto } from "@/server/services/cv-file-service";
 
-const updated = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const updated = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 
 /**
  * One PDF per kind of job. Visitors download it from /cv, and from /for/<role> they get the one for
@@ -35,13 +35,13 @@ export default function CvFilesSection({ files }: { files: CvFileDto[] }) {
     const file = e.target.files?.[0];
     e.target.value = ""; // picking the same file again still fires
     if (!file || !target) return;
-    if (file.type !== "application/pdf") return toast.error("A CV must be a PDF file");
+    if (file.type !== "application/pdf") return toast.error("CV harus berupa file PDF");
     const media = await upload(file);
     if (!media) return;
     startTransition(async () => {
       const r = await setCvFile({ role: target, mediaId: media.id });
       if (!r.ok) return toast.error(r.error);
-      toast.success("CV saved");
+      toast.success("CV tersimpan");
       setTarget(null);
     });
   };
@@ -53,17 +53,16 @@ export default function CvFilesSection({ files }: { files: CvFileDto[] }) {
       const r = await removeCvFile({ role });
       setRemoving(null);
       if (!r.ok) return toast.error(r.error);
-      toast.success("CV removed");
+      toast.success("CV dihapus");
     });
   };
 
   return (
     <div className="card rounded shadow-sm">
       <div className="card-body">
-        <h6 className="mb-1">CV files</h6>
+        <h6 className="mb-1">File CV</h6>
         <p className="text-muted small mb-3">
-          Upload a PDF for each kind of job you apply for. Visitors download them on <code>/cv</code>, and a <code>/for/&lt;role&gt;</code> link
-          gives the matching one. Anyone can download these, so leave out what should stay private, such as your phone number or home address.
+          Unggah PDF untuk setiap jenis pekerjaan yang kamu lamar. Pengunjung mengunduhnya di <code>/cv</code>, dan link <code>/for/&lt;role&gt;</code> memberikan yang sesuai. Siapa pun bisa mengunduhnya, jadi jangan cantumkan yang harus tetap pribadi, seperti nomor telepon atau alamat rumah.
         </p>
         {error && <div className="alert alert-danger py-2 small">{error}</div>}
         <input ref={input} type="file" accept="application/pdf" className="d-none" onChange={onFile} aria-hidden tabIndex={-1} />
@@ -76,24 +75,24 @@ export default function CvFilesSection({ files }: { files: CvFileDto[] }) {
                 <div className="flex-grow-1 min-w-0">
                   <strong>{r.title}</strong>
                   <div className="text-muted small text-truncate">
-                    {f ? `${f.fileName} · ${formatBytes(f.sizeBytes)} · updated ${updated(f.updatedAt)}` : <>No CV · <code>/for/{r.slug}</code></>}
+                    {f ? `${f.fileName} · ${formatBytes(f.sizeBytes)} · diperbarui ${updated(f.updatedAt)}` : <>Belum ada CV · <code>/for/{r.slug}</code></>}
                   </div>
                 </div>
                 <div className="text-nowrap d-flex gap-1">
                   {busy ? (
-                    <span className="small text-muted" role="status">{uploading ? `Uploading ${progress}%` : "Saving…"}</span>
+                    <span className="small text-muted" role="status">{uploading ? `Mengunggah ${progress}%` : "Saving…"}</span>
                   ) : (
                     <>
                       {f && (
-                        <a className="btn btn-sm btn-outline-primary border-0" href={`/cv/download/${r.slug}?view=1`} target="_blank" rel="noopener noreferrer" aria-label={`View the ${r.title} CV`}>
+                        <a className="btn btn-sm btn-outline-primary border-0" href={`/cv/download/${r.slug}?view=1`} target="_blank" rel="noopener noreferrer" aria-label={`Lihat CV ${r.title}`}>
                           <FiExternalLink />
                         </a>
                       )}
                       <button type="button" className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" onClick={() => pick(r.slug)} disabled={uploading || isPending}>
-                        <FiUpload aria-hidden /> {f ? "Replace" : "Upload PDF"}
+                        <FiUpload aria-hidden /> {f ? "Ganti" : "Unggah PDF"}
                       </button>
                       {f && (
-                        <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Remove the ${r.title} CV`} onClick={() => setRemoving(f)} disabled={uploading || isPending}>
+                        <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Hapus CV ${r.title}`} onClick={() => setRemoving(f)} disabled={uploading || isPending}>
                           <FiTrash2 />
                         </button>
                       )}
@@ -107,9 +106,9 @@ export default function CvFilesSection({ files }: { files: CvFileDto[] }) {
       </div>
       {removing && (
         <ConfirmDialog
-          title="Remove CV?"
-          message={`The ${removing.title} CV (${removing.fileName}) will be deleted, and visitors can no longer download it.`}
-          confirmLabel="Remove"
+          title="Hapus CV?"
+          message={`CV ${removing.title} (${removing.fileName}) akan dihapus, dan pengunjung tidak bisa lagi mengunduhnya.`}
+          confirmLabel="Hapus"
           isPending={isPending}
           onConfirm={confirmRemove}
           onCancel={() => setRemoving(null)}

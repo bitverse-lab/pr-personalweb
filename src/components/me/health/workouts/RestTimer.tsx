@@ -46,7 +46,7 @@ export default function RestTimer({
         <strong className={finished ? "text-success" : ""} style={{ fontSize: 22, minWidth: 64, fontVariantNumeric: "tabular-nums" }}>
           {finished ? "Go!" : fmtDuration(remaining)}
         </strong>
-        <span className="text-muted small">Rest</span>
+        <span className="text-muted small">Istirahat</span>
         <div className="btn-group btn-group-sm">
           {PRESETS.map((p) => (
             <button key={p} type="button" className="btn btn-outline-primary" onClick={() => onChange(Date.now() + p * 1000)}>
@@ -58,7 +58,7 @@ export default function RestTimer({
           </button>
         </div>
         <button type="button" className="btn btn-sm btn-link" onClick={onDismiss}>
-          {finished ? "Close" : "Skip"}
+          {finished ? "Tutup" : "Lewati"}
         </button>
       </div>
     </div>

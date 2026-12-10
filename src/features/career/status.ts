@@ -1,13 +1,13 @@
 import type { ApplicationStatus, InterviewKind, TimelineEventType } from "@/db/schema/career";
 
 export const STATUS_META: Record<ApplicationStatus, { label: string; badge: string }> = {
-  wishlist: { label: "Wishlist", badge: "badge bg-soft-secondary text-secondary" },
-  applied: { label: "Applied", badge: "badge bg-soft-primary text-primary" },
-  screening: { label: "Screening", badge: "badge bg-soft-info text-info" },
-  interview: { label: "Interview", badge: "badge bg-soft-warning text-warning" },
-  offer: { label: "Offer", badge: "badge bg-soft-success text-success" },
-  rejected: { label: "Rejected", badge: "badge bg-soft-danger text-danger" },
-  withdrawn: { label: "Withdrawn", badge: "badge bg-soft-secondary text-secondary" },
+  wishlist: { label: "Incaran", badge: "badge bg-soft-secondary text-secondary" },
+  applied: { label: "Dilamar", badge: "badge bg-soft-primary text-primary" },
+  screening: { label: "Seleksi", badge: "badge bg-soft-info text-info" },
+  interview: { label: "Wawancara", badge: "badge bg-soft-warning text-warning" },
+  offer: { label: "Tawaran", badge: "badge bg-soft-success text-success" },
+  rejected: { label: "Ditolak", badge: "badge bg-soft-danger text-danger" },
+  withdrawn: { label: "Mundur", badge: "badge bg-soft-secondary text-secondary" },
 };
 
 export const PIPELINE_COLUMNS: ApplicationStatus[] = ["wishlist", "applied", "screening", "interview", "offer"];
@@ -15,21 +15,21 @@ export const CLOSED_STATUSES: ApplicationStatus[] = ["rejected", "withdrawn"];
 export const ALL_STATUSES: ApplicationStatus[] = [...PIPELINE_COLUMNS, ...CLOSED_STATUSES];
 
 export const INTERVIEW_KIND_LABEL: Record<InterviewKind, string> = {
-  phone: "Phone",
-  technical: "Technical",
+  phone: "Telepon",
+  technical: "Teknis",
   hr: "HR",
-  onsite: "Onsite",
-  other: "Other",
+  onsite: "Di kantor",
+  other: "Lainnya",
 };
 
 export const TIMELINE_TYPE_LABEL: Record<TimelineEventType, string> = {
-  created: "Created",
+  created: "Dibuat",
   status_changed: "Status",
-  note: "Note",
-  interview_scheduled: "Interview",
-  interview_completed: "Interview",
-  interview_cancelled: "Interview",
-  contact_added: "Contact",
+  note: "Catatan",
+  interview_scheduled: "Wawancara",
+  interview_completed: "Wawancara",
+  interview_cancelled: "Wawancara",
+  contact_added: "Kontak",
 };
 
 // Column accent colors (categorical palette slots + neutral gray for inactive stages).

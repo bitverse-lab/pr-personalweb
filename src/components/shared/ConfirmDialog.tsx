@@ -14,7 +14,7 @@ export interface ConfirmDialogProps {
 export default function ConfirmDialog({
   title,
   message,
-  confirmLabel = "Delete",
+  confirmLabel = "Hapus",
   isPending = false,
   onConfirm,
   onCancel,
@@ -27,7 +27,7 @@ export default function ConfirmDialog({
       footer={
         <>
           <button type="button" className="btn btn-outline-primary btn-sm" onClick={onCancel} disabled={isPending}>
-            Cancel
+            Batal
           </button>
           <button type="button" className="btn btn-danger btn-sm d-inline-flex align-items-center gap-2" onClick={onConfirm} disabled={isPending}>
             {/* Deleting can take a moment; without this the dialog just sits there looking stuck. */}

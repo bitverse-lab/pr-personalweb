@@ -6,7 +6,7 @@ export default async function TestimonialsPage() {
   const items = await getMyTestimonials();
   return (
     <div className="container-fluid py-4 px-4">
-      <MePageHeader title="Testimonials" description="Kind words from people you have worked with. Published ones appear on your public home page." />
+      <MePageHeader title="Testimoni" description="Kata-kata baik dari orang yang pernah bekerja denganmu. Yang terbit tampil di beranda publik." />
       <TestimonialManager items={items} />
     </div>
   );

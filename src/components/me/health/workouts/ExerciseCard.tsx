@@ -34,10 +34,10 @@ export default function ExerciseCard({
             <h6 className="mb-0">{exercise.name}</h6>
             <span className="text-muted small">
               {MUSCLE_LABEL[exercise.muscleGroup]} · {EQUIPMENT_LABEL[exercise.equipment]}
-              {!cardio && volume > 0 && ` · ${volume.toLocaleString("en-US")} kg volume`}
+              {!cardio && volume > 0 && ` · volume ${volume.toLocaleString("id-ID")} kg`}
             </span>
           </div>
-          <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Remove ${exercise.name}`} onClick={onRemove}>
+          <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Hapus ${exercise.name}`} onClick={onRemove}>
             <FiTrash2 />
           </button>
         </div>
@@ -46,10 +46,10 @@ export default function ExerciseCard({
             <thead>
               <tr className="text-muted small text-center">
                 <th style={{ width: 44 }}>Set</th>
-                <th className="d-none d-sm-table-cell">Previous</th>
-                <th>{cardio ? "Min" : exercise.kind === "bodyweight" ? "+ kg" : "kg"}</th>
-                <th>{cardio ? "km" : "Reps"}</th>
-                <th style={{ width: 90 }}>Done</th>
+                <th className="d-none d-sm-table-cell">Sebelumnya</th>
+                <th>{cardio ? "Mnt" : exercise.kind === "bodyweight" ? "+ kg" : "kg"}</th>
+                <th>{cardio ? "km" : "Rep"}</th>
+                <th style={{ width: 90 }}>Selesai</th>
                 <th style={{ width: 36 }} />
               </tr>
             </thead>
@@ -70,7 +70,7 @@ export default function ExerciseCard({
           </table>
         </div>
         <button type="button" className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1" onClick={onAddSet}>
-          <FiPlus /> Add set
+          <FiPlus /> Tambah set
         </button>
       </div>
     </div>

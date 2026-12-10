@@ -10,7 +10,7 @@ export const dateSchema = z.iso.date();
 
 export const logWeightSchema = z.object({
   date: dateSchema,
-  weightKg: z.coerce.number().min(20, "Weight must be at least 20 kg").max(400, "Weight must be under 400 kg"),
+  weightKg: z.coerce.number().min(20, "Berat minimal 20 kg").max(400, "Berat harus di bawah 400 kg"),
   bodyFatPct: optionalNum(2, 70),
   note: z.string().trim().max(300).optional(),
 });
@@ -33,7 +33,7 @@ export const logMeasurementSchema = z
   })
   .refine(
     (v) => [v.waistCm, v.chestCm, v.hipsCm, v.armCm, v.thighCm, v.neckCm].some((x) => x !== undefined),
-    { message: "Enter at least one measurement" }
+    { message: "Isi minimal satu ukuran" }
   );
 
 // ---- nutrition ----
@@ -44,9 +44,9 @@ const macro = (max: number) =>
   z.preprocess((v) => (v === "" || v === null || v === undefined ? 0 : v), z.coerce.number().min(0).max(max));
 
 export const foodSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(120),
+  name: z.string().trim().min(1, "Nama wajib diisi").max(120),
   brand: z.string().trim().max(80).nullish(),
-  servingSize: z.coerce.number().gt(0, "Serving size must be above 0").max(10000),
+  servingSize: z.coerce.number().gt(0, "Ukuran porsi harus di atas 0").max(10000),
   servingUnit: z.enum(["g", "ml", "piece", "cup", "tbsp", "slice"]),
   calories: z.coerce.number().min(0).max(5000),
   protein: macro(500),
@@ -61,7 +61,7 @@ export const addMealItemSchema = z.object({
   date: dateSchema,
   mealType: mealTypeSchema,
   foodId: z.uuid().optional(),
-  servings: z.coerce.number().gt(0, "Servings must be above 0").max(100),
+  servings: z.coerce.number().gt(0, "Porsi harus di atas 0").max(100),
   name: z.string().trim().min(1).max(160).optional(),
   servingLabel: z.string().max(60).nullish(),
   calories: z.coerce.number().min(0).max(20000).optional(),
@@ -100,7 +100,7 @@ const nullableNum = (max: number) =>
   );
 
 export const exerciseSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(120),
+  name: z.string().trim().min(1, "Nama wajib diisi").max(120),
   muscleGroup: z.enum(["chest", "back", "shoulders", "biceps", "triceps", "legs", "glutes", "core", "cardio", "full_body"]),
   equipment: z.enum(["barbell", "dumbbell", "machine", "cable", "bodyweight", "other"]),
   kind: z.enum(["strength", "bodyweight", "cardio"]),
@@ -146,7 +146,7 @@ export const restoreWorkoutSchema = z.object({
 
 export const saveRoutineSchema = z.object({
   id: z.uuid().optional(),
-  name: z.string().trim().min(1, "Give the routine a name").max(80),
+  name: z.string().trim().min(1, "Beri nama rutinitas").max(80),
   notes: z.string().trim().max(500).nullish(),
   exercises: z
     .array(
@@ -156,6 +156,6 @@ export const saveRoutineSchema = z.object({
         targetReps: z.coerce.number().int().min(1).max(200),
       })
     )
-    .min(1, "Add at least one exercise")
+    .min(1, "Tambahkan minimal satu gerakan")
     .max(30),
 });

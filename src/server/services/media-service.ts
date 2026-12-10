@@ -66,11 +66,11 @@ export const mediaService = {
   // Step 1: validate what the client claims and hand back a one-time signed URL for a server-chosen key.
   async requestUpload(userId: string, req: UploadRequest): Promise<ServiceResult<{ mediaId: string; uploadUrl: string }>> {
     const kind = kindOfMime(req.mimeType);
-    if (!kind) return { ok: false, error: "Unsupported file type. Use JPG, PNG, WebP or GIF images, or PDF/DOCX documents." };
-    if (req.purpose === "document" && kind !== "document") return { ok: false, error: "Documents must be PDF or DOCX files" };
-    if (req.purpose !== "document" && req.purpose !== "library" && kind !== "image") return { ok: false, error: "Only images can be used here" };
-    if (req.sizeBytes <= 0) return { ok: false, error: "The file is empty" };
-    if (req.sizeBytes > maxBytesFor(kind)) return { ok: false, error: `That file is too large (max ${formatBytes(maxBytesFor(kind))})` };
+    if (!kind) return { ok: false, error: "Jenis file tidak didukung. Pakai gambar JPG, PNG, WebP, atau GIF, atau dokumen PDF/DOCX." };
+    if (req.purpose === "document" && kind !== "document") return { ok: false, error: "Dokumen harus berupa file PDF atau DOCX" };
+    if (req.purpose !== "document" && req.purpose !== "library" && kind !== "image") return { ok: false, error: "Hanya gambar yang bisa dipakai di sini" };
+    if (req.sizeBytes <= 0) return { ok: false, error: "File kosong" };
+    if (req.sizeBytes > maxBytesFor(kind)) return { ok: false, error: `File terlalu besar (maks ${formatBytes(maxBytesFor(kind))})` };
 
     const bucket: MediaBucket = kind === "image" ? "public-media" : "private-docs";
     const now = new Date();
@@ -78,7 +78,7 @@ export const mediaService = {
 
     await ensureBucket(bucket);
     const { data, error } = await getStorageClient().storage.from(bucket).createSignedUploadUrl(key);
-    if (error || !data) return { ok: false, error: "Could not start the upload. Please try again." };
+    if (error || !data) return { ok: false, error: "Tidak bisa memulai unggahan. Silakan coba lagi." };
 
     const row = await mediaRepository.insertPending(userId, {
       bucket,
@@ -95,7 +95,7 @@ export const mediaService = {
   // Step 2: read the stored bytes back and verify them before the file is ever used anywhere.
   async confirmUpload(userId: string, mediaId: string): Promise<ServiceResult<MediaDto>> {
     const row = await mediaRepository.find(userId, mediaId);
-    if (!row) return { ok: false, error: "Upload not found" };
+    if (!row) return { ok: false, error: "Unggahan tidak ditemukan" };
     if (row.status === "ready") return { ok: true, data: toMediaDto(row) };
 
     const reject = async (error: string): Promise<ServiceResult<MediaDto>> => {
@@ -105,17 +105,17 @@ export const mediaService = {
     };
 
     const { data: blob, error } = await getStorageClient().storage.from(row.bucket).download(row.storageKey);
-    if (error || !blob) return reject("The file did not finish uploading");
+    if (error || !blob) return reject("File belum selesai diunggah");
     const bytes = new Uint8Array(await blob.arrayBuffer());
 
     const sniffed = sniffMime(bytes);
     const kind = sniffed ? kindOfMime(sniffed) : null;
-    if (!sniffed || kind !== row.kind) return reject("The file content does not match a supported type");
-    if (bytes.byteLength > maxBytesFor(row.kind)) return reject(`That file is too large (max ${formatBytes(maxBytesFor(row.kind))})`);
-    if (bytes.byteLength > BUCKETS[row.bucket].maxBytes) return reject("That file is too large");
+    if (!sniffed || kind !== row.kind) return reject("Isi file tidak cocok dengan jenis yang didukung");
+    if (bytes.byteLength > maxBytesFor(row.kind)) return reject(`File terlalu besar (maks ${formatBytes(maxBytesFor(row.kind))})`);
+    if (bytes.byteLength > BUCKETS[row.bucket].maxBytes) return reject("File terlalu besar");
 
     const ready = await mediaRepository.markReady(userId, row.id, { mimeType: sniffed, sizeBytes: bytes.byteLength });
-    return ready ? { ok: true, data: toMediaDto(ready) } : { ok: false, error: "Upload not found" };
+    return ready ? { ok: true, data: toMediaDto(ready) } : { ok: false, error: "Unggahan tidak ditemukan" };
   },
 
   async list(userId: string, kind?: MediaKind) {
@@ -139,10 +139,10 @@ export const mediaService = {
 
   async remove(userId: string, id: string): Promise<ServiceResult<{ id: string }>> {
     const row = await mediaRepository.find(userId, id);
-    if (!row) return { ok: false, error: "File not found" };
+    if (!row) return { ok: false, error: "File tidak ditemukan" };
     const references = mediaReferenceLabels(await mediaRepository.references(userId, row));
     if (references.length > 0) {
-      return { ok: false, error: `Cannot delete this file while it is used in ${references.join(", ")}. Remove it from those items first.` };
+      return { ok: false, error: `File ini tidak bisa dihapus selama masih dipakai di ${references.join(", ")}. Hapus dari item tersebut dulu.` };
     }
     await mediaRepository.delete(userId, id);
     await removeObject(row.bucket, row.storageKey);
@@ -152,9 +152,9 @@ export const mediaService = {
   // Short-lived link for private documents; there is no permanent public URL for them.
   async signedDownloadUrl(userId: string, id: string): Promise<ServiceResult<{ url: string }>> {
     const row = await mediaRepository.find(userId, id);
-    if (!row || row.status !== "ready") return { ok: false, error: "File not found" };
+    if (!row || row.status !== "ready") return { ok: false, error: "File tidak ditemukan" };
     const { data, error } = await getStorageClient().storage.from(row.bucket).createSignedUrl(row.storageKey, 60, { download: row.originalName });
-    if (error || !data) return { ok: false, error: "Could not create a download link" };
+    if (error || !data) return { ok: false, error: "Tidak bisa membuat link unduhan" };
     return { ok: true, data: { url: data.signedUrl } };
   },
 };

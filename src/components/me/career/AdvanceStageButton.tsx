@@ -25,12 +25,12 @@ export default function AdvanceStageButton({ id, status }: { id: string; status:
         return;
       }
       router.refresh();
-      if (back) toast.success(`Moved to ${STATUS_META[to].label}`, { action: { label: "Undo", onClick: () => go(back) } });
+      if (back) toast.success(`Dipindah ke ${STATUS_META[to].label}`, { action: { label: "Urungkan", onClick: () => go(back) } });
     });
 
   return (
     <button type="button" className="btn btn-primary btn-sm d-inline-flex align-items-center gap-1" disabled={isPending} onClick={() => go(next, status)}>
-      Move to {STATUS_META[next].label} <FiArrowRight aria-hidden />
+      Pindah ke {STATUS_META[next].label} <FiArrowRight aria-hidden />
     </button>
   );
 }

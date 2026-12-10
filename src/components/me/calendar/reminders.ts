@@ -2,25 +2,25 @@
 // ReminderWatcher. Client-only: imported by client components.
 
 export const REMINDER_OPTIONS: { minutes: number; label: string }[] = [
-  { minutes: 0, label: "At time of event" },
-  { minutes: 5, label: "5 minutes before" },
-  { minutes: 10, label: "10 minutes before" },
-  { minutes: 30, label: "30 minutes before" },
-  { minutes: 60, label: "1 hour before" },
-  { minutes: 1440, label: "1 day before" },
+  { minutes: 0, label: "Saat acara dimulai" },
+  { minutes: 5, label: "5 menit sebelumnya" },
+  { minutes: 10, label: "10 menit sebelumnya" },
+  { minutes: 30, label: "30 menit sebelumnya" },
+  { minutes: 60, label: "1 jam sebelumnya" },
+  { minutes: 1440, label: "1 hari sebelumnya" },
 ];
 
 export function reminderLabel(minutes: number): string {
   const known = REMINDER_OPTIONS.find((o) => o.minutes === minutes);
   if (known) return known.label;
-  if (minutes % 1440 === 0) return `${minutes / 1440} days before`;
-  if (minutes % 60 === 0) return `${minutes / 60} hours before`;
-  return `${minutes} minutes before`;
+  if (minutes % 1440 === 0) return `${minutes / 1440} hari sebelumnya`;
+  if (minutes % 60 === 0) return `${minutes / 60} jam sebelumnya`;
+  return `${minutes} menit sebelumnya`;
 }
 
 /** Asks once, when a reminder is first chosen: a prompt on page load would be refused out of hand. */
 export function askNotificationPermission() {
-  if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "default") {
+  if (typeof window !== "undefined" && "Notifikasi" in window && Notification.permission === "default") {
     void Notification.requestPermission();
   }
 }

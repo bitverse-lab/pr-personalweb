@@ -74,25 +74,25 @@ export const searchService = {
 
     const hits: SearchHit[] = [];
     for (const t of taskRows) {
-      hits.push({ kind: "task", id: t.id, title: t.title, subtitle: `Task · ${t.status === "done" ? "done" : t.dueDate ? `due ${t.dueDate}` : "open"}`, href: `/me/tasks?status=all&q=${encodeURIComponent(t.title.slice(0, 100))}` });
+      hits.push({ kind: "task", id: t.id, title: t.title, subtitle: `Tugas · ${t.status === "done" ? "done" : t.dueDate ? `tenggat ${t.dueDate}` : "open"}`, href: `/me/tasks?status=all&q=${encodeURIComponent(t.title.slice(0, 100))}` });
     }
     for (const e of eventRows) {
-      hits.push({ kind: "event", id: e.id, title: e.title, subtitle: `Event · ${e.startAt.toISOString().slice(0, 10)}`, href: "/me/calendar" });
+      hits.push({ kind: "event", id: e.id, title: e.title, subtitle: `Acara · ${e.startAt.toISOString().slice(0, 10)}`, href: "/me/calendar" });
     }
     for (const a of appRows) {
-      hits.push({ kind: "application", id: a.id, title: `${a.role} — ${a.company}`, subtitle: `Application · ${a.status}`, href: `/me/career/applications/${a.id}` });
+      hits.push({ kind: "application", id: a.id, title: `${a.role} — ${a.company}`, subtitle: `Lamaran · ${a.status}`, href: `/me/career/applications/${a.id}` });
     }
     for (const a of articleRows) {
-      hits.push({ kind: "article", id: a.id, title: a.title || "Untitled article", subtitle: `Article · ${a.status}`, href: `/me/articles/${a.id}` });
+      hits.push({ kind: "article", id: a.id, title: a.title || "Artikel tanpa judul", subtitle: `Artikel · ${a.status}`, href: `/me/articles/${a.id}` });
     }
     for (const p of projectRows) {
-      hits.push({ kind: "project", id: p.id, title: p.title || "Untitled project", subtitle: `Project · ${p.status}${p.category ? ` · ${p.category}` : ""}`, href: `/me/projects/${p.id}` });
+      hits.push({ kind: "project", id: p.id, title: p.title || "Proyek tanpa judul", subtitle: `Proyek · ${p.status}${p.category ? ` · ${p.category}` : ""}`, href: `/me/projects/${p.id}` });
     }
     for (const j of journalRows) {
-      hits.push({ kind: "journal", id: j.id, title: j.title || clip(j.text, 60) || j.date, subtitle: `Journal · ${j.date}`, href: `/me/journal/${j.id}` });
+      hits.push({ kind: "journal", id: j.id, title: j.title || clip(j.text, 60) || j.date, subtitle: `Jurnal · ${j.date}`, href: `/me/journal/${j.id}` });
     }
     for (const f of fileRows) {
-      hits.push({ kind: "file", id: f.id, title: f.name, subtitle: `${f.kind === "image" ? "Image" : "Document"} · Media`, href: "/me/media" });
+      hits.push({ kind: "file", id: f.id, title: f.name, subtitle: `${f.kind === "image" ? "Gambar" : "Dokumen"} · Media`, href: "/me/media" });
     }
     return hits;
   },

@@ -49,9 +49,9 @@ export default function DueMenu({ taskId, due, today, done, onSaved }: { taskId:
         return;
       }
       onSaved?.();
-      toast.success(next ? `Due ${dueInfo(next, today).label.toLowerCase()}` : "Due date removed", {
+      toast.success(next ? `Tenggat ${dueInfo(next, today).label.toLowerCase()}` : "Tenggat dihapus", {
         action: {
-          label: "Undo",
+          label: "Urungkan",
           onClick: () =>
             startTransition(async () => {
               const back = await updateTask({ id: taskId, dueDate: due });
@@ -65,9 +65,9 @@ export default function DueMenu({ taskId, due, today, done, onSaved }: { taskId:
 
   const info = due ? dueInfo(due, today) : null;
   const options: { label: string; value: string | null }[] = [
-    { label: "Today", value: today },
-    { label: "Tomorrow", value: addDaysTo(today, 1) },
-    { label: "Next Monday", value: nextWeekday(today, 1) },
+    { label: "Hari ini", value: today },
+    { label: "Besok", value: addDaysTo(today, 1) },
+    { label: "Senin depan", value: nextWeekday(today, 1) },
   ];
 
   return (
@@ -78,29 +78,29 @@ export default function DueMenu({ taskId, due, today, done, onSaved }: { taskId:
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={due ? `Due ${dueLabel(due, today, done)}. Change due date` : "Set a due date"}
-        title={due ?? "Set a due date"}
+        aria-label={due ? `Tenggat ${dueLabel(due, today, done)}. Ubah tenggat` : "Atur tenggat"}
+        title={due ?? "Atur tenggat"}
         disabled={isPending}
         onClick={() => setOpen((v) => !v)}
       >
         <FiCalendar aria-hidden />
-        {due ? dueLabel(due, today, done) : <span className="task-due-add">Add date</span>}
+        {due ? dueLabel(due, today, done) : <span className="task-due-add">Tambah tanggal</span>}
       </button>
       {open && (
-        <div className="task-due-menu" role="menu" id={menuId} aria-label="Due date">
+        <div className="task-due-menu" role="menu" id={menuId} aria-label="Tenggat">
           {options.map((o) => (
             <button key={o.label} type="button" role="menuitem" onClick={() => set(o.value)}>
               <span>{o.label}</span>
-              <span className="task-due-menu-hint">{dueInfo(o.value!, today).days === 0 ? "" : new Date(`${o.value}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}</span>
+              <span className="task-due-menu-hint">{dueInfo(o.value!, today).days === 0 ? "" : new Date(`${o.value}T00:00:00Z`).toLocaleDateString("id-ID", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}</span>
             </button>
           ))}
           <label className="task-due-pick">
-            <span>Pick a date</span>
+            <span>Pilih tanggal</span>
             <input type="date" defaultValue={due ?? ""} onChange={(e) => e.target.value && set(e.target.value)} />
           </label>
           {due && (
             <button type="button" role="menuitem" className="task-due-clear" onClick={() => set(null)}>
-              No date
+              Tanpa tanggal
             </button>
           )}
         </div>

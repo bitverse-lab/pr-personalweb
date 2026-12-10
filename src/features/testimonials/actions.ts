@@ -17,7 +17,7 @@ export interface TestimonialDto {
   published: boolean;
 }
 
-const invalid = (e: { issues: { message: string }[] }) => ({ ok: false as const, error: e.issues[0]?.message ?? "Invalid input" });
+const invalid = (e: { issues: { message: string }[] }) => ({ ok: false as const, error: e.issues[0]?.message ?? "Input tidak valid" });
 const toDto = (t: TestimonialDto): TestimonialDto => ({ id: t.id, quote: t.quote, authorName: t.authorName, authorRole: t.authorRole, company: t.company, sourceUrl: t.sourceUrl, published: t.published });
 
 function revalidateTestimonials() {
@@ -44,7 +44,7 @@ export async function updateTestimonial(input: unknown): Promise<ActionResult<Te
   const parsed = updateTestimonialSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const row = await testimonialRepository.update(userId, parsed.data.id, parsed.data.data);
-  if (!row) return { ok: false, error: "Not found" };
+  if (!row) return { ok: false, error: "Tidak ditemukan" };
   revalidateTestimonials();
   return { ok: true, data: toDto(row) };
 }
@@ -54,7 +54,7 @@ export async function setTestimonialPublished(input: unknown): Promise<ActionRes
   const parsed = publishTestimonialSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const row = await testimonialRepository.update(userId, parsed.data.id, { published: parsed.data.published });
-  if (!row) return { ok: false, error: "Not found" };
+  if (!row) return { ok: false, error: "Tidak ditemukan" };
   revalidateTestimonials();
   return { ok: true, data: { published: row.published } };
 }
@@ -62,9 +62,9 @@ export async function setTestimonialPublished(input: unknown): Promise<ActionRes
 export async function deleteTestimonial(id: string): Promise<ActionResult<TestimonialDto>> {
   const userId = await requireUserId();
   const parsed = testimonialIdSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid testimonial" };
+  if (!parsed.success) return { ok: false, error: "Testimoni tidak valid" };
   const row = await testimonialRepository.delete(userId, parsed.data.id);
-  if (!row) return { ok: false, error: "Not found" };
+  if (!row) return { ok: false, error: "Tidak ditemukan" };
   revalidateTestimonials();
   return { ok: true, data: toDto(row) };
 }

@@ -83,10 +83,10 @@ describe("weight averages", () => {
 describe("body calculations", () => {
   it("computes BMI and its category", () => {
     expect(calcBmi(70, 175)).toBe(22.9);
-    expect(bmiCategory(17)).toBe("Underweight");
-    expect(bmiCategory(22.9)).toBe("Healthy");
-    expect(bmiCategory(27)).toBe("Overweight");
-    expect(bmiCategory(31)).toBe("Obese");
+    expect(bmiCategory(17)).toBe("Kurus");
+    expect(bmiCategory(22.9)).toBe("Normal");
+    expect(bmiCategory(27)).toBe("Berlebih");
+    expect(bmiCategory(31)).toBe("Obesitas");
   });
 
   it("computes age from a birth date", () => {

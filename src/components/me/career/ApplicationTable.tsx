@@ -12,12 +12,12 @@ import type { ApplicationDto } from "@/features/career/types";
 type SortKey = "role" | "company" | "stage" | "excitement" | "applied" | "updated";
 
 const COLUMNS: { key: SortKey; label: string }[] = [
-  { key: "role", label: "Role" },
-  { key: "company", label: "Company" },
-  { key: "stage", label: "Stage" },
-  { key: "excitement", label: "Excitement" },
-  { key: "applied", label: "Applied" },
-  { key: "updated", label: "Last activity" },
+  { key: "role", label: "Posisi" },
+  { key: "company", label: "Perusahaan" },
+  { key: "stage", label: "Tahap" },
+  { key: "excitement", label: "Antusiasme" },
+  { key: "applied", label: "Dilamar" },
+  { key: "updated", label: "Aktivitas terakhir" },
 ];
 
 const value = (a: ApplicationDto, key: SortKey): string | number => {
@@ -64,8 +64,8 @@ export default function ApplicationTable({ applications, nowIso }: { application
                 </th>
               );
             })}
-            <th scope="col">Salary</th>
-            <th scope="col">Location</th>
+            <th scope="col">Gaji</th>
+            <th scope="col">Lokasi</th>
           </tr>
         </thead>
         <tbody>
@@ -87,18 +87,18 @@ export default function ApplicationTable({ applications, nowIso }: { application
                   </span>
                 </td>
                 <td style={{ minWidth: 140 }}>
-                  <StageSelect key={a.status} id={a.id} status={a.status} companyName={a.companyName} label={`Stage of ${a.roleTitle}`} />
+                  <StageSelect key={a.status} id={a.id} status={a.status} companyName={a.companyName} label={`Tahap ${a.roleTitle}`} />
                 </td>
                 <td className="text-nowrap">
                   <StarRating value={a.excitement} small />
                 </td>
                 <td className="text-nowrap">
-                  {a.appliedAt ? new Date(`${a.appliedAt}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "–"}
+                  {a.appliedAt ? new Date(`${a.appliedAt}T00:00:00`).toLocaleDateString("id-ID", { month: "short", day: "numeric" }) : "–"}
                 </td>
                 <td className="text-nowrap">
                   {nudge !== null ? (
                     <span className="pl-pill pl-pill--nudge">
-                      <FiClock aria-hidden /> Follow up · {shortAge(nudge)}
+                      <FiClock aria-hidden /> Follow-up · {shortAge(nudge)}
                     </span>
                   ) : (
                     <span className="pl-age">{shortAge(daysSince(new Date(a.updatedAt), now))}</span>

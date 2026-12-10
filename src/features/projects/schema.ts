@@ -10,7 +10,7 @@ const optDate = z.preprocess(blankToNull, z.iso.date().nullable().optional().tra
 
 export const techListSchema = z
   .array(z.string().trim().min(1).max(30))
-  .max(15, "Use at most 15 technologies")
+  .max(15, "Maksimal 15 teknologi")
   .transform((names) => {
     const seen = new Set<string>();
     return names.filter((n) => {
@@ -22,14 +22,14 @@ export const techListSchema = z
   });
 
 export const projectLinkSchema = z.object({
-  label: z.string().trim().min(1, "Every link needs a label").max(40),
-  url: z.string().trim().max(500).refine((v) => /^https?:\/\//i.test(v), "Links must start with http:// or https://"),
+  label: z.string().trim().min(1, "Setiap tautan perlu label").max(40),
+  url: z.string().trim().max(500).refine((v) => /^https?:\/\//i.test(v), "Tautan harus diawali http:// atau https://"),
 });
 
 export const saveProjectSchema = z
   .object({
     id: z.uuid(),
-    title: z.string().trim().max(120, "Title is too long"),
+    title: z.string().trim().max(120, "Judul terlalu panjang"),
     slug: z.string().trim().max(120),
     // True while the slug still follows the title: a clash is then resolved by numbering, not refused.
     slugAuto: z.boolean().optional(),
@@ -44,11 +44,11 @@ export const saveProjectSchema = z
     technologies: techListSchema,
     content: richDocSchema,
     coverMediaId: z.uuid().nullable().optional(),
-    gallery: z.array(z.object({ mediaId: z.uuid(), caption: optText(160) })).max(24, "A gallery can have at most 24 images"),
-    links: z.array(projectLinkSchema).max(8, "Use at most 8 links"),
+    gallery: z.array(z.object({ mediaId: z.uuid(), caption: optText(160) })).max(24, "Galeri maksimal 24 gambar"),
+    links: z.array(projectLinkSchema).max(8, "Maksimal 8 tautan"),
     translations: projectTranslations,
   })
-  .refine((v) => !v.startDate || !v.endDate || v.endDate >= v.startDate, { message: "End date must be after the start date", path: ["endDate"] });
+  .refine((v) => !v.startDate || !v.endDate || v.endDate >= v.startDate, { message: "Tanggal selesai harus setelah tanggal mulai", path: ["endDate"] });
 
 export const projectIdSchema = z.object({ id: z.uuid() });
 export const projectStatusSchema = z.object({ id: z.uuid(), status: z.enum(["draft", "published", "archived"]) });

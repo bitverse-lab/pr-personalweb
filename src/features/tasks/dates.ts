@@ -20,7 +20,8 @@ export function addDaysTo(date: string, days: number): string {
 
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 // Short forms only where they are not also everyday words ("sun cream", "sat exam", "wed").
-const WEEKDAY_SHORT: Record<string, number> = { mon: 1, tue: 2, tues: 2, thu: 4, thur: 4, thurs: 4, fri: 5 };
+// Indonesian day names too; "minggu" (Sunday) is left out because it also means "week".
+const WEEKDAY_SHORT: Record<string, number> = { mon: 1, tue: 2, tues: 2, thu: 4, thur: 4, thurs: 4, fri: 5, senin: 1, selasa: 2, rabu: 3, kamis: 4, jumat: 5, sabtu: 6 };
 const weekdayOf = (date: string) => new Date(toUtc(date)).getUTCDay();
 
 /** The next given weekday strictly after today (asking for "friday" on a Friday means next week). */
@@ -33,13 +34,12 @@ export const RECURRENCES: TaskRecurrence[] = ["daily", "weekdays", "weekly", "mo
 
 /** "Every day", "Every weekday", "Every Mon", "Every month on the 15th". */
 export function recurrenceLabel(rule: TaskRecurrence, due: string | null): string {
-  if (rule === "daily") return "Every day";
-  if (rule === "weekdays") return "Every weekday";
-  if (rule === "weekly") return due ? `Every ${new Date(toUtc(due)).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })}` : "Every week";
-  if (!due) return "Every month";
+  if (rule === "daily") return "Setiap hari";
+  if (rule === "weekdays") return "Setiap hari kerja";
+  if (rule === "weekly") return due ? `Setiap ${new Date(toUtc(due)).toLocaleDateString("id-ID", { weekday: "short", timeZone: "UTC" })}` : "Setiap minggu";
+  if (!due) return "Setiap bulan";
   const d = Number(due.slice(8, 10));
-  const suffix = d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd" : d % 10 === 3 && d !== 13 ? "rd" : "th";
-  return `Every month on the ${d}${suffix}`;
+  return `Setiap bulan tanggal ${d}`;
 }
 
 /** Same day of month `months` later, clamped to the month's length (Jan 31 → Feb 28, then Mar 31). */
@@ -74,7 +74,7 @@ export function nextOccurrence(due: string | null, rule: TaskRecurrence, today: 
 
 /** "on Fri, Nov 13" for the toast after a repeating task is ticked off. */
 export function recurrenceNextLabel(due: string): string {
-  return `on ${new Date(toUtc(due)).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}`;
+  return `pada ${new Date(toUtc(due)).toLocaleDateString("id-ID", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}`;
 }
 
 export type DueTone = "overdue" | "today" | "soon" | "later";
@@ -83,26 +83,26 @@ export type DueTone = "overdue" | "today" | "soon" | "later";
 export function dueInfo(due: string, today: string): { label: string; tone: DueTone; days: number } {
   const days = daysBetween(today, due);
   const date = new Date(toUtc(due));
-  if (days < -1) return { label: `${-days}d overdue`, tone: "overdue", days };
-  if (days === -1) return { label: "Yesterday", tone: "overdue", days };
-  if (days === 0) return { label: "Today", tone: "today", days };
-  if (days === 1) return { label: "Tomorrow", tone: "soon", days };
-  if (days < 7) return { label: date.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }), tone: "soon", days };
+  if (days < -1) return { label: `terlambat ${-days} hari`, tone: "overdue", days };
+  if (days === -1) return { label: "Kemarin", tone: "overdue", days };
+  if (days === 0) return { label: "Hari ini", tone: "today", days };
+  if (days === 1) return { label: "Besok", tone: "soon", days };
+  if (days < 7) return { label: date.toLocaleDateString("id-ID", { weekday: "short", timeZone: "UTC" }), tone: "soon", days };
   const sameYear = due.slice(0, 4) === today.slice(0, 4);
-  const label = date.toLocaleDateString("en-US", { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }), timeZone: "UTC" });
+  const label = date.toLocaleDateString("id-ID", { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }), timeZone: "UTC" });
   return { label, tone: "later", days };
 }
 
 export type TaskGroupKey = "overdue" | "today" | "tomorrow" | "week" | "later" | "nodate" | "done";
 
 export const GROUP_LABEL: Record<TaskGroupKey, string> = {
-  overdue: "Overdue",
-  today: "Today",
-  tomorrow: "Tomorrow",
-  week: "This week",
-  later: "Later",
-  nodate: "No date",
-  done: "Done",
+  overdue: "Terlambat",
+  today: "Hari ini",
+  tomorrow: "Besok",
+  week: "Minggu ini",
+  later: "Nanti",
+  nodate: "Tanpa tanggal",
+  done: "Selesai",
 };
 
 const PRIORITY_RANK: Record<TaskPriority, number> = { high: 0, medium: 1, low: 2 };
@@ -146,13 +146,15 @@ export interface ParsedTask {
   tags: string[];
 }
 
-const REPEAT_WORDS: Record<string, TaskRecurrence> = { daily: "daily", weekdays: "weekdays", weekly: "weekly", monthly: "monthly" };
-const EVERY_WORDS: Record<string, TaskRecurrence> = { day: "daily", weekday: "weekdays", week: "weekly", month: "monthly" };
+const REPEAT_WORDS: Record<string, TaskRecurrence> = { daily: "daily", weekdays: "weekdays", weekly: "weekly", monthly: "monthly", harian: "daily", mingguan: "weekly", bulanan: "monthly" };
+const EVERY_WORDS: Record<string, TaskRecurrence> = { day: "daily", weekday: "weekdays", week: "weekly", month: "monthly", hari: "daily", minggu: "weekly", bulan: "monthly" };
+const EVERY = new Set(["every", "setiap", "tiap"]);
 
 const PRIORITY_TOKENS: Record<string, TaskPriority> = {
   "!high": "high", "!h": "high", "!1": "high", "!!!": "high",
   "!medium": "medium", "!med": "medium", "!m": "medium", "!2": "medium", "!!": "medium",
   "!low": "low", "!l": "low", "!3": "low",
+  "!tinggi": "high", "!sedang": "medium", "!rendah": "low",
 };
 
 export interface ParseIgnore {
@@ -197,7 +199,7 @@ export function parseQuickTask(input: string, today: string, ignore: ParseIgnore
         recurrence = REPEAT_WORDS[lower];
         continue;
       }
-      if (lower === "every" && next) {
+      if (EVERY.has(lower) && next) {
         const everyWd = WEEKDAYS.includes(next) ? WEEKDAYS.indexOf(next) : (WEEKDAY_SHORT[next] ?? -1);
         if (EVERY_WORDS[next]) {
           recurrence = EVERY_WORDS[next];
@@ -217,11 +219,16 @@ export function parseQuickTask(input: string, today: string, ignore: ParseIgnore
         dueDate = today;
         continue;
       }
-      if (lower === "tomorrow" || lower === "tmr" || lower === "tmrw") {
+      if (lower === "hari" && next === "ini") {
+        dueDate = today;
+        i++;
+        continue;
+      }
+      if (lower === "tomorrow" || lower === "tmr" || lower === "tmrw" || lower === "besok") {
         dueDate = addDaysTo(today, 1);
         continue;
       }
-      if (lower === "next" && next === "week") {
+      if ((lower === "next" && next === "week") || (lower === "minggu" && next === "depan")) {
         dueDate = nextWeekday(today, 1);
         i++;
         continue;

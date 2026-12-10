@@ -24,14 +24,14 @@ export default function WorkoutHistory({ workouts }: { workouts: WorkoutSummary[
       setTarget(null);
       if (!r.ok) return toast.error(r.error);
       const snapshot = r.data;
-      toast.success("Workout deleted", {
-        action: { label: "Undo", onClick: () => void restoreWorkout(snapshot).then((res) => (res.ok ? toast.success("Workout restored") : toast.error(res.error))) },
+      toast.success("Latihan dihapus", {
+        action: { label: "Urungkan", onClick: () => void restoreWorkout(snapshot).then((res) => (res.ok ? toast.success("Latihan dipulihkan") : toast.error(res.error))) },
       });
     });
   };
 
   if (workouts.length === 0) {
-    return <EmptyState icon={FiActivity} title="No workouts yet" description="Start your first workout and it will show up here." />;
+    return <EmptyState icon={FiActivity} title="Belum ada latihan" description="Mulai latihan pertamamu dan akan muncul di sini." />;
   }
 
   return (
@@ -45,11 +45,11 @@ export default function WorkoutHistory({ workouts }: { workouts: WorkoutSummary[
         end.setUTCDate(end.getUTCDate() + 6);
         const range = `${fmtDate(week.weekStart, { month: "short", day: "numeric" })} – ${fmtDate(end.toISOString().slice(0, 10), { month: "short", day: "numeric" })}`;
         return (
-          <section key={week.weekStart} className="wk-week" aria-label={`Week of ${range}`}>
+          <section key={week.weekStart} className="wk-week" aria-label={`Minggu ${range}`}>
             <header className="wk-week-head">
               <span className="wk-week-range">{range}</span>
               <span className="wk-week-totals">
-                {done.length} {done.length === 1 ? "workout" : "workouts"} · {fmtVolume(volume)}
+                {done.length} latihan · {fmtVolume(volume)}
                 {minutes ? ` · ${fmtMinutes(minutes)}` : ""}
               </span>
             </header>
@@ -61,16 +61,16 @@ export default function WorkoutHistory({ workouts }: { workouts: WorkoutSummary[
                     <span className="wk-row-main">
                       <span className="wk-row-title">
                         <strong>{w.name}</strong>
-                        {w.status === "in_progress" && <span className="badge bg-soft-warning text-warning">In progress</span>}
+                        {w.status === "in_progress" && <span className="badge bg-soft-warning text-warning">Berjalan</span>}
                       </span>
-                      <span className="wk-row-sub">{w.exerciseNames.join(" · ") || "No exercises"}</span>
+                      <span className="wk-row-sub">{w.exerciseNames.join(" · ") || "Tanpa gerakan"}</span>
                     </span>
                     <span className="wk-row-stats">
-                      {w.setCount} sets · {fmtVolume(w.volumeKg)}
-                      {w.durationMin ? ` · ${fmtMinutes(w.durationMin)}` : w.status === "in_progress" ? "" : " · duration not recorded"}
+                      {w.setCount} set · {fmtVolume(w.volumeKg)}
+                      {w.durationMin ? ` · ${fmtMinutes(w.durationMin)}` : w.status === "in_progress" ? "" : " · durasi tidak tercatat"}
                     </span>
                   </Link>
-                  <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Delete ${w.name}`} onClick={() => setTarget(w)}>
+                  <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Hapus ${w.name}`} onClick={() => setTarget(w)}>
                     <FiTrash2 />
                   </button>
                 </li>
@@ -80,7 +80,7 @@ export default function WorkoutHistory({ workouts }: { workouts: WorkoutSummary[
         );
       })}
       {target && (
-        <ConfirmDialog title="Delete workout?" message={`"${target.name}" and all its sets will be deleted. You can undo right after.`} isPending={isPending} onConfirm={confirm} onCancel={() => setTarget(null)} />
+        <ConfirmDialog title="Hapus latihan?" message={`"${target.name}" dan semua set-nya akan dihapus. Kamu bisa mengurungkannya sesaat setelahnya.`} isPending={isPending} onConfirm={confirm} onCancel={() => setTarget(null)} />
       )}
     </>
   );

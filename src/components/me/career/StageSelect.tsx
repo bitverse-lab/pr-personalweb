@@ -28,8 +28,8 @@ export default function StageSelect({
       const result = await changeApplicationStatus({ id, status: to });
       if (!result.ok) return void toast.error(result.error);
       if (from) {
-        toast.success(`${companyName} moved to ${STATUS_META[to].label}`, {
-          action: { label: "Undo", onClick: () => change(from, null) },
+        toast.success(`${companyName} dipindah ke ${STATUS_META[to].label}`, {
+          action: { label: "Urungkan", onClick: () => change(from, null) },
         });
       }
     });

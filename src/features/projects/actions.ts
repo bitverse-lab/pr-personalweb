@@ -16,7 +16,7 @@ import {
 } from "./schema";
 import type { ActionResult } from "@/types/action-result";
 
-const invalid = (e: { issues: { message: string }[] }) => ({ ok: false as const, error: e.issues[0]?.message ?? "Invalid input" });
+const invalid = (e: { issues: { message: string }[] }) => ({ ok: false as const, error: e.issues[0]?.message ?? "Input tidak valid" });
 
 function revalidateProjects(slug?: string) {
   revalidateSiteData();
@@ -73,7 +73,7 @@ export async function setProjectFeatured(input: unknown): Promise<ActionResult<{
   const parsed = projectFeaturedSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const row = await projectService.setFeatured(userId, parsed.data.id, parsed.data.featured);
-  if (!row) return { ok: false, error: "Project not found" };
+  if (!row) return { ok: false, error: "Proyek tidak ditemukan" };
   revalidateProjects(row.slug);
   return { ok: true, data: { featured: row.featured } };
 }
@@ -90,9 +90,9 @@ export async function reorderProjects(input: unknown): Promise<ActionResult<{ ok
 export async function deleteProject(id: string): Promise<ActionResult<ProjectDetail>> {
   const userId = await requireUserId();
   const parsed = projectIdSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false, error: "Invalid project" };
+  if (!parsed.success) return { ok: false, error: "Proyek tidak valid" };
   const snapshot = await projectService.detail(userId, parsed.data.id);
-  if (!snapshot) return { ok: false, error: "Project not found" };
+  if (!snapshot) return { ok: false, error: "Proyek tidak ditemukan" };
   await projectRepository.delete(userId, parsed.data.id);
   revalidateProjects(snapshot.slug);
   return { ok: true, data: snapshot };
@@ -103,7 +103,7 @@ export async function restoreProject(input: unknown): Promise<ActionResult<{ id:
   const parsed = restoreProjectSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const row = await projectService.restore(userId, parsed.data);
-  if (!row) return { ok: false, error: "Could not restore the project" };
+  if (!row) return { ok: false, error: "Tidak bisa memulihkan proyek" };
   revalidateProjects(row.slug);
   return { ok: true, data: { id: row.id } };
 }

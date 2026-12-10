@@ -14,9 +14,9 @@ const ACCEPT = {
 };
 
 const HINT = {
-  image: "JPG, PNG, WebP or GIF · up to 5 MB",
-  document: "PDF or DOCX · up to 10 MB",
-  any: "Images up to 5 MB, PDF/DOCX up to 10 MB",
+  image: "JPG, PNG, WebP, atau GIF · maks 5 MB",
+  document: "PDF atau DOCX · maks 10 MB",
+  any: "Gambar maks 5 MB, PDF/DOCX maks 10 MB",
 };
 
 export default function UploadDropzone({
@@ -41,7 +41,7 @@ export default function UploadDropzone({
     for (const file of Array.from(files)) {
       const media = await upload(file);
       if (media) {
-        toast.success(`Uploaded ${media.name}`);
+        toast.success(`${media.name} diunggah`);
         onUploaded(media);
       }
     }
@@ -52,7 +52,7 @@ export default function UploadDropzone({
       <div
         role="button"
         tabIndex={0}
-        aria-label={label ?? "Upload a file"}
+        aria-label={label ?? "Unggah file"}
         className={`border rounded text-center ${dragging ? "border-primary bg-soft-primary" : "bg-light"} ${compact ? "p-3" : "p-4"}`}
         style={{ borderStyle: "dashed", cursor: uploading ? "progress" : "pointer" }}
         onClick={() => !uploading && inputRef.current?.click()}
@@ -69,7 +69,7 @@ export default function UploadDropzone({
         }}
       >
         <FiUploadCloud size={compact ? 20 : 28} className="text-primary mb-1" aria-hidden />
-        <div className="small fw-semibold">{uploading ? `Uploading… ${progress}%` : (label ?? "Drop a file here or click to browse")}</div>
+        <div className="small fw-semibold">{uploading ? `Mengunggah… ${progress}%` : (label ?? "Taruh file di sini atau klik untuk memilih")}</div>
         <div className="text-muted small">{HINT[accept]}</div>
         {uploading && (
           <div className="progress mt-2 mx-auto" style={{ height: 6, maxWidth: 240 }} role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
@@ -91,7 +91,7 @@ export default function UploadDropzone({
       {error && (
         <div className="alert alert-danger py-2 small mt-2 mb-0 d-flex justify-content-between align-items-center" role="alert">
           <span>{error}</span>
-          <button type="button" className="btn-close btn-sm" aria-label="Dismiss" onClick={clearError} />
+          <button type="button" className="btn-close btn-sm" aria-label="Tutup" onClick={clearError} />
         </div>
       )}
     </div>

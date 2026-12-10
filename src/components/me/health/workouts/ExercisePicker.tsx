@@ -9,7 +9,7 @@ import DialogShell from "@/components/shared/DialogShell";
 export default function ExercisePicker({
   exercises,
   excludeIds = [],
-  title = "Add exercise",
+  title = "Tambah gerakan",
   onPick,
   onClose,
 }: {
@@ -31,16 +31,16 @@ export default function ExercisePicker({
 
   return (
     <DialogShell title={title} onClose={onClose} maxWidth={520}>
-      <input className="form-control mb-2" placeholder="Search exercises…" aria-label="Search exercises" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
+      <input className="form-control mb-2" placeholder="Cari gerakan…" aria-label="Cari gerakan" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
       <div className="d-flex gap-1 flex-wrap mb-2">
         {(["all", ...MUSCLE_GROUPS] as const).map((g) => (
           <button key={g} type="button" className={`btn btn-sm ${group === g ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setGroup(g)}>
-            {g === "all" ? "All" : MUSCLE_LABEL[g]}
+            {g === "all" ? "Semua" : MUSCLE_LABEL[g]}
           </button>
         ))}
       </div>
       <div className="list-group" style={{ maxHeight: 340, overflowY: "auto" }}>
-        {list.length === 0 && <div className="text-muted small p-3">No exercises match.</div>}
+        {list.length === 0 && <div className="text-muted small p-3">Tidak ada gerakan yang cocok.</div>}
         {list.map((e) => (
           <button key={e.id} type="button" className="list-group-item list-group-item-action d-flex justify-content-between" onClick={() => onPick(e)}>
             <span>{e.name}</span>
@@ -49,7 +49,7 @@ export default function ExercisePicker({
         ))}
       </div>
       <div className="d-flex justify-content-end mt-3">
-        <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose}>Close</button>
+        <button type="button" className="btn btn-outline-primary btn-sm" onClick={onClose}>Tutup</button>
       </div>
     </DialogShell>
   );

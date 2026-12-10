@@ -2,7 +2,7 @@ import { FiCheck, FiX } from "react-icons/fi";
 import { CLOSED_STATUSES, PIPELINE_COLUMNS, STATUS_META } from "@/features/career/status";
 import type { ApplicationStatus } from "@/db/schema/career";
 
-const day = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const day = (d: Date) => d.toLocaleDateString("id-ID", { month: "short", day: "numeric" });
 
 /**
  * Where the application is on the road from wishlist to offer, with the day each stage was
@@ -19,7 +19,7 @@ export default function StageStepper({ status, history }: { status: ApplicationS
     : PIPELINE_COLUMNS.indexOf(status);
 
   return (
-    <ol className={`stepper${closed ? " is-closed" : ""}`} aria-label="Application stages">
+    <ol className={`stepper${closed ? " is-closed" : ""}`} aria-label="Tahap lamaran">
       {PIPELINE_COLUMNS.map((stage, i) => {
         const state = i < stopIndex || (closed && i === stopIndex) ? "done" : i === stopIndex ? "current" : "todo";
         const at = reached.get(stage);

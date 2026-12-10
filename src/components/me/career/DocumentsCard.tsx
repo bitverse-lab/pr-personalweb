@@ -10,9 +10,9 @@ import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import { useToast } from "@/components/shared/ToastProvider";
 import type { DocumentType } from "@/db/schema/media";
 
-const TYPE_LABEL: Record<DocumentType, string> = { cv: "CV / Resume", cover_letter: "Cover letter", offer: "Offer", other: "Other" };
+const TYPE_LABEL: Record<DocumentType, string> = { cv: "CV / Resume", cover_letter: "Surat lamaran", offer: "Tawaran", other: "Lainnya" };
 const TYPES = Object.keys(TYPE_LABEL) as DocumentType[];
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { month: "short", day: "numeric", year: "numeric" });
 
 export default function DocumentsCard({ applicationId, documents, storageConfigured }: { applicationId: string; documents: ApplicationDocumentDto[]; storageConfigured: boolean }) {
   const [type, setType] = useState<DocumentType>("cv");
@@ -46,16 +46,16 @@ export default function DocumentsCard({ applicationId, documents, storageConfigu
       const result = await removeDocument(doc.id);
       setTarget(null);
       if (!result.ok) return toast.error(result.error);
-      toast.success(`Deleted ${doc.name}`);
+      toast.success(`${doc.name} dihapus`);
     });
   };
 
   return (
     <div className="card rounded shadow-sm mb-3">
       <div className="card-body">
-        <h6 className="mb-3">Documents</h6>
+        <h6 className="mb-3">Dokumen</h6>
         {documents.length === 0 ? (
-          <p className="text-muted small">Attach the CV version you sent, your cover letter or the offer. Files are private.</p>
+          <p className="text-muted small">Lampirkan versi CV yang kamu kirim, surat lamaran, atau tawaran. File bersifat pribadi.</p>
         ) : (
           <ul className="list-unstyled mb-3">
             {documents.map((d) => (
@@ -65,11 +65,11 @@ export default function DocumentsCard({ applicationId, documents, storageConfigu
                   <div className="text-truncate" title={d.name}>{d.name}</div>
                   <div className="text-muted small">{formatBytes(d.sizeBytes)} · {fmtDate(d.createdAt)}</div>
                 </div>
-                <select className="form-select form-select-sm" style={{ width: 130 }} aria-label={`Type of ${d.name}`} value={d.type} disabled={isPending} onChange={(e) => changeType(d, e.target.value as DocumentType)}>
+                <select className="form-select form-select-sm" style={{ width: 130 }} aria-label={`Jenis ${d.name}`} value={d.type} disabled={isPending} onChange={(e) => changeType(d, e.target.value as DocumentType)}>
                   {TYPES.map((t) => (<option key={t} value={t}>{TYPE_LABEL[t]}</option>))}
                 </select>
-                <button type="button" className="btn btn-sm btn-outline-primary" aria-label={`Download ${d.name}`} disabled={isPending} onClick={() => download(d)}><FiDownload /></button>
-                <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Delete ${d.name}`} onClick={() => setTarget(d)}><FiTrash2 /></button>
+                <button type="button" className="btn btn-sm btn-outline-primary" aria-label={`Unduh ${d.name}`} disabled={isPending} onClick={() => download(d)}><FiDownload /></button>
+                <button type="button" className="btn btn-sm btn-outline-danger" aria-label={`Hapus ${d.name}`} onClick={() => setTarget(d)}><FiTrash2 /></button>
               </li>
             ))}
           </ul>
@@ -78,18 +78,18 @@ export default function DocumentsCard({ applicationId, documents, storageConfigu
         {storageConfigured ? (
           <>
             <div className="d-flex align-items-center gap-2 mb-2">
-              <label className="small text-muted mb-0" htmlFor="doc-type">Attach as</label>
+              <label className="small text-muted mb-0" htmlFor="doc-type">Lampirkan sebagai</label>
               <select id="doc-type" className="form-select form-select-sm" style={{ width: 150 }} value={type} onChange={(e) => setType(e.target.value as DocumentType)}>
                 {TYPES.map((t) => (<option key={t} value={t}>{TYPE_LABEL[t]}</option>))}
               </select>
             </div>
-            <UploadDropzone purpose="document" accept="document" compact label="Upload a document" onUploaded={(m) => attach(m.id)} />
+            <UploadDropzone purpose="document" accept="document" compact label="Unggah dokumen" onUploaded={(m) => attach(m.id)} />
           </>
         ) : (
-          <p className="text-muted small mb-0">File storage is not set up yet — the Media page lists the two values to add.</p>
+          <p className="text-muted small mb-0">Penyimpanan file belum diatur — halaman Media mencantumkan dua nilai yang perlu ditambahkan.</p>
         )}
       </div>
-      {target && <ConfirmDialog title="Delete document?" message={`"${target.name}" will be permanently deleted. This cannot be undone.`} isPending={isPending} onConfirm={confirmDelete} onCancel={() => setTarget(null)} />}
+      {target && <ConfirmDialog title="Hapus dokumen?" message={`"${target.name}" akan dihapus permanen. Ini tidak bisa diurungkan.`} isPending={isPending} onConfirm={confirmDelete} onCancel={() => setTarget(null)} />}
     </div>
   );
 }
