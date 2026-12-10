@@ -22,6 +22,13 @@ $me-sidebar-width: 260px;
 .me-shell {
     min-height: 100vh;
     background: $light;
+    // Height of the phone bottom bar. Anything fixed to the bottom edge (FABs, toasts, the rest
+    // timer) offsets by this so it sits above the bar instead of under it.
+    --me-bottom-nav-h: 0px;
+
+    @media (max-width: 991.98px) {
+        --me-bottom-nav-h: calc(68px + env(safe-area-inset-bottom));
+    }
 }
 
 .me-sidebar {
@@ -92,13 +99,119 @@ $me-sidebar-width: 260px;
     }
 }
 
+// Phones: a Material-style top app bar. The page's own title is the headline; brand lives in "More".
 .me-topbar {
     position: sticky;
     top: 0;
     z-index: 1040;
-    background: $white;
-    box-shadow: $shadow;
-    padding: 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 56px;
+    padding: env(safe-area-inset-top) 8px 0 16px;
+    // Same colour as the page, so bar and content read as one surface; a hairline and blur appear
+    // only once content scrolls underneath (Material's "scrolled" app bar state).
+    background: rgba($light, 0.94);
+    backdrop-filter: saturate(180%) blur(12px);
+    transition: border-color 0.2s ease;
+}
+
+.me-topbar-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-family: $font-family-base;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: $dark;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+
+    &.is-hidden { opacity: 0; transform: translateY(4px); }
+}
+
+// 48px touch target (Android's minimum), round, no visible box until pressed.
+.me-icon-btn {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: $dark;
+    font-size: 1.25rem;
+    transition: background 0.15s ease;
+
+    &:hover, &:active { background: rgba($dark, 0.06); }
+    &:focus-visible { outline: 2px solid $primary; outline-offset: -2px; }
+}
+
+.me-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1035;
+    display: flex;
+    height: var(--me-bottom-nav-h);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgba($white, 0.96);
+    backdrop-filter: saturate(180%) blur(12px);
+    border-top: 1px solid rgba($dark, 0.07);
+    user-select: none;
+}
+
+.me-bottom-link {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border: 0;
+    background: transparent;
+    color: rgba($dark, 0.7);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible { outline: 2px solid $primary; outline-offset: -4px; border-radius: 12px; }
+}
+
+// The active destination gets a pill behind its icon, as in Material 3 navigation bars.
+.me-bottom-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 32px;
+    border-radius: 16px;
+    font-size: 1.25rem;
+    transition: background 0.2s ease;
+}
+
+.me-bottom-link[aria-current="page"] {
+    color: $dark;
+    font-weight: 600;
+    .me-bottom-icon { background: rgba($primary, 0.14); color: $primary; }
+}
+
+.me-bottom-dot {
+    position: absolute;
+    top: 4px;
+    right: 18px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: $danger;
 }
 
 .me-drawer-backdrop {
@@ -108,21 +221,37 @@ $me-sidebar-width: 260px;
     z-index: 1045;
 }
 
+// Phones: "More" opens a bottom sheet with every section, not a side drawer.
 .me-drawer {
     position: fixed;
-    top: 0;
     left: 0;
+    right: 0;
     bottom: 0;
-    width: min(80vw, 300px);
+    max-height: 85vh;
     background: $white;
     box-shadow: $shadow-lg;
     z-index: 1050;
     overflow-y: auto;
-    padding: 24px 16px;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    animation: me-sheet-up 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.me-drawer-handle {
+    width: 32px;
+    height: 4px;
+    margin: 4px auto 12px;
+    border-radius: 2px;
+    background: rgba($dark, 0.2);
+}
+
+@keyframes me-sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: none; }
 }
 
 .me-main {
-    padding: 0;
+    padding: 0 0 var(--me-bottom-nav-h);
 
     @media (min-width: 992px) {
         margin-left: $me-sidebar-width;
@@ -132,6 +261,35 @@ $me-sidebar-width: 260px;
 .me-main > .container-fluid {
     max-width: 1600px;
     margin-inline: auto;
+}
+
+// Phones: app density. The desktop gutters (py-4 px-4 on every page, then 24px inside each card)
+// leave a narrow column; the app bar already gives the top its breathing room.
+@media (max-width: 991.98px) {
+    .me-shell {
+        -webkit-tap-highlight-color: transparent;
+
+        .me-main > .container-fluid {
+            padding: 4px 16px 24px !important;
+        }
+        .me-main .card-body { padding: 16px; }
+
+        .me-page-header { margin-bottom: 16px !important; }
+        .me-page-header h1 { font-size: 1.6rem; }
+        .me-page-desc {
+            font-size: 0.9rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        // Page header rows (title + action button) wrap on phones; give the wrapped row its own gap
+        // instead of letting the button touch the first card.
+        .d-flex:has(> .me-page-header) {
+            margin-bottom: 16px;
+            > .me-page-header { margin-bottom: 0 !important; }
+        }
+    }
 }
 
 .me-setup-card {
@@ -234,7 +392,7 @@ $me-sidebar-width: 260px;
 
 .me-toast-stack {
     position: fixed;
-    bottom: 20px;
+    bottom: calc(20px + var(--me-bottom-nav-h, 0px));
     right: 20px;
     z-index: 1070;
     display: flex;
@@ -612,7 +770,7 @@ $soft-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
     // ---- Sidebar: one quiet hairline instead of a shadow plus a border ----
     .me-sidebar { box-shadow: none; border-right: 1px solid $soft-line; }
-    .me-topbar { box-shadow: none; border-bottom: 1px solid $soft-line; }
+    .me-topbar { box-shadow: none; border-bottom: 1px solid transparent; &.is-scrolled { border-bottom-color: $soft-line; } }
     .me-nav-link {
         border-radius: $soft-radius-sm;
         color: rgba($dark, 0.85);
@@ -1187,7 +1345,8 @@ $cal-tasks-w: 320px;
 .cal-fab {
     position: fixed;
     right: 20px;
-    bottom: calc(20px + env(safe-area-inset-bottom));
+    // The bottom bar already includes the safe area on phones.
+    bottom: calc(20px + max(var(--me-bottom-nav-h, 0px), env(safe-area-inset-bottom)));
     z-index: 25;
     width: 56px;
     height: 56px;
@@ -1388,9 +1547,11 @@ $task-detail-w: 360px;
 @keyframes task-drawer-in { from { transform: translateX(40px); opacity: 0; } }
 // Phones and small tablets: the lists become a scrolling row of pills above the list.
 @media (max-width: 991.98px) {
-    .task-app { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "main"; }
-    .task-side { display: flex; gap: 6px; padding: 12px; overflow-x: auto; border-right: 0; border-bottom: 1px solid rgba($dark, 0.07); }
-    .task-side .task-nav { display: flex; gap: 6px; }
+    // auto/1fr rows: otherwise min-height's spare space is shared out and the pill row grows tall.
+    .task-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "side" "main"; }
+    // flex-start: without it every pill stretches to the tallest item in the row.
+    .task-side { display: flex; align-items: flex-start; gap: 6px; padding: 12px; overflow-x: auto; scrollbar-width: none; border-right: 0; border-bottom: 1px solid rgba($dark, 0.07); }
+    .task-side .task-nav { display: flex; align-items: flex-start; gap: 6px; }
     .task-side-h { display: none; }
     .task-nav-item { white-space: nowrap; border: 1px solid rgba($dark, 0.1); border-radius: 999px !important; padding: 5px 12px !important; }
     .task-main { padding: 4px 12px 16px; }

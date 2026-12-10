@@ -16,7 +16,8 @@ import ServiceWorker from "@/components/shared/ServiceWorker";
 import ThemeSync from "@/components/shared/ThemeSync";
 import { THEME_SCRIPT } from "@/lib/theme";
 
-export const viewport: Viewport = { themeColor: "#2a52c3" };
+// viewportFit "cover" lets the installed app draw under notches; the shell pads with env(safe-area-inset-*).
+export const viewport: Viewport = { themeColor: "#2a52c3", viewportFit: "cover" };
 
 // The site name comes from the profile, so pages refresh at most every 5 minutes (and instantly when the profile is saved).
 export const revalidate = 300;
