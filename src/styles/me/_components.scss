@@ -352,3 +352,63 @@
     }
     .me-sidebar-user-sub { display: block; color: rgba(255, 255, 255, 0.55); font-size: 12px; }
 }
+
+// ---- Phones: nothing that has to be swiped sideways, nothing clipped ----
+@media (max-width: 991.98px) {
+    .me-shell {
+        // Task lists: the pills wrap onto a second line instead of scrolling.
+        .task-side { flex-wrap: wrap; overflow: visible; }
+        .task-side .task-nav { flex-wrap: wrap; }
+    }
+}
+@media (max-width: 575.98px) {
+    .me-shell {
+        // Tabs become a 3-across grid of segments (Health has six).
+        .me-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 4px;
+            padding: 4px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--me-raised);
+            .nav-link {
+                padding: 7px 4px;
+                border-radius: 9px;
+                text-align: center;
+                font-size: 13px;
+                &.active { background: var(--me-card); box-shadow: 0 1px 2px rgba(var(--me-shadow-rgb), 0.12); }
+                &.active::after { display: none; }
+            }
+        }
+
+        // Task and career list heads: title and view switch on one row, search full width below.
+        .task-head .task-search { order: 3; flex: 1 0 100%; max-width: none !important; }
+
+        // Quick add: the field gets the room; the leading + repeats the button.
+        .task-capture-icon { display: none; }
+        .task-capture-row .form-control { padding-left: 12px; }
+        .task-capture-row .btn { padding-inline: 14px; }
+        // The in-list add has Batal too: the field takes a full row, the buttons share the next.
+        .task-capture--inline .task-capture-row { flex-wrap: wrap; }
+        .task-capture--inline .task-capture-row .form-control { flex: 1 0 100%; }
+        .task-capture--inline .task-capture-row .btn { flex: 1 1 0; }
+
+        // Dialogs: half-width fields side by side, so a form needs less scrolling.
+        .me-dialog-body .row { --bs-gutter-x: 10px; }
+        .me-dialog-body .row > .col-md-6 { flex: 0 0 auto; width: 50%; }
+        .me-dialog-body .mb-3 { margin-bottom: 12px !important; }
+        .me-dialog-body .btn-group.w-100 > .btn { flex: 1 1 0; padding-inline: 4px; font-size: 13px; white-space: nowrap; }
+
+        // Calendar: the date range gets its own row instead of being cut to "11 D…".
+        .cal-head { flex-wrap: wrap; row-gap: 2px; }
+        .cal-head .cal-title { order: -1; flex: 1 0 100%; margin: 0 0 2px 4px; }
+        .cal-today { white-space: nowrap; padding-inline: 12px; }
+
+        // Career pipeline: stages stack vertically; empty ones shrink to their heading.
+        .pl-board { flex-direction: column; overflow: visible !important; }
+        .pl-col { flex: none; min-height: 0; }
+        .pl-col-empty { margin: 6px; }
+        .pipeline-wrap::after { display: none; }
+    }
+}

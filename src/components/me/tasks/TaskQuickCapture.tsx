@@ -112,7 +112,7 @@ export default function TaskQuickCapture({
           name="title"
           type="text"
           className="form-control"
-          placeholder="Tambah tugas — coba “Telepon ibu besok #keluarga !tinggi”"
+          placeholder="Tambah tugas, mis. “Telepon ibu besok”"
           value={title}
           maxLength={200}
           autoComplete="off"
