@@ -2307,14 +2307,12 @@ $career-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 // row actions off-screen; Bootstrap 5 has no such utility, so the class silently did nothing.
 .min-w-0 { min-width: 0 !important; }
 
-// Phones: segmented filters and tab rows scroll sideways instead of widening the page.
+// Phones: segmented filters and tab rows wrap onto a second line instead of scrolling sideways.
 @media (max-width: 575.98px) {
     .me-shell .btn-group:not(.dropdown), .me-shell .nav-pills {
         max-width: 100%;
-        overflow-x: auto;
-        flex-wrap: nowrap;
-        scrollbar-width: none;
-        > .btn, .nav-link { flex: none; }
+        flex-wrap: wrap;
+        > .btn, .nav-link { flex: 1 1 auto; padding-inline: 8px; }
     }
 }
 

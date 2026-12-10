@@ -405,6 +405,9 @@
         .cal-head .cal-title { order: -1; flex: 1 0 100%; margin: 0 0 2px 4px; }
         .cal-today { white-space: nowrap; padding-inline: 12px; }
 
+        // List titles wrap rather than end in "…"; the secondary lines stay one line each.
+        li strong.text-truncate { white-space: normal; }
+
         // Career pipeline: stages stack vertically; empty ones shrink to their heading.
         .pl-board { flex-direction: column; overflow: visible !important; }
         .pl-col { flex: none; min-height: 0; }

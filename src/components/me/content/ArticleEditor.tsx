@@ -257,7 +257,7 @@ export default function ArticleEditor({ article, tagSuggestions }: { article: Ar
                       {c.done ? <FiCheck aria-hidden /> : <FiCircle aria-hidden />}
                       <span>
                         {c.label}
-                        {!c.required && <span className="text-muted"> (optional)</span>}
+                        {!c.required && <span className="text-muted"> (opsional)</span>}
                       </span>
                       <span className="visually-hidden">{c.done ? "selesai" : "perlu dilengkapi"}</span>
                     </li>

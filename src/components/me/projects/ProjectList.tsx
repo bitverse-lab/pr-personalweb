@@ -77,7 +77,7 @@ export default function ProjectList({ items, filtered }: { items: ProjectListIte
     <>
       <AnimatedList as="ul" className="list-unstyled mb-0">
         {list.map((p, i) => (
-          <li key={p.id} className="d-flex align-items-center gap-3 py-3 border-top">
+          <li key={p.id} className="d-flex flex-wrap align-items-center gap-3 py-3 border-top">
             <Link href={`/me/projects/${p.id}`} className="flex-shrink-0" aria-label={`Ubah ${p.title || "proyek tanpa judul"}`}>
               {p.coverUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -88,7 +88,7 @@ export default function ProjectList({ items, filtered }: { items: ProjectListIte
                 </div>
               )}
             </Link>
-            <Link href={`/me/projects/${p.id}`} className="flex-grow-1 text-decoration-none text-dark min-w-0">
+            <Link href={`/me/projects/${p.id}`} className="flex-grow-1 text-decoration-none text-dark min-w-0" style={{ flexBasis: 160 }}>
               <div className="d-flex flex-wrap align-items-center gap-2">
                 <strong className="text-truncate">{p.title || "Proyek tanpa judul"}</strong>
                 <ArticleStatusBadge status={p.status} />
@@ -98,7 +98,7 @@ export default function ProjectList({ items, filtered }: { items: ProjectListIte
               {p.summary && <div className="text-muted small text-truncate">{p.summary}</div>}
               {p.technologies.length > 0 && <div className="text-muted small text-truncate">{p.technologies.join(" · ")}</div>}
             </Link>
-            <div className="text-nowrap">
+            <div className="text-nowrap ms-auto">
               <button type="button" className="btn btn-sm border-0 p-1" aria-label={p.featured ? `Hapus ${p.title} dari beranda` : `Tampilkan ${p.title} di beranda`} aria-pressed={p.featured} title="Tampilkan di beranda" disabled={isPending} onClick={() => toggleFeatured(p)}>
                 <FiStar className={p.featured ? "text-warning" : "text-muted"} fill={p.featured ? "currentColor" : "none"} />
               </button>

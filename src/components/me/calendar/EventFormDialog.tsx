@@ -161,11 +161,11 @@ export default function EventFormDialog({ initialValues, heading, onClose, onSav
           </div>
         ) : (
           <div className="row">
-            <div className="col-6 mb-2">
+            <div className="col-12 col-sm-6 mb-2">
               <label className="form-label" htmlFor="ev-start">Mulai</label>
               <input id="ev-start" name="start" type="datetime-local" className="form-control" value={start} onChange={(e) => setStart(e.target.value)} required />
             </div>
-            <div className="col-6 mb-2">
+            <div className="col-12 col-sm-6 mb-2">
               <label className="form-label" htmlFor="ev-end">Berakhir</label>
               <input id="ev-end" name="end" type="datetime-local" className="form-control" value={end} min={start} onChange={(e) => setEnd(e.target.value)} required />
             </div>
@@ -194,11 +194,11 @@ export default function EventFormDialog({ initialValues, heading, onClose, onSav
           </select>
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor="ev-location">Lokasi <span className="text-muted fw-normal">(optional)</span></label>
+          <label className="form-label" htmlFor="ev-location">Lokasi <span className="text-muted fw-normal">(opsional)</span></label>
           <input id="ev-location" name="location" className="form-control" value={location} onChange={(e) => setLocation(e.target.value)} maxLength={200} />
         </div>
         <div className="mb-3">
-          <label className="form-label" htmlFor="ev-description">Catatan <span className="text-muted fw-normal">(optional)</span></label>
+          <label className="form-label" htmlFor="ev-description">Catatan <span className="text-muted fw-normal">(opsional)</span></label>
           <textarea id="ev-description" name="description" className="form-control" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
         </div>
         <div className="d-flex justify-content-between">
