@@ -14,6 +14,7 @@ export const applicationStatusSchema = z.enum(APPLICATION_STATUSES);
 export const workModeSchema = z.enum(["onsite", "hybrid", "remote"]);
 export const interviewKindSchema = z.enum(["phone", "technical", "hr", "onsite", "other"]);
 
+const excitementSchema = z.number().int().min(1).max(5);
 const optionalText = (max: number) => z.string().trim().max(max).optional();
 
 export const applicationFiltersSchema = z.object({
@@ -32,6 +33,8 @@ export const createApplicationSchema = z.object({
   salaryRange: optionalText(80),
   appliedAt: z.iso.date().optional(),
   notes: optionalText(4000),
+  excitement: excitementSchema.optional(),
+  followUpOn: z.iso.date().optional(),
 });
 export type CreateApplicationInput = z.infer<typeof createApplicationSchema>;
 
@@ -45,6 +48,8 @@ export const updateApplicationSchema = z.object({
   salaryRange: optionalText(80),
   appliedAt: z.iso.date().nullable().optional(),
   notes: optionalText(4000),
+  excitement: excitementSchema.nullable().optional(),
+  followUpOn: z.iso.date().nullable().optional(),
 });
 export type UpdateApplicationInput = z.infer<typeof updateApplicationSchema>;
 

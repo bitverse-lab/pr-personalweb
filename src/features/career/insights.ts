@@ -13,6 +13,7 @@ interface Staged {
   stageSince: Date | null;
   appliedAt: string | null;
   createdAt: Date;
+  followUpOn?: string | null;
 }
 
 /**
@@ -28,8 +29,15 @@ export function stageStart(app: Staged): Date {
 // How long silence is normal before a polite follow-up makes sense, per waiting stage.
 export const FOLLOW_UP_AFTER_DAYS: Partial<Record<ApplicationStatus, number>> = { applied: 14, screening: 10 };
 
-/** Days waiting, when an application has waited long enough to deserve a follow-up; otherwise null. */
+/**
+ * Days waiting, when an application has waited long enough to deserve a follow-up; otherwise null.
+ * A follow-up date the owner set wins over the automatic rule, in any open stage.
+ */
 export function followUpDue(app: Staged, now: Date): number | null {
+  if (app.followUpOn) {
+    if (app.status === "rejected" || app.status === "withdrawn") return null;
+    return new Date(`${app.followUpOn}T00:00:00`) > now ? null : daysSince(stageStart(app), now);
+  }
   const limit = FOLLOW_UP_AFTER_DAYS[app.status];
   if (limit === undefined) return null;
   const waited = daysSince(stageStart(app), now);

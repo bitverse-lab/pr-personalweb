@@ -1,7 +1,9 @@
 "use client";
 
 import { useDroppable } from "@dnd-kit/core";
+import { FiPlus } from "react-icons/fi";
 import PipelineCard from "./PipelineCard";
+import { useCareerPanel } from "../ApplicationPanel";
 import { STATUS_ACCENT, STATUS_META } from "@/features/career/status";
 import type { ApplicationStatus } from "@/db/schema/career";
 import type { ApplicationDto } from "@/features/career/types";
@@ -28,6 +30,7 @@ export default function PipelineColumn({
   now: Date;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
+  const { add } = useCareerPanel();
 
   return (
     <section
@@ -40,6 +43,9 @@ export default function PipelineColumn({
         <span className="pl-col-dot" aria-hidden />
         <h2 className="pl-col-title">{STATUS_META[status].label}</h2>
         <span className="pl-col-count">{applications.length}</span>
+        <button type="button" className="pl-col-add" onClick={() => add(status)} aria-label={`Add application to ${STATUS_META[status].label}`}>
+          <FiPlus aria-hidden />
+        </button>
       </header>
       {applications.length === 0 ? (
         <p className="pl-col-empty">{EMPTY_HINT[status]}</p>

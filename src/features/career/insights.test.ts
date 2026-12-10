@@ -18,6 +18,11 @@ describe("stageStart", () => {
 });
 
 describe("followUpDue", () => {
+  it("a date the owner set replaces the automatic rule", () => {
+    // 2026-11-10 is "today" here; stage entered 5 days ago.
+    expect(followUpDue({ ...app("interview", daysAgo(5)), followUpOn: "2026-11-10" }, now)).toBe(5);
+    expect(followUpDue({ ...app("applied", daysAgo(30)), followUpOn: "2026-11-11" }, now)).toBeNull();
+  });
   it("flags an application unanswered for two weeks", () => expect(followUpDue(app("applied", daysAgo(15)), now)).toBe(15));
   it("waits before that", () => expect(followUpDue(app("applied", daysAgo(13)), now)).toBeNull());
   it("uses a shorter wait after a screening", () => expect(followUpDue(app("screening", daysAgo(10)), now)).toBe(10));

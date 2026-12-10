@@ -61,7 +61,7 @@ const PAGES: Item[] = [
   { id: "p-tasks", group: "Go to", label: "Tasks", Icon: FiCheckSquare, href: "/me/tasks" },
   { id: "p-calendar", group: "Go to", label: "Calendar", Icon: FiCalendar, href: "/me/calendar" },
   { id: "p-career", group: "Go to", label: "Career pipeline", Icon: FiBriefcase, href: "/me/career" },
-  { id: "p-apps", group: "Go to", label: "All applications", Icon: FiBriefcase, href: "/me/career/applications" },
+  { id: "p-apps", group: "Go to", label: "All applications", Icon: FiBriefcase, href: "/me/career?view=table" },
   { id: "p-health", group: "Go to", label: "Health overview", Icon: FiHeart, href: "/me/health" },
   { id: "p-weight", group: "Go to", label: "Weight", Icon: FiHeart, href: "/me/health/weight" },
   { id: "p-nutrition", group: "Go to", label: "Nutrition", Icon: FiHeart, href: "/me/health/nutrition" },
