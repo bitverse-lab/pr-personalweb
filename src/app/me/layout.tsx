@@ -1,3 +1,5 @@
+import "@/styles/me/me.scss";
+import { Inter } from "next/font/google";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/server/auth";
 import MeSidebar from "@/components/layout/MeSidebar";
@@ -9,7 +11,18 @@ import ActionErrorWatcher from "@/components/me/ActionErrorWatcher";
 import ReminderWatcher from "@/components/me/calendar/ReminderWatcher";
 import { getUnreadMessageCount } from "@/features/contact/actions";
 
-export default async function MeLayout({ children }: { children: React.ReactNode }) {
+// WorldNIC's typeface, self-hosted by next/font; the stylesheet reads it through --font-inter.
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+export default async function MeLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const session = await auth();
   if (!session) {
     redirect("/login");
@@ -24,20 +37,31 @@ export default async function MeLayout({ children }: { children: React.ReactNode
 
   return (
     <ToastProvider>
-      <a href="#me-main" className="visually-hidden-focusable position-fixed top-0 start-0 m-2 p-2 bg-white text-dark rounded shadow" style={{ zIndex: 2000 }}>
-        Lompat ke konten utama
-      </a>
-      <div className="me-shell">
-        <MeSidebar user={session.user ?? {}} signOutAction={signOutAction} unreadMessages={unreadMessages} />
-        <main id="me-main" tabIndex={-1} className="me-main">
-          {children}
-        </main>
+      {/* One wrapper for everything, toasts and dialogs included, so the theme tokens reach them. */}
+      <div className={`me-shell ${inter.variable}`}>
+        <a
+          href="#me-main"
+          className="visually-hidden-focusable position-fixed top-0 start-0 m-2 p-2 bg-white text-dark rounded shadow"
+          style={{ zIndex: 2000 }}
+        >
+          Lompat ke konten utama
+        </a>
+        <div className="me-frame">
+          <MeSidebar
+            user={session.user ?? {}}
+            signOutAction={signOutAction}
+            unreadMessages={unreadMessages}
+          />
+          <main id="me-main" tabIndex={-1} className="me-main">
+            {children}
+          </main>
+        </div>
+        <ToastStack />
+        <ActionErrorWatcher />
+        <ReminderWatcher />
+        <TimezoneCookie />
+        <CommandPalette />
       </div>
-      <ToastStack />
-      <ActionErrorWatcher />
-      <ReminderWatcher />
-      <TimezoneCookie />
-      <CommandPalette />
     </ToastProvider>
   );
 }

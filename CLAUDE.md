@@ -15,7 +15,7 @@ Scale: ~24,400 lines, 40 routes, 131 components, 67 unit tests in 8 files.
 ## Stack
 
 Next.js 14.2.35 (App Router) · TypeScript · Drizzle ORM 0.45 + postgres-js · Supabase Postgres ·
-Zod 4 · NextAuth v5 beta (Google) · Bootstrap 5 with the purchased **Fronter** template SCSS ·
+Zod 4 · NextAuth v5 beta (Google) · Bootstrap 5 (Fronter SCSS on the public site, WorldNIC tokens in /me) ·
 Tiptap 2 · Recharts 3 · FullCalendar · dnd-kit · Vitest.
 
 ## Commands
@@ -66,25 +66,32 @@ Layout: `src/db/schema/`, `src/server/repositories/`, `src/server/services/`,
 | `ToastProvider` / `useToast` | Confirmations and failures, optional Undo                                               |
 | `hooks/useDialogA11y`        | Only if you need a dialog that `DialogShell` cannot frame                               |
 
-**Colours are tokens, never hex in `.tsx`.** `_variables.scss` holds the template palette;
-`_me-shell.scss` republishes what React needs as `var(--app-primary)`, `--app-primary-soft`,
+**Colours are tokens, never hex in `.tsx`.** `src/styles/me/_tokens.scss` defines the workspace palette per theme and
+republishes what React needs as `var(--app-primary)`, `--app-primary-soft`,
 `--app-surface`, `--app-border`, `--app-on-primary-soft`. Chart colours come from
 `src/lib/chart-theme.ts`. The one exception that genuinely cannot use CSS variables:
 `global-error.tsx` (renders its own `<html>`).
 
 ## Design constraint
 
-The structure is the Fronter Bootstrap template: Bootstrap 5 grid and components, the template
-SCSS, and shared tokens so `/me` reads as the same site, not a separate admin panel. Do not
-introduce another design system, CSS framework or component library.
+Two stylesheets, never loaded together:
 
-Since 2026-12-10 the owner allows changing the **visual identity** inside that structure (fonts,
-palette, radii, shadows, dark mode, motion) by editing tokens, and an **app-style shell on phones**
-for `/me` (top app bar, bottom navigation, bottom sheets, FABs; Material 3 patterns). Desktop keeps
-the sidebar layout. Change identity through tokens, never per-component hex values.
+- **Public site** (`src/app/(site)/`): the purchased **Fronter** template SCSS
+  (`src/styles/legacy`), loaded by `src/app/(site)/layout.tsx`. `Fronter_ReactJs/` is the local
+  reference copy (git-ignored, never commit or redistribute).
+- **Workspace** (`/me`): the **WorldNIC** admin template's identity (Inter, `#0068e6`, flat bordered
+  cards, navy dark mode), rebuilt as tokens in `src/styles/me` and loaded only by
+  `src/app/me/layout.tsx`. Light and dark follow the system until the toggle is used
+  (`src/lib/theme.ts`). `WorldNic-v1.1-04_january_2025/` is the local reference copy (git-ignored;
+  its jQuery plugins are not used).
 
-`Fronter_ReactJs/` is the purchased template kept locally as reference only. It is
-git-ignored and must not be committed or redistributed.
+Both sit on Bootstrap 5 (compiled CSS in the root layout). Do not introduce another CSS framework
+or component library. In `/me`, colours are CSS custom properties (`--me-*`, `--app-*`) so both
+themes work; never hex in `.tsx`. Phones get an app-style shell for `/me` (top app bar, bottom
+navigation, bottom sheets); desktop keeps the dark sidebar.
+
+Client-side navigation does not unload a stylesheet, so every `/me` rule is scoped under
+`.me-shell`, and links between the two areas open a new tab or a full page load.
 
 ## Failure behaviour — two deliberate, opposite rules
 
