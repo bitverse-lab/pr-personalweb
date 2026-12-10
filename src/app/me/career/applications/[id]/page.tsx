@@ -28,8 +28,8 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
 
   return (
     <div className="container-fluid py-4 px-4">
-      <Link href="/me/career/applications" className="text-muted small d-inline-flex align-items-center gap-1 mb-3">
-        <FiArrowLeft /> Back to Applications
+      <Link href="/me/career" className="text-muted small d-inline-flex align-items-center gap-1 mb-3">
+        <FiArrowLeft /> Back to Career
       </Link>
 
       <div className="card rounded shadow-sm mb-3">

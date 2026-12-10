@@ -29,6 +29,8 @@ const applicationColumns = {
   salaryRange: applications.salaryRange,
   appliedAt: applications.appliedAt,
   notes: applications.notes,
+  excitement: applications.excitement,
+  followUpOn: applications.followUpOn,
   createdAt: applications.createdAt,
   updatedAt: applications.updatedAt,
   // When it entered its current stage: the latest status change on record (null for rows that predate history).
@@ -164,6 +166,8 @@ export const careerRepository = {
       salaryRange?: string;
       appliedAt?: string;
       notes?: string;
+      excitement?: number;
+      followUpOn?: string;
     }
   ) {
     const [row] = await dbx
@@ -187,6 +191,8 @@ export const careerRepository = {
       salaryRange: string | null;
       appliedAt: string | null;
       notes: string | null;
+      excitement: number | null;
+      followUpOn: string | null;
     }>
   ) {
     const rows = await dbx

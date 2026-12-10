@@ -30,7 +30,9 @@ test("a new application lands in Wishlist", async ({ ownerPage: page }) => {
 
 test("detail: move to the next stage with one click, then undo", async ({ ownerPage: page }) => {
   await page.goto("/me/career");
-  await page.getByRole("link", { name: role, exact: true }).click();
+  await page.getByRole("button", { name: role, exact: true }).click();
+  const panel = page.getByRole("complementary", { name: "Application details" });
+  await panel.getByRole("link", { name: "Open" }).click();
   await expect(page.locator(".stepper")).toBeVisible(SLOW);
   await expect(page.locator(".stepper-step.is-current")).toContainText("Wishlist");
 
@@ -72,11 +74,65 @@ test("board: drag to Applied, then undo", async ({ ownerPage: page }) => {
   }).toPass(SLOW);
 });
 
-test("applications list filters by stage chip", async ({ ownerPage: page }) => {
+test("details panel: change the stage from the dropdown, then undo", async ({ ownerPage: page }) => {
+  await page.goto("/me/career");
+  await page.getByRole("button", { name: role, exact: true }).click();
+  const panel = page.getByRole("complementary", { name: "Application details" });
+  await expect(panel.getByRole("heading", { name: role })).toBeVisible();
+  await panel.getByLabel("Stage").selectOption("screening");
+  await expect(page.locator(".pl-col").nth(2).getByText(role, { exact: true })).toBeVisible(SLOW);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator(".pl-col").first().getByText(role, { exact: true })).toBeVisible(SLOW);
+  await expect(panel.getByLabel("Stage")).toHaveValue("wishlist");
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+});
+
+test("details panel: rate excitement and set a follow-up date", async ({ ownerPage: page }) => {
+  await page.goto("/me/career");
+  await page.getByRole("button", { name: role, exact: true }).click();
+  const panel = page.getByRole("complementary", { name: "Application details" });
+  await panel.getByRole("radio", { name: "4 stars" }).click();
+  await expect(page.getByText("Rated 4 of 5")).toBeVisible(SLOW);
+  const card = page.locator(".pl-card", { hasText: role });
+  await expect(card.getByRole("img", { name: "Excitement: 4 of 5" })).toBeVisible(SLOW);
+  await expect(panel.getByRole("radio", { name: "4 stars" })).toHaveAttribute("aria-checked", "true");
+
+  await panel.getByLabel("Follow up on").fill("2099-01-01");
+  await expect(card.getByText("Follow up Jan 1")).toBeVisible(SLOW);
+  // A follow-up date that has arrived turns into the nudge.
+  await panel.getByLabel("Follow up on").fill("2020-01-01");
+  await expect(card.locator(".pl-pill--nudge")).toBeVisible(SLOW);
+  await panel.getByLabel("Follow up on").fill("");
+  await expect(card.locator(".pl-pill")).toHaveCount(0, SLOW);
+});
+
+test("board: + on a column adds straight into that stage", async ({ ownerPage: page }) => {
+  const second = `E2E · Designer ${tag}`;
+  await page.goto("/me/career");
+  await page.getByRole("button", { name: "Add application to Applied" }).click();
+  const dialog = page.getByRole("dialog", { name: "New application" });
+  await expect(dialog.getByLabel("Stage")).toHaveValue("applied");
+  await dialog.getByLabel("Company").fill(company);
+  await dialog.getByLabel("Role").fill(second);
+  await dialog.getByRole("button", { name: /Save|Add|Create/ }).click();
+  // Stays on the board; the card lands in Applied.
+  await expect(page.locator(".pl-col").nth(1).getByText(second, { exact: true })).toBeVisible(SLOW);
+  await expect(page).toHaveURL(/\/me\/career$/);
+});
+
+test("table view filters by stage chip and sorts by role", async ({ ownerPage: page }) => {
+  // The old list URL still works and lands on the table.
   await page.goto("/me/career/applications");
+  await expect(page).toHaveURL(/view=table/, SLOW);
   await page.getByRole("link", { name: /^Wishlist/ }).click();
   await expect(page).toHaveURL(/status=wishlist/, SLOW);
-  await expect(page.getByText(role, { exact: true })).toBeVisible(SLOW);
+  await expect(page.getByRole("button", { name: role, exact: true })).toBeVisible(SLOW);
   await page.getByRole("link", { name: /^Offer/ }).click();
   await expect(page.getByText(role, { exact: true })).toHaveCount(0);
+
+  await page.goto(`/me/career?view=table&q=${encodeURIComponent(tag)}`);
+  await page.getByRole("button", { name: "Role", exact: true }).click();
+  await expect(page.getByRole("columnheader", { name: "Role" })).toHaveAttribute("aria-sort", "ascending");
+  await expect(page.locator(".career-table-role")).toHaveText([`E2E · Designer ${tag}`, role]);
 });

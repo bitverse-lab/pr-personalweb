@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { date, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { date, pgTable, smallint, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { calendarEvents } from "./productivity";
 
@@ -54,6 +54,10 @@ export const applications = pgTable("application", {
   salaryRange: text("salary_range"),
   appliedAt: date("applied_at", { mode: "string" }),
   notes: text("notes"),
+  // 1–5 stars, how much the owner wants this one; null = not rated.
+  excitement: smallint("excitement"),
+  // A follow-up date the owner chose; when set it replaces the automatic nudge.
+  followUpOn: date("follow_up_on", { mode: "string" }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

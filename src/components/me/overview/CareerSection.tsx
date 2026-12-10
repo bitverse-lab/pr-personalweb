@@ -36,7 +36,7 @@ export default function CareerSection({ summary }: { summary?: CareerSummary }) 
             {PIPELINE_COLUMNS.map((status) => (
               <Link
                 key={status}
-                href={`/me/career/applications?status=${status}`}
+                href={`/me/career?view=table&status=${status}`}
                 className={`${STATUS_META[status].badge} text-decoration-none`}
               >
                 {STATUS_META[status].label} · {summary.counts[status] ?? 0}

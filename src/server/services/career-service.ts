@@ -67,6 +67,8 @@ export const careerService = {
         salaryRange: input.salaryRange || undefined,
         appliedAt,
         notes: input.notes || undefined,
+        excitement: input.excitement,
+        followUpOn: input.followUpOn,
       });
       await repo.insertHistory(tx, userId, application.id, null, input.status);
       await repo.insertTimeline(
@@ -95,6 +97,8 @@ export const careerService = {
         ...(input.salaryRange !== undefined && { salaryRange: blankToNull(input.salaryRange) }),
         ...(input.appliedAt !== undefined && { appliedAt: input.appliedAt }),
         ...(input.notes !== undefined && { notes: blankToNull(input.notes) }),
+        ...(input.excitement !== undefined && { excitement: input.excitement }),
+        ...(input.followUpOn !== undefined && { followUpOn: input.followUpOn }),
       });
     });
   },
