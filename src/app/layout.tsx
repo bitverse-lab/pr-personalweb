@@ -1,17 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import "bootstrap/dist/css/bootstrap.min.css";
-import "@/styles/legacy/scss/style.scss";
-import "@/styles/legacy/css/materialdesignicons.min.css";
-import ScrollTop from "@/components/layout/ScrollTop";
 import NavigationProgress from "@/components/layout/NavigationProgress";
-import Analytics from "@/components/shared/Analytics";
 import { getProfile } from "@/lib/data/profile";
 import { getSiteInfo } from "@/lib/data/site";
 import { siteUrl } from "@/lib/site";
 import { SiteProvider } from "@/lib/site-context";
 import ViewTransitionLinks from "@/components/shared/ViewTransitionLinks";
-import PublicTerminal from "@/components/shared/PublicTerminal";
-import { getTerminalIndex } from "@/lib/data/terminal";
 import ServiceWorker from "@/components/shared/ServiceWorker";
 import ThemeSync from "@/components/shared/ThemeSync";
 import { THEME_SCRIPT } from "@/lib/theme";
@@ -47,7 +41,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [site, terminal] = await Promise.all([getSiteInfo(), getTerminalIndex()]);
+  const site = await getSiteInfo();
 
   return (
     // The head script sets data-theme before React runs, so the attribute differs from the server render on purpose.
@@ -62,9 +56,6 @@ export default async function RootLayout({
         <ViewTransitionLinks />
         <SiteProvider value={site}>
           {children}
-          <PublicTerminal index={terminal} />
-          <ScrollTop />
-          <Analytics />
           <ServiceWorker />
           <ThemeSync />
         </SiteProvider>

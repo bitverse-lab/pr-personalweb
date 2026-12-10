@@ -1,0 +1,228 @@
+//
+// _shared.scss — rules the public site shares with what used to be the workspace shell: design
+// tokens React reads, the dialog frame (the visitor terminal), rich text, focus rings, WCAG colour
+// fixes, motion and skeletons. The workspace (/me) has its own copy in src/styles/me.
+//
+
+
+// Design tokens exposed to React. A handful of components need a colour in an inline style
+// (a progress fill, a drop target, a calendar dot). Publishing the SCSS values here keeps the
+// stylesheet the single source of truth instead of scattering copies of "#2a52c3" through TSX.
+:root {
+    --app-primary: #{$primary};
+    --app-primary-soft: #{rgba($primary, 0.1)};
+    --app-surface: #f8f9fc;
+    --app-border: #e1e0d9;
+    --app-on-primary-soft: #1c3d6e;
+    --app-holiday: #{$success};
+}
+
+// Centered modal dialog (task/event forms, confirmations) — distinct from
+// .me-drawer above, which is specifically the left-edge navigation panel.
+.me-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba($dark, 0.4);
+    z-index: 1060;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.me-dialog-panel {
+    background: $white;
+    border-radius: 0.75rem;
+    box-shadow: $shadow-lg;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+}
+
+
+// ---- Rich text (Tiptap editor + rendered content) ----
+.rich-content,
+.rich-render {
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+
+    > * + * { margin-top: 1rem; }
+    h2 { font-size: 1.5rem; margin-top: 1.75rem; }
+    h3 { font-size: 1.2rem; margin-top: 1.5rem; }
+    p { margin-bottom: 0; }
+    ul, ol { padding-left: 1.5rem; margin-bottom: 0; }
+    li + li { margin-top: 0.25rem; }
+    li > p { margin: 0; }
+    blockquote {
+        border-left: 4px solid rgba($primary, 0.4);
+        padding: 0.25rem 1rem;
+        color: $gray-600;
+        margin-left: 0;
+    }
+    code {
+        background: $light;
+        border-radius: 4px;
+        padding: 0.1rem 0.35rem;
+        font-size: 0.9em;
+    }
+    pre {
+        background: $dark;
+        color: $white;
+        border-radius: 8px;
+        padding: 1rem;
+        overflow-x: auto;
+        code { background: transparent; color: inherit; padding: 0; }
+    }
+    hr { margin: 1.75rem 0; opacity: 0.25; }
+    img { max-width: 100%; height: auto; border-radius: 8px; }
+    a { text-decoration: underline; }
+}
+
+.rich-editor {
+    .rich-content {
+        outline: none;
+        min-height: 260px;
+
+        p.is-editor-empty:first-child::before {
+            content: attr(data-placeholder);
+            color: $gray-500;
+            float: left;
+            height: 0;
+            pointer-events: none;
+        }
+    }
+    .ProseMirror-selectednode { outline: 2px solid $primary; }
+}
+
+// Skip-link targets receive focus programmatically; no visible ring on the container itself.
+main:focus { outline: none; }
+
+// One consistent, clearly visible keyboard focus ring everywhere (the template removes outlines in several places).
+// :focus-visible only shows for keyboard use, so mouse users see no change.
+:focus-visible {
+    outline: 2px solid $primary !important;
+    outline-offset: 2px !important;
+}
+main:focus-visible { outline: none !important; }
+
+// ---- WCAG AA text colours ----
+// The template's success/warning/info tones and light greys fall below 4.5:1 on white and on the soft badge
+// backgrounds. These darker tones keep the same hue but pass AA everywhere they are used.
+$a11y-success: #0d7565;
+$a11y-warning: #b23c0e;
+$a11y-info: #0c6b7a;
+$a11y-danger: #b02020;
+$a11y-muted: #5f6b76;
+
+.text-success { color: $a11y-success !important; }
+.text-warning { color: $a11y-warning !important; }
+.text-info { color: $a11y-info !important; }
+.text-danger { color: $a11y-danger !important; }
+.text-muted { color: $a11y-muted !important; }
+
+.btn-success,
+.btn-success:disabled {
+    background-color: $a11y-success;
+    border-color: $a11y-success;
+    color: #fff;
+}
+.btn-success:hover,
+.btn-success:focus,
+.btn-success:active { background-color: darken($a11y-success, 6%); border-color: darken($a11y-success, 6%); color: #fff; }
+.btn-outline-success { color: $a11y-success; border-color: $a11y-success; }
+.btn-outline-success:hover,
+.btn-outline-success:focus,
+.btn-outline-success:active,
+.btn-outline-success[aria-pressed="true"] { background-color: $a11y-success; border-color: $a11y-success; color: #fff; }
+
+.btn-warning,
+.btn-warning:disabled {
+    background-color: $a11y-warning !important;
+    border-color: $a11y-warning !important;
+    color: #fff !important;
+}
+.btn-warning:hover,
+.btn-warning:focus,
+.btn-warning:active { background-color: darken($a11y-warning, 6%) !important; border-color: darken($a11y-warning, 6%) !important; color: #fff !important; }
+
+.alert.alert-success {
+    background-color: $a11y-success !important;
+    border-color: $a11y-success !important;
+    color: #fff !important;
+}
+
+// Anchored headings must not hide under the sticky navbar when reached from the table of contents.
+.rich-render h2,
+.rich-render h3 { scroll-margin-top: 96px; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+// Visitors who ask their system for less motion get no decorative animation (floating hero circles, transitions).
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Motion: instant feedback on every click, gentle page changes. All of it is switched off by the
+// reduced-motion rule above for people who ask their system for less movement.
+// ---------------------------------------------------------------------------------------------
+
+// Top progress bar (see NavigationProgress)
+.nav-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0;
+    background: $primary;
+    box-shadow: 0 0 8px rgba($primary, 0.6);
+    z-index: 3000;
+    pointer-events: none;
+    opacity: 0;
+}
+.nav-progress-loading {
+    opacity: 1;
+    width: 85%;
+    transition: width 8s cubic-bezier(0.1, 0.6, 0.2, 1), opacity 0.1s;
+}
+.nav-progress-done {
+    opacity: 0;
+    width: 100%;
+    transition: width 0.2s ease-out, opacity 0.3s ease 0.15s;
+}
+html.is-navigating,
+html.is-navigating a { cursor: progress; }
+
+// Pressable things react instantly
+.btn,
+.me-nav-link,
+.badge.rounded-pill { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease; }
+.btn:not(:disabled):not(.disabled):active,
+.me-nav-link:active { transform: scale(0.97); }
+.btn:disabled,
+.btn.disabled { opacity: 0.6; cursor: not-allowed; }
+
+// Clickable cards lift slightly
+a.card,
+.card-hover { transition: box-shadow 0.2s ease, transform 0.2s ease; }
+a.card:hover,
+.card-hover:hover { transform: translateY(-2px); box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.1) !important; }
+
+// Skeleton placeholders shown while a workspace page loads
+@keyframes skeleton-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.skeleton {
+    display: block;
+    border-radius: 0.4rem;
+    background: linear-gradient(90deg, #e9ecef 25%, #f6f7f9 50%, #e9ecef 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s linear infinite;
+}

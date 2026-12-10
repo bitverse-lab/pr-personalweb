@@ -1,0 +1,7 @@
+//
+// me.scss — the workspace (/me) stylesheet, loaded only by src/app/me/layout.tsx.
+// The public site's template (src/styles/legacy) is never loaded here.
+//
+@import "tokens";
+@import "base";
+@import "shell";

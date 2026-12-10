@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ThemeToggle from "@/components/shared/ThemeToggle";
 import { OPEN_SEARCH_EVENT } from "@/components/me/CommandPalette";
 import type { IconType } from "react-icons";
 import NumberFlow from "@number-flow/react";
@@ -104,6 +105,8 @@ function pageTitle(pathname: string): string {
   const match = ALL_ITEMS.filter((i) => isActive(pathname, i.href)).sort((a, b) => b.href.length - a.href.length)[0];
   return match?.label ?? "Personal OS";
 }
+
+const THEME_LABELS = { label: "Tema gelap", toLight: "Ganti ke tema terang", toDark: "Ganti ke tema gelap" };
 
 function SearchButton({ onOpen }: { onOpen?: () => void }) {
   return (
@@ -207,7 +210,10 @@ export default function MeSidebar({ user, signOutAction, unreadMessages = 0 }: M
   return (
     <>
       <aside className="me-sidebar d-none d-lg-flex flex-column">
-        <div className="me-sidebar-brand">Personal OS</div>
+        <div className="me-sidebar-brand d-flex align-items-center">
+          <span className="flex-grow-1">Personal OS</span>
+          <ThemeToggle className="me-icon-btn me-icon-btn--sm" labels={THEME_LABELS} />
+        </div>
         <SearchButton />
         <nav aria-label="Navigasi utama" className="flex-grow-1 overflow-auto">
           <NavLinks pathname={pathname} unread={unreadMessages} />
@@ -217,6 +223,7 @@ export default function MeSidebar({ user, signOutAction, unreadMessages = 0 }: M
 
       <header className={`me-topbar d-lg-none${showTitle ? " is-scrolled" : ""}`}>
         <div className={`me-topbar-title${showTitle ? "" : " is-hidden"}`}>{pageTitle(pathname)}</div>
+        <ThemeToggle className="me-icon-btn" labels={THEME_LABELS} />
         <button type="button" className="me-icon-btn" aria-label="Cari dan perintah" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}>
           <FiSearch aria-hidden />
         </button>

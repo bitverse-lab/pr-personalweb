@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { FiMoon, FiSun } from "react-icons/fi";
 import { applyTheme, THEME_KEY, type Theme } from "@/lib/theme";
 
-export default function ThemeToggle({ className = "" }: { className?: string }) {
+const EN = { label: "Dark theme", toLight: "Switch to light theme", toDark: "Switch to dark theme" };
+
+/** `className` replaces the button's classes (the workspace styles its own); `labels` translates it. */
+export default function ThemeToggle({ className = "btn btn-sm btn-icon btn-pills theme-toggle", labels = EN }: { className?: string; labels?: typeof EN }) {
   // Unknown until mount: the server cannot see the visitor's setting.
   const [theme, setTheme] = useState<Theme | null>(null);
   useEffect(() => {
@@ -27,7 +30,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
 
   const dark = theme === "dark";
   return (
-    <button type="button" className={`btn btn-sm btn-icon btn-pills theme-toggle ${className}`} onClick={toggle} aria-pressed={dark} aria-label="Dark theme" title={dark ? "Switch to light theme" : "Switch to dark theme"}>
+    <button type="button" className={className} onClick={toggle} aria-pressed={dark} aria-label={labels.label} title={dark ? labels.toLight : labels.toDark}>
       {dark ? <FiSun aria-hidden /> : <FiMoon aria-hidden />}
     </button>
   );

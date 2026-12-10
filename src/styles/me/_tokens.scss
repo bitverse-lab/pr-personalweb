@@ -1,0 +1,88 @@
+//
+// _tokens.scss — the workspace's visual identity, taken from the WorldNIC admin template
+// (Inter, a clear blue, flat bordered cards, a navy dark mode). Static palette values live in SCSS;
+// everything that changes between light and dark is a CSS custom property, switched by
+// <html data-theme> (src/lib/theme.ts).
+//
+// Contrast (WCAG AA): primary #0068e6 on white 5.1:1 (WorldNIC's #0074FF is 4.25:1, too low for
+// text); dark accent #6aa8ff on card 6.6:1; muted text ≥ 5:1 in both themes.
+//
+
+// ---- Static palette (Sass needs real colours for rgba()/lighten()) ----
+$white: #fff;
+$black: #10151f;
+$primary: #0068e6;
+$secondary: #5a6478;
+$success: #01bd9b;
+$info: #00afef;
+$warning: #f09744;
+$danger: #d0412e;
+$yellow: #f5b400;
+$purple: #7a4fe0;
+$green: #6fb341;
+
+$soft-ink: #1c2430;
+
+// ---- Theme tokens ----
+@mixin me-light {
+    --me-font: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --me-bg: #f9f9fb;
+    --me-bg-rgb: 249, 249, 251;
+    --me-card: #fff;
+    --me-card-rgb: 255, 255, 255;
+    --me-raised: #f3f5f9;
+    --me-line: #dee1ed;
+    --me-ink: #{$soft-ink};
+    --me-ink-rgb: 28, 36, 48;
+    --me-shadow-rgb: 28, 36, 48;
+    --me-heading: #10131e;
+    --me-muted: #5f6b76;
+    --me-primary: #{$primary};
+    --me-primary-rgb: 0, 104, 230;
+    --me-primary-fill: #{$primary};
+    --me-primary-hover: #0057c2;
+    --me-primary-strong: #00428f;
+    --me-success-text: #0d7565;
+    --me-warning-text: #b23c0e;
+    --me-info-text: #0c6b7a;
+    --me-danger-text: #b02020;
+    --me-shadow: 0 1px 2px rgba(28, 36, 48, 0.04);
+    --me-shadow-lg: 0 12px 32px -12px rgba(28, 36, 48, 0.22);
+    --me-skeleton-a: #eceef3;
+    --me-skeleton-b: #f6f7fa;
+
+    // Read by React inline styles (progress fills, drop targets, calendar dots).
+    --app-primary: var(--me-primary);
+    --app-primary-soft: rgba(var(--me-primary-rgb), 0.1);
+    --app-surface: var(--me-raised);
+    --app-border: var(--me-line);
+    --app-on-primary-soft: var(--me-primary-strong);
+    --app-holiday: #{$success};
+}
+
+@mixin me-dark {
+    --me-bg: #151c2c;
+    --me-bg-rgb: 21, 28, 44;
+    --me-card: #182237;
+    --me-card-rgb: 24, 34, 55;
+    --me-raised: #1e2a4a;
+    --me-line: rgba(255, 255, 255, 0.1);
+    --me-ink: #e6e9f0;
+    --me-ink-rgb: 230, 233, 240;
+    --me-shadow-rgb: 0, 0, 0;
+    --me-heading: #fff;
+    --me-muted: #9aa3b5;
+    --me-primary: #6aa8ff;
+    --me-primary-rgb: 106, 168, 255;
+    --me-primary-fill: #{$primary};
+    --me-primary-hover: #1a7af0;
+    --me-primary-strong: #a9cbff;
+    --me-success-text: #3fd1b4;
+    --me-warning-text: #ff9a6b;
+    --me-info-text: #4fc3e0;
+    --me-danger-text: #ff7a7a;
+    --me-shadow: none;
+    --me-shadow-lg: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+    --me-skeleton-a: #1e2a4a;
+    --me-skeleton-b: #243256;
+}
