@@ -36,7 +36,8 @@ function Elapsed({ startedAt, endedAt }: { startedAt: string; endedAt: string | 
     return () => clearInterval(id);
   }, [endedAt]);
   const end = endedAt ? new Date(endedAt).getTime() : now;
-  return <span style={{ fontVariantNumeric: "tabular-nums" }}>{fmtDuration(Math.max(0, Math.floor((end - start) / 1000)))}</span>;
+  // The server and the browser read the clock seconds apart; the interval corrects it on the next tick.
+  return <span suppressHydrationWarning style={{ fontVariantNumeric: "tabular-nums" }}>{fmtDuration(Math.max(0, Math.floor((end - start) / 1000)))}</span>;
 }
 
 export default function WorkoutLogger({ data, allExercises }: { data: LoggerData; allExercises: ExerciseDto[] }) {
