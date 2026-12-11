@@ -166,7 +166,11 @@
         h2 { font-size: 1.05rem; font-weight: 600; }
     }
     .me-dialog-body { padding: 20px; }
+    // Sticky like the head: on a phone the actions stay on screen while a long form scrolls.
     .me-dialog-foot {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
         margin: 0 !important;
         padding: 14px 20px;
         border-top: 1px solid var(--me-line);
@@ -450,4 +454,36 @@
         background: currentColor !important;
         &.is-on { box-shadow: 0 0 0 2px var(--me-card), 0 0 0 4px currentColor; }
     }
+}
+.me-shell {
+    .money-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 4px 12px;
+        border: 1px solid var(--app-border);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--me-ink);
+        font-size: 13px;
+        &.is-on { border-color: var(--app-primary); background: var(--app-primary-soft); color: var(--app-primary); }
+    }
+    .money-txn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 10px 0;
+        border: 0;
+        border-top: 1px solid var(--app-border);
+        background: transparent;
+        color: var(--me-ink);
+        text-align: left;
+    }
+    li:first-child > .money-txn { border-top: 0; }
+    .money-txn-text { display: flex; flex-direction: column; min-width: 0; }
+    .money-txn-title { font-weight: 500; overflow-wrap: anywhere; }
+    .money-txn-sub { font-size: 12px; color: var(--me-muted); overflow-wrap: anywhere; }
+    .money-filter > summary { cursor: pointer; color: var(--me-muted); }
 }
