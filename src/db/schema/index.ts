@@ -4,6 +4,7 @@ export * from "./profiles";
 export * from "./productivity";
 export * from "./career";
 export * from "./health";
+export * from "./finance";
 export * from "./content";
 export * from "./projects";
 export * from "./contact";

@@ -36,6 +36,14 @@ export async function sweepE2ERows(): Promise<Record<string, number>> {
     counts.company = (await sql`delete from "company" where user_id = ${id} and name like 'E2E · %'`).count;
     counts.task = (await sql`delete from "task" where user_id = ${id} and title like 'E2E · %'`).count;
     counts.calendarEvent = (await sql`delete from "calendar_event" where user_id = ${id} and title like 'E2E · %'`).count;
+    // Ledger rows are restrict-linked to pockets: delete them (and the other side of any move) before the accounts.
+    counts.financeTxn = (
+      await sql`delete from "finance_txn" where user_id = ${id} and (
+        pocket_id in (select p.id from "finance_pocket" p join "finance_account" a on a.id = p.account_id where a.user_id = ${id} and a.name like 'E2E · %')
+        or transfer_id in (select t.transfer_id from "finance_txn" t join "finance_pocket" p on p.id = t.pocket_id join "finance_account" a on a.id = p.account_id
+                           where a.user_id = ${id} and a.name like 'E2E · %' and t.transfer_id is not null))`
+    ).count;
+    counts.financeAccount = (await sql`delete from "finance_account" where user_id = ${id} and name like 'E2E · %'`).count;
     return counts;
   } finally {
     await sql.end();
