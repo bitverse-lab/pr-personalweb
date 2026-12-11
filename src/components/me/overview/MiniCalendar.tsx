@@ -44,7 +44,7 @@ export default function MiniCalendar({ markers = [], today }: { markers?: MiniCa
   const monthLabel = new Date(`${today.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
 
   return (
-    <OverviewCard title={monthLabel} icon={FiCalendar} href="/me/calendar" linkLabel="Buka kalender">
+    <OverviewCard tone="red" title={monthLabel} icon={FiCalendar} href="/me/calendar" linkLabel="Buka kalender">
       <div className="d-grid" style={{ gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
         {WEEKDAY_LABELS.map((label, index) => (
           <div key={index} className="text-center text-muted small">

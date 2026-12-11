@@ -20,7 +20,8 @@ export function PipelineCardBody({ application, nextInterview, now }: { applicat
         </span>
         <div className="min-w-0">
           <div className="pl-company">{application.companyName}</div>
-          <button type="button" className="pl-role" onPointerDown={(e) => e.stopPropagation()}
+          <button type="button" className="pl-role" onMouseDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
             onClick={() => open(application.id)}
           >

@@ -1,0 +1,417 @@
+//
+// _components.scss — WorldNIC's component patterns, rebuilt on the workspace tokens: breadcrumb
+// page titles, bordered card headers, dashboard stat cards, light badges, plain-case table heads
+// and square row-action buttons. Loaded after _shell.scss so these win.
+//
+
+.me-shell {
+    // ---- Page title: breadcrumb trail above the heading ----
+    .me-crumbs {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 6px;
+        padding: 0;
+        list-style: none;
+        font-size: 13px;
+        color: var(--me-muted);
+
+        li { display: inline-flex; align-items: center; gap: 6px; }
+        li + li::before { content: "/"; color: var(--me-muted); opacity: 0.6; }
+        a { color: var(--me-muted); text-decoration: none; }
+        a:hover { color: var(--me-primary); }
+        [aria-current="page"] { color: var(--me-primary); font-weight: 500; }
+    }
+
+    // ---- Cards: a bordered header strip, as in WorldNIC ----
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 20px;
+        background: transparent;
+        border-bottom: 1px solid var(--me-line);
+    }
+    .card-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--me-heading);
+    }
+    .card-header + .card-body { padding-top: 16px; }
+
+    // ---- Dashboard stat cards (StatCard) ----
+    .me-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        @media (max-width: 1199.98px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (max-width: 575.98px) { gap: 12px; }
+    }
+    .me-stat .card-body { padding: 18px 20px; }
+    .me-stat-head { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+    .me-stat-label { font-size: 13.5px; font-weight: 600; color: var(--me-heading); }
+    .me-stat-value {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        margin-top: 10px;
+        font-size: 2rem;
+        font-weight: 500;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        color: var(--me-heading);
+        font-variant-numeric: tabular-nums;
+    }
+    .me-stat-hint { margin-top: 4px; font-size: 12.5px; color: var(--me-muted); }
+    @media (max-width: 575.98px) {
+        .me-stat .card-body { padding: 14px; }
+        .me-stat-value { font-size: 1.5rem; }
+        .me-stat-head .badge { display: none; }
+    }
+
+    // ---- Badges: WorldNIC's small rounded-rectangle "light" pills ----
+    .badge {
+        border-radius: 6px;
+        padding: 0.32rem 0.6rem;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+    }
+    .badge.rounded-pill { border-radius: 999px; }
+
+    // ---- Tables: sentence-case heads in the heading colour, roomy rows ----
+    .table {
+        > thead th {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: none;
+            letter-spacing: 0;
+            color: var(--me-heading);
+            border-bottom-width: 1px;
+            padding-top: 12px;
+            padding-bottom: 12px;
+            white-space: nowrap;
+        }
+        > tbody td { padding-top: 12px; padding-bottom: 12px; vertical-align: middle; }
+    }
+
+    // ---- Row actions: small square tinted buttons (edit blue, delete red) ----
+    .btn-outline-primary.border-0,
+    .btn-outline-danger.border-0 {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 32px;
+        padding: 0 8px;
+        border-radius: 8px;
+    }
+    .btn-outline-primary.border-0 { background: rgba(var(--me-primary-rgb), 0.1); color: var(--me-primary); }
+    .btn-outline-danger.border-0 { background: rgba(208, 65, 46, 0.1); color: var(--me-danger-text); }
+    .btn-outline-primary.border-0:hover,
+    .btn-outline-primary.border-0:focus-visible { background: var(--me-primary-fill); color: #fff; }
+    .btn-outline-danger.border-0:hover,
+    .btn-outline-danger.border-0:focus-visible { background: #d0412e; color: #fff; }
+}
+
+.me-shell {
+    // ---- Tabs: WorldNIC's underlined tab strip ----
+    .me-tabs {
+        gap: 4px;
+        border-bottom: 1px solid var(--me-line);
+        scrollbar-width: none;
+        .nav-link {
+            position: relative;
+            padding: 10px 14px;
+            border: 0;
+            border-radius: 0;
+            background: none;
+            color: var(--me-muted);
+            font-weight: 500;
+            &:hover { color: var(--me-heading); }
+            &.active { color: var(--me-primary); }
+            &.active::after {
+                content: "";
+                position: absolute;
+                left: 10px;
+                right: 10px;
+                bottom: -1px;
+                height: 2px;
+                border-radius: 2px 2px 0 0;
+                background: var(--me-primary);
+            }
+        }
+    }
+
+    .card-header > .card-title { margin-right: auto; }
+}
+
+.me-shell {
+    // ---- Dialogs: WorldNIC modal — header and footer strips around the body ----
+    .me-dialog-panel:has(> .me-dialog-head) {
+        padding: 0;
+        border: 1px solid var(--me-line);
+        border-radius: 14px;
+    }
+    .me-dialog-head {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        margin: 0 !important;
+        padding: 16px 20px;
+        background: var(--me-card);
+        border-bottom: 1px solid var(--me-line);
+        h2 { font-size: 1.05rem; font-weight: 600; }
+    }
+    .me-dialog-body { padding: 20px; }
+    .me-dialog-foot {
+        margin: 0 !important;
+        padding: 14px 20px;
+        border-top: 1px solid var(--me-line);
+        background: var(--me-raised);
+    }
+
+    // ---- Forms: WorldNIC field sizing ----
+    .form-label { font-size: 13px; font-weight: 500; color: var(--me-heading); margin-bottom: 6px; }
+    .form-control:not(.form-control-sm):not(textarea),
+    .form-select:not(.form-select-sm) { min-height: 42px; }
+    .form-control, .form-select { border-radius: 10px; font-size: 14px; }
+    .form-text { color: var(--me-muted); }
+}
+
+.me-shell {
+    // ---- Top bar: WorldNIC's header (search, theme switch, icons, user chip) ----
+    .me-header {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        align-items: center;
+        gap: 12px;
+        height: 70px;
+        padding: 0 24px;
+        background: var(--me-card);
+        border-bottom: 1px solid var(--me-line);
+    }
+    .me-header-search {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 300px;
+        height: 42px;
+        padding: 0 12px 0 14px;
+        border: 1px solid var(--me-line);
+        border-radius: 10px;
+        background: var(--me-card);
+        color: var(--me-muted);
+        font-size: 14px;
+        text-align: left;
+        &:hover { border-color: rgba(var(--me-primary-rgb), 0.4); }
+        kbd {
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: var(--me-raised);
+            color: var(--me-muted);
+            font-size: 11px;
+        }
+    }
+    .me-theme-seg {
+        display: inline-flex;
+        padding: 4px;
+        border: 1px solid var(--me-line);
+        border-radius: 10px;
+        background: var(--me-card);
+        button {
+            min-width: 76px;
+            height: 32px;
+            border: 0;
+            border-radius: 7px;
+            background: none;
+            color: var(--me-ink);
+            font-size: 14px;
+        }
+        button.active { background: rgba(var(--me-primary-rgb), 0.12); color: var(--me-primary); font-weight: 500; }
+    }
+    .me-header-icon {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--me-line);
+        border-radius: 10px;
+        color: var(--me-heading);
+        font-size: 18px;
+        &:hover { color: var(--me-primary); border-color: rgba(var(--me-primary-rgb), 0.4); }
+    }
+    .me-header-count {
+        position: absolute;
+        top: -7px;
+        right: -7px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        border-radius: 9px;
+        background: var(--me-primary);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 600;
+        line-height: 18px;
+        text-align: center;
+    }
+    // The dark pill, in both themes, as in the template.
+    .me-user-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+        padding: 0 12px 0 6px;
+        border: 0;
+        border-radius: 10px;
+        background: $black;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        .me-avatar { border-radius: 8px; }
+        .me-user-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    }
+    .me-user-menu {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 8px);
+        width: 240px;
+        padding: 6px;
+        border: 1px solid var(--me-line);
+        border-radius: 12px;
+        background: var(--me-card);
+        box-shadow: var(--me-shadow-lg);
+        z-index: 1030;
+    }
+    .me-user-menu-head { padding: 8px 10px 10px; border-bottom: 1px solid var(--me-line); margin-bottom: 4px; }
+    .me-user-menu-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: var(--me-ink);
+        font-size: 14px;
+        text-align: left;
+        &:hover { background: var(--me-raised); }
+    }
+}
+
+.me-shell {
+    // Out-rank `.me-shell a:not(.btn)`: these links are controls, not inline text links.
+    .me-header a.me-header-icon { color: var(--me-heading); text-decoration: none; }
+    .me-header a.me-header-icon:hover { color: var(--me-primary); }
+    .me-user-menu a.me-user-menu-item { color: var(--me-ink); text-decoration: none; }
+    .card-header a:not(.btn) { text-decoration: none; font-weight: 500; }
+    .card-header a:not(.btn):hover { text-decoration: underline; }
+}
+
+.me-shell {
+    // ---- Avatar and the signed-in owner at the top of the sidebar ----
+    .me-avatar { flex: 0 0 auto; border-radius: 50%; object-fit: cover; }
+    .me-avatar--initial {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--me-primary);
+        color: #fff;
+        font-weight: 600;
+    }
+    .me-sidebar a.me-sidebar-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: -4px 0 20px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        color: #fff;
+        text-decoration: none;
+        &:hover { background: rgba(255, 255, 255, 0.1); }
+        .me-avatar { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18); }
+    }
+    .me-sidebar-user-text { min-width: 0; }
+    // Two lines before clipping: a full name rarely fits on one.
+    .me-sidebar-user-name {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 1.3;
+    }
+    .me-sidebar-user-sub { display: block; color: rgba(255, 255, 255, 0.55); font-size: 12px; }
+}
+
+// ---- Phones: nothing that has to be swiped sideways, nothing clipped ----
+@media (max-width: 991.98px) {
+    .me-shell {
+        // Task lists: the pills wrap onto a second line instead of scrolling.
+        .task-side { flex-wrap: wrap; overflow: visible; }
+        .task-side .task-nav { flex-wrap: wrap; }
+    }
+}
+@media (max-width: 575.98px) {
+    .me-shell {
+        // Tabs become a 3-across grid of segments (Health has six).
+        .me-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 4px;
+            padding: 4px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--me-raised);
+            .nav-link {
+                padding: 7px 4px;
+                border-radius: 9px;
+                text-align: center;
+                font-size: 13px;
+                &.active { background: var(--me-card); box-shadow: 0 1px 2px rgba(var(--me-shadow-rgb), 0.12); }
+                &.active::after { display: none; }
+            }
+        }
+
+        // Task and career list heads: title and view switch on one row, search full width below.
+        .task-head .task-search { order: 3; flex: 1 0 100%; max-width: none !important; }
+
+        // Quick add: the field gets the room; the leading + repeats the button.
+        .task-capture-icon { display: none; }
+        .task-capture-row .form-control { padding-left: 12px; }
+        .task-capture-row .btn { padding-inline: 14px; }
+        // The in-list add has Batal too: the field takes a full row, the buttons share the next.
+        .task-capture--inline .task-capture-row { flex-wrap: wrap; }
+        .task-capture--inline .task-capture-row .form-control { flex: 1 0 100%; }
+        .task-capture--inline .task-capture-row .btn { flex: 1 1 0; }
+
+        // Dialogs: half-width fields side by side, so a form needs less scrolling.
+        .me-dialog-body .row { --bs-gutter-x: 10px; }
+        .me-dialog-body .row > .col-md-6 { flex: 0 0 auto; width: 50%; }
+        .me-dialog-body .mb-3 { margin-bottom: 12px !important; }
+        .me-dialog-body .btn-group.w-100 > .btn { flex: 1 1 0; padding-inline: 4px; font-size: 13px; white-space: nowrap; }
+
+        // Calendar: the date range gets its own row instead of being cut to "11 D…".
+        .cal-head { flex-wrap: wrap; row-gap: 2px; }
+        .cal-head .cal-title { order: -1; flex: 1 0 100%; margin: 0 0 2px 4px; }
+        .cal-today { white-space: nowrap; padding-inline: 12px; }
+
+        // List titles wrap rather than end in "…"; the secondary lines stay one line each.
+        li strong.text-truncate { white-space: normal; }
+
+        // Career pipeline: stages stack vertically; empty ones shrink to their heading.
+        .pl-board { flex-direction: column; overflow: visible !important; }
+        .pl-col { flex: none; min-height: 0; }
+        .pl-col-empty { margin: 6px; }
+        .pipeline-wrap::after { display: none; }
+    }
+}

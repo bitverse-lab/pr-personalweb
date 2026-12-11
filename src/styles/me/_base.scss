@@ -1,0 +1,233 @@
+//
+// _base.scss — Bootstrap, re-skinned for the workspace. Bootstrap's compiled CSS (root layout) is
+// the structure; these rules point its CSS variables at the workspace tokens and add the few helper
+// classes the workspace used to borrow from the public template.
+//
+
+.me-shell {
+    @include me-light;
+    min-height: 100vh;
+    background: var(--me-bg);
+    color: var(--me-ink);
+    font-family: var(--me-font);
+    font-size: 0.875rem;
+    -webkit-font-smoothing: antialiased;
+
+    --bs-body-font-family: var(--me-font);
+    --bs-body-color: var(--me-ink);
+    --bs-body-bg: var(--me-card);
+    --bs-emphasis-color: var(--me-heading);
+    --bs-secondary-color: var(--me-muted);
+    --bs-secondary-bg: var(--me-raised);
+    --bs-tertiary-bg: var(--me-raised);
+    --bs-heading-color: var(--me-heading);
+    --bs-border-color: var(--me-line);
+    --bs-border-color-translucent: var(--me-line);
+    --bs-border-radius: 0.625rem;
+    --bs-border-radius-sm: 0.5rem;
+    --bs-border-radius-lg: 0.875rem;
+    --bs-primary: var(--me-primary);
+    --bs-primary-rgb: var(--me-primary-rgb);
+    --bs-link-color: var(--me-primary);
+    --bs-link-color-rgb: var(--me-primary-rgb);
+    --bs-link-hover-color: var(--me-primary-strong);
+    --bs-link-hover-color-rgb: var(--me-primary-rgb);
+    --bs-focus-ring-color: rgba(var(--me-primary-rgb), 0.25);
+}
+
+:root[data-theme="dark"] .me-shell {
+    @include me-dark;
+    color-scheme: dark;
+}
+
+// Overscroll and the area behind fixed bars match the workspace, not Bootstrap's white body.
+body:has(.me-shell) { background: var(--me-bg, #f9f9fb); }
+:root[data-theme="dark"] body:has(.me-shell) { background: #151c2c; }
+
+.me-shell {
+    h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+        font-family: var(--me-font);
+        font-weight: 600;
+        color: var(--me-heading);
+        letter-spacing: -0.01em;
+    }
+    a:not(.btn) { color: var(--me-primary); }
+    a:not(.btn):hover { color: var(--me-primary-strong); }
+    kbd { font-family: inherit; }
+    hr { border-color: var(--me-line); opacity: 1; }
+
+    // ---- Primary colour on Bootstrap components ----
+    .btn-primary {
+        --bs-btn-bg: var(--me-primary-fill);
+        --bs-btn-border-color: var(--me-primary-fill);
+        --bs-btn-hover-bg: var(--me-primary-hover);
+        --bs-btn-hover-border-color: var(--me-primary-hover);
+        --bs-btn-active-bg: var(--me-primary-hover);
+        --bs-btn-active-border-color: var(--me-primary-hover);
+        --bs-btn-disabled-bg: var(--me-primary-fill);
+        --bs-btn-disabled-border-color: var(--me-primary-fill);
+        --bs-btn-color: #fff;
+        --bs-btn-hover-color: #fff;
+        --bs-btn-active-color: #fff;
+        --bs-btn-disabled-color: #fff;
+    }
+    .btn-outline-primary {
+        --bs-btn-color: var(--me-primary);
+        --bs-btn-border-color: var(--me-primary);
+        --bs-btn-hover-bg: var(--me-primary-fill);
+        --bs-btn-hover-border-color: var(--me-primary-fill);
+        --bs-btn-active-bg: var(--me-primary-fill);
+        --bs-btn-active-border-color: var(--me-primary-fill);
+        --bs-btn-disabled-color: var(--me-primary);
+        --bs-btn-disabled-border-color: var(--me-primary);
+    }
+    .btn-outline-secondary {
+        --bs-btn-color: var(--me-ink);
+        --bs-btn-border-color: var(--me-line);
+        --bs-btn-hover-bg: var(--me-raised);
+        --bs-btn-hover-color: var(--me-heading);
+        --bs-btn-hover-border-color: var(--me-line);
+        --bs-btn-active-bg: var(--me-raised);
+        --bs-btn-active-color: var(--me-heading);
+        --bs-btn-active-border-color: var(--me-line);
+    }
+    .btn-light {
+        --bs-btn-bg: var(--me-raised);
+        --bs-btn-border-color: var(--me-line);
+        --bs-btn-color: var(--me-ink);
+        --bs-btn-hover-bg: var(--me-line);
+        --bs-btn-hover-border-color: var(--me-line);
+        --bs-btn-hover-color: var(--me-heading);
+    }
+    .btn-link { --bs-btn-color: var(--me-primary); --bs-btn-hover-color: var(--me-primary-strong); }
+    .btn-close { filter: var(--me-close-filter, none); }
+
+    .text-primary { color: var(--me-primary) !important; }
+    .link-primary { color: var(--me-primary) !important; }
+    .bg-primary, .text-bg-primary, .badge.bg-primary { background-color: var(--me-primary-fill) !important; color: #fff; }
+    .border-primary { border-color: var(--me-primary) !important; }
+    .text-dark, .text-body-emphasis { color: var(--me-heading) !important; }
+    .text-body { color: var(--me-ink) !important; }
+    .bg-white, .bg-body { background-color: var(--me-card) !important; }
+    .bg-light, .bg-body-tertiary, .bg-body-secondary { background-color: var(--me-raised) !important; }
+    .border, .border-top, .border-bottom, .border-start, .border-end { border-color: var(--me-line) !important; }
+
+    .form-control, .form-select {
+        background-color: var(--me-card);
+        border-color: var(--me-line);
+        color: var(--me-ink);
+        &::placeholder { color: var(--me-muted); opacity: 1; }
+        &:focus { border-color: var(--me-primary); box-shadow: 0 0 0 3px rgba(var(--me-primary-rgb), 0.15); background-color: var(--me-card); color: var(--me-ink); }
+        &:disabled { background-color: var(--me-raised); }
+    }
+    .input-group-text { background: var(--me-raised); border-color: var(--me-line); color: var(--me-muted); }
+    .form-check-input {
+        background-color: var(--me-card);
+        border-color: rgba(var(--me-ink-rgb), 0.3);
+        &:checked { background-color: var(--me-primary-fill); border-color: var(--me-primary-fill); }
+        &:focus { box-shadow: 0 0 0 3px rgba(var(--me-primary-rgb), 0.2); border-color: var(--me-primary); }
+    }
+    .nav-pills { --bs-nav-pills-link-active-bg: var(--me-primary-fill); }
+    .nav-link { color: var(--me-ink); }
+    .nav-link:hover { color: var(--me-primary); }
+    .pagination {
+        --bs-pagination-color: var(--me-primary);
+        --bs-pagination-bg: var(--me-card);
+        --bs-pagination-border-color: var(--me-line);
+        --bs-pagination-hover-bg: var(--me-raised);
+        --bs-pagination-hover-color: var(--me-primary-strong);
+        --bs-pagination-hover-border-color: var(--me-line);
+        --bs-pagination-active-bg: var(--me-primary-fill);
+        --bs-pagination-active-border-color: var(--me-primary-fill);
+        --bs-pagination-disabled-bg: var(--me-card);
+        --bs-pagination-disabled-border-color: var(--me-line);
+        --bs-pagination-disabled-color: var(--me-muted);
+    }
+    .progress { --bs-progress-bg: var(--me-raised); --bs-progress-bar-bg: var(--me-primary-fill); }
+    .dropdown-menu {
+        --bs-dropdown-bg: var(--me-card);
+        --bs-dropdown-border-color: var(--me-line);
+        --bs-dropdown-link-color: var(--me-ink);
+        --bs-dropdown-link-hover-bg: var(--me-raised);
+        --bs-dropdown-link-hover-color: var(--me-heading);
+        --bs-dropdown-link-active-bg: var(--me-primary-fill);
+    }
+    .list-group {
+        --bs-list-group-bg: var(--me-card);
+        --bs-list-group-color: var(--me-ink);
+        --bs-list-group-border-color: var(--me-line);
+        --bs-list-group-action-hover-bg: var(--me-raised);
+        --bs-list-group-active-bg: var(--me-primary-fill);
+        --bs-list-group-active-border-color: var(--me-primary-fill);
+    }
+    .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: var(--me-ink);
+        --bs-table-border-color: var(--me-line);
+        --bs-table-hover-bg: rgba(var(--me-ink-rgb), 0.03);
+        --bs-table-striped-bg: rgba(var(--me-ink-rgb), 0.025);
+        th { color: var(--me-muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    }
+    .card {
+        --bs-card-bg: var(--me-card);
+        --bs-card-border-color: var(--me-line);
+        --bs-card-cap-bg: transparent;
+        --bs-card-color: var(--me-ink);
+    }
+    .modal-content { background: var(--me-card); color: var(--me-ink); }
+    .alert-primary { --bs-alert-bg: rgba(var(--me-primary-rgb), 0.08); --bs-alert-border-color: rgba(var(--me-primary-rgb), 0.2); --bs-alert-color: var(--me-primary-strong); }
+    .alert-warning { --bs-alert-bg: rgba(#{red($warning)}, #{green($warning)}, #{blue($warning)}, 0.1); --bs-alert-border-color: rgba(#{red($warning)}, #{green($warning)}, #{blue($warning)}, 0.25); --bs-alert-color: var(--me-warning-text); }
+    .alert-danger { --bs-alert-bg: rgba(#{red($danger)}, #{green($danger)}, #{blue($danger)}, 0.1); --bs-alert-border-color: rgba(#{red($danger)}, #{green($danger)}, #{blue($danger)}, 0.25); --bs-alert-color: var(--me-danger-text); }
+    .alert-info { --bs-alert-bg: rgba(#{red($info)}, #{green($info)}, #{blue($info)}, 0.1); --bs-alert-border-color: rgba(#{red($info)}, #{green($info)}, #{blue($info)}, 0.25); --bs-alert-color: var(--me-info-text); }
+    .alert-secondary, .alert-light { --bs-alert-bg: var(--me-raised); --bs-alert-border-color: var(--me-line); --bs-alert-color: var(--me-ink); }
+
+    // ---- Helpers the workspace used to take from the public template ----
+    @each $name, $c in (primary: $primary, secondary: $secondary, success: $success, info: $info, warning: $warning, danger: $danger) {
+        .bg-soft-#{$name} { background-color: rgba($c, 0.1) !important; color: var(--me-#{$name}-text, #{$c}) !important; }
+    }
+    .bg-soft-primary { color: var(--me-primary) !important; }
+    .bg-soft-secondary { color: var(--me-ink) !important; }
+    .btn-soft-primary {
+        background-color: rgba(var(--me-primary-rgb), 0.1);
+        border: 1px solid transparent;
+        color: var(--me-primary);
+        &:hover, &:focus, &:active, &.active { background-color: var(--me-primary-fill); border-color: var(--me-primary-fill); color: #fff; }
+    }
+    .btn-pills { border-radius: 999px; }
+
+    .features.feature-clean .icons {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background-color: rgba(var(--me-primary-rgb), 0.1);
+        .icon { width: 22px; height: 22px; color: var(--me-primary); }
+    }
+
+    .widget-title { background: var(--me-raised) !important; }
+    .tagcloud a {
+        display: inline-block;
+        margin: 4px 6px 4px 0;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--me-raised);
+        color: var(--me-ink);
+        font-size: 12px;
+        text-decoration: none;
+    }
+    .article-title { max-width: 24ch; }
+}
+
+// The article/project preview inside the editor.
+.me-shell .reading-col { max-width: 68ch; font-size: 16px; line-height: 1.75; }
+
+// Charts (Recharts) take their gridline and tick colours from chart-theme.ts as SVG attributes;
+// CSS outranks presentation attributes, so the theme tokens win in both light and dark.
+.me-shell {
+    .recharts-cartesian-grid line { stroke: var(--me-line); }
+    .recharts-cartesian-axis-line, .recharts-cartesian-axis-tick-line { stroke: var(--me-line); }
+    .recharts-cartesian-axis-tick-value, .recharts-label { fill: var(--me-muted); }
+    .recharts-default-tooltip { background: var(--me-card) !important; border-color: var(--me-line) !important; color: var(--me-ink); }
+}

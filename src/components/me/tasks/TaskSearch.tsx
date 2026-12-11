@@ -40,7 +40,7 @@ export default function TaskSearch({
   }, [value]);
 
   return (
-    <div className="position-relative" style={{ maxWidth: 260 }}>
+    <div className="task-search position-relative" style={{ maxWidth: 260 }}>
       <FiSearch className="position-absolute text-muted" style={{ left: 10, top: 10 }} />
       <input
         id={id}

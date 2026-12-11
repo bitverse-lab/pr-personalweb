@@ -15,8 +15,10 @@ function Delta({ value }: { value: number | null }) {
 export default function AveragesTable({ title, rows, limit }: { title: string; rows: PeriodAverage[]; limit: number }) {
   return (
     <div className="card rounded shadow-sm h-100">
+      <div className="card-header">
+        <h6 className="card-title">{title}</h6>
+      </div>
       <div className="card-body">
-        <h6 className="mb-3">{title}</h6>
         {rows.length === 0 ? (
           <p className="text-muted small mb-0">Catat beratmu untuk melihat rata-rata.</p>
         ) : (

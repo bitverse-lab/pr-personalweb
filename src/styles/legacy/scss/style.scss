@@ -60,5 +60,5 @@
 @import "public";
 @import "dark";
 
-//Personal OS private workspace shell
-@import "me-shell";
+//Shared with the workspace (tokens, dialog, rich text, a11y, motion)
+@import "shared";

@@ -28,19 +28,19 @@ export default function ExerciseCard({
 
   return (
     <div className="card rounded shadow-sm mb-3">
-      <div className="card-body">
-        <div className="d-flex justify-content-between align-items-start mb-2">
-          <div>
-            <h6 className="mb-0">{exercise.name}</h6>
-            <span className="text-muted small">
-              {MUSCLE_LABEL[exercise.muscleGroup]} · {EQUIPMENT_LABEL[exercise.equipment]}
-              {!cardio && volume > 0 && ` · volume ${volume.toLocaleString("id-ID")} kg`}
-            </span>
-          </div>
-          <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Hapus ${exercise.name}`} onClick={onRemove}>
-            <FiTrash2 />
-          </button>
+      <div className="card-header flex-wrap">
+        <div>
+          <h6 className="card-title">{exercise.name}</h6>
+          <span className="text-muted small">
+            {MUSCLE_LABEL[exercise.muscleGroup]} · {EQUIPMENT_LABEL[exercise.equipment]}
+            {!cardio && volume > 0 && ` · volume ${volume.toLocaleString("id-ID")} kg`}
+          </span>
         </div>
+        <button type="button" className="btn btn-sm btn-outline-danger border-0" aria-label={`Hapus ${exercise.name}`} onClick={onRemove}>
+          <FiTrash2 />
+        </button>
+      </div>
+      <div className="card-body">
         <div className="table-responsive">
           <table className="table table-sm align-middle mb-2">
             <thead>

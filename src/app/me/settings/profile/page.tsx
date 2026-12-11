@@ -18,7 +18,7 @@ export default async function ProfileSettingsPage() {
   return (
     <div className="container-fluid py-4 px-4">
       <div className="d-flex flex-wrap align-items-start justify-content-between gap-2">
-        <MePageHeader title="Profil & CV" description="Yang dilihat pengunjung di situs publik, halaman CV, dan file CV yang mereka unduh." backHref="/me/settings" backLabel="Kembali ke Pengaturan" />
+        <MePageHeader title="Profil & CV" description="Yang dilihat pengunjung di situs publik, halaman CV, dan file CV yang mereka unduh." backHref="/me/settings" backLabel="Pengaturan" />
         <div className="d-flex gap-2">
           <Link href="/cv" target="_blank" className="btn btn-outline-primary btn-sm d-inline-flex align-items-center gap-1">
             <FiExternalLink /> Lihat halaman CV

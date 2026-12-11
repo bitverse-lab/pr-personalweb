@@ -24,6 +24,17 @@ import { toCalendarEventInput, toEventPreview } from "@/features/calendar/mapper
 import { expandSeries } from "@/features/calendar/recurrence";
 import { untilLabel } from "@/features/career/insights";
 import { getUserTimeZone } from "@/lib/timezone";
+import StatCard from "@/components/me/StatCard";
+import { CLOSED_STATUSES } from "@/features/career/status";
+import { FiAlertCircle, FiBook, FiBriefcase, FiCalendar, FiCheckSquare, FiHeart } from "react-icons/fi";
+
+// WorldNIC's dashboard greets by time of day; the hour is the owner's, not the server's.
+function greeting(hour: number) {
+  if (hour < 11) return "Selamat pagi";
+  if (hour < 15) return "Selamat siang";
+  if (hour < 19) return "Selamat sore";
+  return "Selamat malam";
+}
 
 export default async function MeOverviewPage() {
   const session = await auth();
@@ -99,7 +110,10 @@ export default async function MeOverviewPage() {
     .slice(0, 5);
   const monthDays = asRows(expandSeries(monthEvents.map(toCalendarEventInput), monthStart, monthEnd));
   // Event days in the owner's timezone; toISOString() put an early-morning event on the day before.
-  const localDay = new Intl.DateTimeFormat("en-CA", { timeZone: await getUserTimeZone(), year: "numeric", month: "2-digit", day: "2-digit" });
+  const timeZone = await getUserTimeZone();
+  const localDay = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(now));
+  const activeApplications = statusCounts.filter((row) => !CLOSED_STATUSES.includes(row.status)).reduce((sum, row) => sum + row.count, 0);
   const markers = [
     ...monthDays.map((event) => ({ date: localDay.format(event.startAt) })),
     ...tasks.filter((task) => task.dueDate).map((task) => ({ date: task.dueDate! })),
@@ -108,9 +122,51 @@ export default async function MeOverviewPage() {
   return (
     <OverviewDndProvider>
       <div className="container-fluid py-4 px-4">
-        <div className="mb-4">
-          <h1 className="h4 mb-1">Selamat datang kembali, {firstName}</h1>
-          <p className="text-muted mb-0">Ini yang terjadi hari ini.</p>
+        <div className="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+          <div className="me-page-header mb-0">
+            <h1 className="h4 mb-1">
+              {greeting(hour)}, {firstName}
+            </h1>
+            <p className="me-page-desc text-muted mb-0">Ini yang terjadi hari ini.</p>
+          </div>
+          <div className="d-flex gap-2">
+            <Link href="/me/calendar" className="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+              <FiCalendar aria-hidden /> Kalender
+            </Link>
+            <Link href="/me/tasks" className="btn btn-primary d-inline-flex align-items-center gap-2">
+              <FiCheckSquare aria-hidden /> Kelola tugas
+            </Link>
+          </div>
+        </div>
+
+        <div className="me-stat-grid mb-4">
+          <StatCard
+            href="/me/tasks"
+            icon={FiAlertCircle}
+            tone={overdue > 0 ? "red" : "green"}
+            label="Tugas terlambat"
+            value={overdue}
+            badge={overdue > 0 ? { text: "perlu dicek", tone: "danger" } : { text: "aman", tone: "success" }}
+            hint={overdue > 0 ? "lewat tenggat dan belum selesai" : "semua tugas sesuai jadwal"}
+          />
+          <StatCard href="/me/career" icon={FiBriefcase} tone="yellow" label="Lamaran aktif" value={activeApplications} hint="belum ditolak atau mundur" />
+          <StatCard
+            href="/me/health/workouts"
+            icon={FiHeart}
+            tone="orange"
+            label="Latihan minggu ini"
+            value={healthSummary.weekWorkoutTarget ? `${healthSummary.weekWorkouts}/${healthSummary.weekWorkoutTarget}` : healthSummary.weekWorkouts}
+            badge={healthSummary.weekWorkoutTarget && healthSummary.weekWorkouts >= healthSummary.weekWorkoutTarget ? { text: "target tercapai", tone: "success" } : undefined}
+            hint="sesi latihan selesai"
+          />
+          <StatCard
+            href="/me/journal"
+            icon={FiBook}
+            tone="purple"
+            label="Streak jurnal"
+            value={`${journal.stats.streak} hari`}
+            hint={journal.todayEntry.words > 0 ? "sudah menulis hari ini" : "belum menulis hari ini"}
+          />
         </div>
 
         {demoLoaded && (

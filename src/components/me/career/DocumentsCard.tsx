@@ -52,8 +52,10 @@ export default function DocumentsCard({ applicationId, documents, storageConfigu
 
   return (
     <div className="card rounded shadow-sm mb-3">
+      <div className="card-header">
+        <h6 className="card-title">Dokumen</h6>
+      </div>
       <div className="card-body">
-        <h6 className="mb-3">Dokumen</h6>
         {documents.length === 0 ? (
           <p className="text-muted small">Lampirkan versi CV yang kamu kirim, surat lamaran, atau tawaran. File bersifat pribadi.</p>
         ) : (

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { FiArrowRight, FiBriefcase, FiCalendar, FiClock, FiColumns, FiList } from "react-icons/fi";
+import { FiArrowRight, FiBriefcase, FiCalendar, FiCheckCircle, FiClock, FiColumns, FiList, FiMessageCircle } from "react-icons/fi";
 import MePageHeader from "@/components/me/MePageHeader";
+import StatCard from "@/components/me/StatCard";
 import EmptyState from "@/components/shared/EmptyState";
 import NewApplicationButton from "@/components/me/career/NewApplicationButton";
 import PipelineBoard from "@/components/me/career/pipeline/PipelineBoard";
@@ -13,17 +14,6 @@ import { ALL_STATUSES, CLOSED_STATUSES, INTERVIEW_KIND_LABEL, STATUS_ACCENT, STA
 import type { ApplicationStatus } from "@/db/schema/career";
 import { followUpDue, responseRate, untilLabel } from "@/features/career/insights";
 import type { ApplicationDto } from "@/features/career/types";
-import NumberFlow from "@number-flow/react";
-
-function Tile({ label, value, hint, tone }: { label: string; value: string | number; hint: string; tone?: string }) {
-  return (
-    <div className={`career-tile${tone ? ` career-tile--${tone}` : ""}`}>
-      <span className="career-tile-n">{typeof value === "number" ? <NumberFlow value={value} /> : value}</span>
-      <span className="career-tile-l">{label}</span>
-      <span className="career-tile-h">{hint}</span>
-    </div>
-  );
-}
 
 const VIEWS = [
   { value: "board", label: "Papan", Icon: FiColumns },
@@ -81,20 +71,31 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
         <NewApplicationButton companies={companies} />
       </div>
 
-      <div className="career-tiles">
-        <Tile label="Aktif" value={active} hint="belum ditolak atau mundur" />
-        <Tile
+      <div className="me-stat-grid mb-3">
+        <StatCard icon={FiBriefcase} tone="yellow" label="Aktif" value={active} hint="belum ditolak atau mundur" />
+        <StatCard
+          icon={FiMessageCircle}
+          tone="info"
           label="Dapat balasan"
           value={rate.percent === null ? "–" : `${rate.percent}%`}
           hint={rate.sent === 0 ? "belum ada yang dikirim" : `${rate.answered} dari ${rate.sent} terkirim`}
         />
-        <Tile
+        <StatCard
+          icon={FiCalendar}
+          tone="blue"
           label="Wawancara"
           value={upcoming.length}
+          badge={upcoming.length ? { text: "terjadwal", tone: "primary" } : undefined}
           hint={upcoming[0] ? `berikutnya ${untilLabel(upcoming[0].startAt, now)}` : "tidak ada dalam 30 hari ke depan"}
-          tone={upcoming.length ? "primary" : undefined}
         />
-        <Tile label="Tawaran" value={offers} hint={offers ? "menunggu keputusanmu" : "belum ada"} tone={offers ? "success" : undefined} />
+        <StatCard
+          icon={FiCheckCircle}
+          tone="green"
+          label="Tawaran"
+          value={offers}
+          badge={offers ? { text: "baru", tone: "success" } : undefined}
+          hint={offers ? "menunggu keputusanmu" : "belum ada"}
+        />
       </div>
 
       {(upcoming.length > 0 || nudges.length > 0) && (
@@ -102,10 +103,12 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
           {upcoming.length > 0 && (
             <div className={nudges.length > 0 ? "col-lg-6" : "col-12"}>
               <section className="card rounded shadow-sm h-100" aria-labelledby="upcoming-h">
-                <div className="card-body">
-                  <h2 id="upcoming-h" className="career-h">
+                <div className="card-header">
+                  <h2 id="upcoming-h" className="card-title career-h">
                     <FiCalendar aria-hidden /> Wawancara mendatang
                   </h2>
+                </div>
+                <div className="card-body">
                   <ul className="list-unstyled career-list mb-0">
                     {upcoming.slice(0, 5).map((i) => (
                       <li key={i.id}>
@@ -129,10 +132,12 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
           {nudges.length > 0 && (
             <div className={upcoming.length > 0 ? "col-lg-6" : "col-12"}>
               <section className="card rounded shadow-sm h-100" aria-labelledby="nudge-h">
-                <div className="card-body">
-                  <h2 id="nudge-h" className="career-h">
+                <div className="card-header">
+                  <h2 id="nudge-h" className="card-title career-h">
                     <FiClock aria-hidden /> Perlu di-follow-up
                   </h2>
+                </div>
+                <div className="card-body">
                   <ul className="list-unstyled career-list mb-0">
                     {nudges.slice(0, 5).map(({ a, days }) => (
                       <li key={a.id}>
@@ -205,7 +210,7 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
               <EmptyState icon={FiBriefcase} title="Tidak ada lamaran yang cocok" description="Coba tahap atau kata kunci lain." />
             ) : view === "board" ? (
               <>
-                <p className="career-board-hint">Seret kartu untuk mengubah tahapnya. Klik posisi untuk detail, atau + untuk menambah ke suatu tahap.</p>
+                <p className="career-board-hint">Seret kartu untuk mengubah tahapnya (di HP: tekan lama, lalu seret). Klik posisi untuk detail, atau + untuk menambah ke suatu tahap.</p>
                 <PipelineBoard
                   key={shown.map((a) => `${a.id}:${a.status}:${new Date(a.updatedAt).getTime()}`).join("|")}
                   applications={shown}

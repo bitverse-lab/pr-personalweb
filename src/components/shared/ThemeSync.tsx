@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { applyTheme, resolveTheme, THEME_KEY } from "@/lib/theme";
 
 // The head script sets the theme on full page loads; this keeps it right on client-side
-// navigation into and out of /me, and when the system setting changes.
+// navigation (another tab may have changed it) and when the system setting changes.
 export default function ThemeSync() {
   const path = usePathname();
   useEffect(() => {
@@ -17,7 +17,7 @@ export default function ThemeSync() {
       } catch {
         // Storage blocked: follow the system.
       }
-      applyTheme(resolveTheme(path, stored, media.matches));
+      applyTheme(resolveTheme(stored, media.matches));
     };
     sync();
     media.addEventListener("change", sync);

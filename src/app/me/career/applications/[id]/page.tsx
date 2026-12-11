@@ -1,6 +1,6 @@
-import Link from "next/link";
+import MeCrumbs from "@/components/me/MeCrumbs";
 import { notFound } from "next/navigation";
-import { FiArrowLeft, FiCalendar, FiDollarSign, FiExternalLink, FiMapPin } from "react-icons/fi";
+import { FiCalendar, FiDollarSign, FiExternalLink, FiMapPin } from "react-icons/fi";
 import ApplicationStatusBadge from "@/components/me/career/ApplicationStatusBadge";
 import ApplicationHeaderActions from "@/components/me/career/ApplicationHeaderActions";
 import ApplicationTimeline from "@/components/me/career/ApplicationTimeline";
@@ -28,9 +28,9 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
 
   return (
     <div className="container-fluid py-4 px-4">
-      <Link href="/me/career" className="text-muted small d-inline-flex align-items-center gap-1 mb-3">
-        <FiArrowLeft /> Kembali ke Karier
-      </Link>
+      <div className="mb-3">
+        <MeCrumbs trail={[{ href: "/me/career", label: "Karier" }]} current={application.roleTitle} />
+      </div>
 
       <div className="card rounded shadow-sm mb-3">
         <div className="card-body">
@@ -111,8 +111,10 @@ export default async function ApplicationDetailPage({ params }: { params: { id: 
         </div>
         <div className="col-lg-5">
           <div className="card rounded shadow-sm mb-3">
+            <div className="card-header">
+              <h6 className="card-title">Linimasa</h6>
+            </div>
             <div className="card-body">
-              <h6 className="mb-3">Linimasa</h6>
               <div className="mb-3">
                 <NoteForm applicationId={application.id} />
               </div>

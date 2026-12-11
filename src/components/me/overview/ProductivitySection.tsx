@@ -15,7 +15,7 @@ export default function ProductivitySection({
   today: string;
 }) {
   return (
-    <OverviewCard title="Produktivitas" icon={FiActivity}>
+    <OverviewCard tone="blue" title="Produktivitas" icon={FiActivity}>
       <ProductivityStats activity={activity} overdue={overdue} today={today} />
 
       <div className="row g-4 mt-0">

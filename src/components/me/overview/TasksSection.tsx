@@ -13,7 +13,7 @@ export interface TaskPreview {
 
 export default function TasksSection({ tasks = [] }: { tasks?: TaskPreview[] }) {
   return (
-    <OverviewCard title={"Tugas hari ini"} icon={FiCheckSquare}>
+    <OverviewCard tone="green" title={"Tugas hari ini"} icon={FiCheckSquare}>
       {tasks.length === 0 ? (
         <EmptyState
           icon={FiCheckSquare}

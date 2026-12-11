@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ThemeToggle from "@/components/shared/ThemeToggle";
+import UserAvatar from "@/components/me/UserAvatar";
 import { OPEN_SEARCH_EVENT } from "@/components/me/CommandPalette";
 import type { IconType } from "react-icons";
 import NumberFlow from "@number-flow/react";
@@ -32,6 +34,8 @@ interface NavItem {
   label: string;
   href: string;
   icon: IconType;
+  /** Colour of the icon tile; each maps to a palette token in _me-shell.scss. */
+  tone: "blue" | "info" | "red" | "green" | "yellow" | "orange" | "purple" | "lime" | "slate";
 }
 
 interface NavGroup {
@@ -43,47 +47,47 @@ const NAV_GROUPS: NavGroup[] = [
   {
     title: null,
     items: [
-      { label: "Ringkasan", href: "/me", icon: FiHome },
-      { label: "Kotak masuk", href: "/me/inbox", icon: FiInbox },
+      { label: "Ringkasan", href: "/me", icon: FiHome, tone: "blue" },
+      { label: "Kotak masuk", href: "/me/inbox", icon: FiInbox, tone: "info" },
     ],
   },
   {
     title: "Kerja",
     items: [
-      { label: "Kalender", href: "/me/calendar", icon: FiCalendar },
-      { label: "Tugas", href: "/me/tasks", icon: FiCheckSquare },
-      { label: "Karier", href: "/me/career", icon: FiBriefcase },
+      { label: "Kalender", href: "/me/calendar", icon: FiCalendar, tone: "red" },
+      { label: "Tugas", href: "/me/tasks", icon: FiCheckSquare, tone: "green" },
+      { label: "Karier", href: "/me/career", icon: FiBriefcase, tone: "yellow" },
     ],
   },
   {
     title: "Hidup",
     items: [
-      { label: "Kesehatan", href: "/me/health", icon: FiHeart },
-      { label: "Jurnal", href: "/me/journal", icon: FiBook },
+      { label: "Kesehatan", href: "/me/health", icon: FiHeart, tone: "orange" },
+      { label: "Jurnal", href: "/me/journal", icon: FiBook, tone: "purple" },
     ],
   },
   {
     title: "Konten",
     items: [
-      { label: "Proyek", href: "/me/projects", icon: FiFolder },
-      { label: "Artikel", href: "/me/articles", icon: FiFileText },
-      { label: "Testimoni", href: "/me/testimonials", icon: FiMessageSquare },
-      { label: "Media", href: "/me/media", icon: FiImage },
+      { label: "Proyek", href: "/me/projects", icon: FiFolder, tone: "blue" },
+      { label: "Artikel", href: "/me/articles", icon: FiFileText, tone: "info" },
+      { label: "Testimoni", href: "/me/testimonials", icon: FiMessageSquare, tone: "purple" },
+      { label: "Media", href: "/me/media", icon: FiImage, tone: "lime" },
     ],
   },
   {
     title: "Pengaturan",
     items: [
-      { label: "Pengaturan", href: "/me/settings", icon: FiSettings },
-      { label: "Profil", href: "/me/settings/profile", icon: FiUser },
-      { label: "Akun", href: "/me/settings/account", icon: FiShield },
-      { label: "Data", href: "/me/settings/data", icon: FiDatabase },
+      { label: "Pengaturan", href: "/me/settings", icon: FiSettings, tone: "slate" },
+      { label: "Profil", href: "/me/settings/profile", icon: FiUser, tone: "slate" },
+      { label: "Akun", href: "/me/settings/account", icon: FiShield, tone: "slate" },
+      { label: "Data", href: "/me/settings/data", icon: FiDatabase, tone: "slate" },
     ],
   },
 ];
 
 interface MeSidebarProps {
-  user: { name?: string | null; email?: string | null };
+  user: { name?: string | null; email?: string | null; image?: string | null };
   unreadMessages?: number;
   signOutAction: () => Promise<void>;
 }
@@ -102,6 +106,8 @@ function pageTitle(pathname: string): string {
   const match = ALL_ITEMS.filter((i) => isActive(pathname, i.href)).sort((a, b) => b.href.length - a.href.length)[0];
   return match?.label ?? "Personal OS";
 }
+
+const THEME_LABELS = { label: "Tema gelap", toLight: "Ganti ke tema terang", toDark: "Ganti ke tema gelap" };
 
 function SearchButton({ onOpen }: { onOpen?: () => void }) {
   return (
@@ -140,7 +146,7 @@ function NavLinks({ pathname, onNavigate, unread = 0 }: { pathname: string; onNa
               aria-current={isActive(current, item.href) ? "page" : undefined}
               className={`me-nav-link ${isActive(current, item.href) ? "active" : ""}`}
             >
-              <item.icon /> {item.label}
+              <span className={`me-nav-ico me-nav-ico--${item.tone}`} aria-hidden><item.icon /></span> {item.label}
               {item.href === "/me/inbox" && unread > 0 && (
                 <span className="badge bg-primary ms-auto" aria-label={`${unread} pesan belum dibaca`}><NumberFlow value={unread} aria-hidden /></span>
               )}
@@ -205,16 +211,22 @@ export default function MeSidebar({ user, signOutAction, unreadMessages = 0 }: M
   return (
     <>
       <aside className="me-sidebar d-none d-lg-flex flex-column">
-        <div className="me-sidebar-brand">Personal OS</div>
-        <SearchButton />
+        {/* Search, theme and the account live in MeHeader on desktop, as in WorldNIC. */}
+        <Link href="/me/settings/profile" className="me-sidebar-user" aria-label={`${user.name || "Pemilik"} — profil`}>
+          <UserAvatar name={user.name || "Pemilik"} image={user.image} size={42} />
+          <span className="me-sidebar-user-text">
+            <span className="me-sidebar-user-name">{user.name || "Pemilik"}</span>
+            <span className="me-sidebar-user-sub">Personal OS</span>
+          </span>
+        </Link>
         <nav aria-label="Navigasi utama" className="flex-grow-1 overflow-auto">
           <NavLinks pathname={pathname} unread={unreadMessages} />
         </nav>
-        <UserFooter user={user} signOutAction={signOutAction} />
       </aside>
 
       <header className={`me-topbar d-lg-none${showTitle ? " is-scrolled" : ""}`}>
         <div className={`me-topbar-title${showTitle ? "" : " is-hidden"}`}>{pageTitle(pathname)}</div>
+        <ThemeToggle className="me-icon-btn" labels={THEME_LABELS} />
         <button type="button" className="me-icon-btn" aria-label="Cari dan perintah" onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH_EVENT))}>
           <FiSearch aria-hidden />
         </button>

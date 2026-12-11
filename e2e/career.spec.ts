@@ -74,6 +74,53 @@ test("board: drag to Applied, then undo", async ({ ownerPage: page }) => {
   }).toPass(SLOW);
 });
 
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("board: a swipe over a card scrolls; a long press drags it", async ({ ownerPage: page }) => {
+    await page.goto("/me/career");
+    const card = page.locator(".pl-card", { hasText: role });
+    await expect(card).toBeVisible(SLOW);
+    // Put the card near the top so the next column is on screen below it.
+    await card.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 120));
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0, y = 0) =>
+      cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    const at = async () => {
+      const b = (await card.boundingBox())!;
+      return { x: b.x + 40, y: b.y + 20 };
+    };
+
+    // A quick swipe down is a scroll back up the page, not a drag.
+    let { x, y } = await at();
+    const before = await page.evaluate(() => window.scrollY);
+    await touch("touchStart", x, y);
+    for (let i = 1; i <= 8; i++) await touch("touchMove", x, y + i * 12);
+    await touch("touchEnd");
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(before);
+    await expect(page.locator(".pl-card.is-lifted")).toHaveCount(0);
+
+    // Press and hold, then move: the card lifts and drops into the next stage.
+    await card.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 120));
+    ({ x, y } = await at());
+    await touch("touchStart", x, y);
+    await page.waitForTimeout(400);
+    await touch("touchMove", x + 4, y + 4);
+    const lifted = page.locator(".pl-card.is-lifted");
+    if (!(await lifted.textContent())?.includes(role)) {
+      await touch("touchEnd");
+      throw new Error("Grabbed the wrong card; drag ended.");
+    }
+    const to = (await page.locator(".pl-col").nth(1).boundingBox())!;
+    for (let i = 1; i <= 10; i++) await touch("touchMove", x + ((to.x + to.width / 2 - x) * i) / 10, y + ((to.y + 40 - y) * i) / 10);
+    await touch("touchEnd");
+
+    await expect(page.locator(".pl-col").nth(1).getByText(role, { exact: true })).toBeVisible(SLOW);
+    await page.getByRole("button", { name: "Urungkan" }).click();
+    await expect(page.locator(".pl-col").first().getByText(role, { exact: true })).toBeVisible(SLOW);
+  });
+});
+
 test("details panel: change the stage from the dropdown, then undo", async ({ ownerPage: page }) => {
   await page.goto("/me/career");
   await page.getByRole("button", { name: role, exact: true }).click();

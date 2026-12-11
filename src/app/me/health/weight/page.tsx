@@ -84,22 +84,22 @@ export default async function WeightPage({ searchParams }: { searchParams: Promi
       ) : (
         <>
           <div className="card rounded shadow-sm mb-4">
-            <div className="card-body">
-              <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                <h3 className="health-card-h">Tren</h3>
-                <div className="btn-group btn-group-sm" role="group" aria-label="Rentang">
-                  {RANGES.map((r) => (
-                    <Link
-                      key={r.value}
-                      href={`/me/health/weight?range=${r.value}`}
-                      className={`btn ${active === r.value ? "btn-primary" : "btn-outline-primary"}`}
-                      aria-current={active === r.value ? "true" : undefined}
-                    >
-                      {r.label}
-                    </Link>
-                  ))}
-                </div>
+            <div className="card-header flex-wrap gap-2">
+              <h3 className="card-title health-card-h">Tren</h3>
+              <div className="btn-group btn-group-sm" role="group" aria-label="Rentang">
+                {RANGES.map((r) => (
+                  <Link
+                    key={r.value}
+                    href={`/me/health/weight?range=${r.value}`}
+                    className={`btn ${active === r.value ? "btn-primary" : "btn-outline-primary"}`}
+                    aria-current={active === r.value ? "true" : undefined}
+                  >
+                    {r.label}
+                  </Link>
+                ))}
               </div>
+            </div>
+            <div className="card-body">
               {chart.length === 0 ? (
                 <p className="text-muted small mb-0">Tidak ada catatan di rentang ini.</p>
               ) : (
@@ -118,8 +118,10 @@ export default async function WeightPage({ searchParams }: { searchParams: Promi
           </div>
 
           <div className="card rounded shadow-sm">
+            <div className="card-header">
+              <h6 className="card-title">Catatan</h6>
+            </div>
             <div className="card-body">
-              <h6 className="mb-3">Catatan</h6>
               {entries.length === 0 ? <p className="text-muted small mb-0">Tidak ada catatan di rentang ini.</p> : <WeightEntryList entries={entries} />}
             </div>
           </div>

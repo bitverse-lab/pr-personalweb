@@ -47,16 +47,16 @@ export default function FoodLibrary({ foods }: { foods: FoodDto[] }) {
 
   return (
     <div className="card rounded shadow-sm">
-      <div className="card-body">
-        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-          <h6 className="mb-0">Pustaka makanan <span className="text-muted small">({foods.length})</span></h6>
-          <div className="d-flex gap-2">
-            <input className="form-control form-control-sm" style={{ width: 200 }} placeholder="Cari…" aria-label="Cari di pustaka makanan" value={query} onChange={(e) => setQuery(e.target.value)} />
-            <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={() => setEditing("new")}>
-              <FiPlus /> Makanan baru
-            </button>
-          </div>
+      <div className="card-header flex-wrap gap-2">
+        <h6 className="card-title">Pustaka makanan <span className="text-muted small">({foods.length})</span></h6>
+        <div className="d-flex gap-2">
+          <input className="form-control form-control-sm" style={{ width: 200 }} placeholder="Cari…" aria-label="Cari di pustaka makanan" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={() => setEditing("new")}>
+            <FiPlus /> Makanan baru
+          </button>
         </div>
+      </div>
+      <div className="card-body">
         <div className="table-responsive" style={{ maxHeight: 420, overflowY: "auto" }}>
           <table className="table table-sm align-middle mb-0">
             <thead>

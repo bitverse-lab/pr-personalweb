@@ -40,15 +40,15 @@ export default function WaterTracker({
 
   return (
     <div className="card rounded shadow-sm mb-3">
+      <div className="card-header flex-wrap gap-2">
+        <h6 className="card-title d-inline-flex">
+          <FiDroplet className="text-primary" /> Air
+        </h6>
+        <span className="text-muted small">
+          {totalMl} ml{targetMl ? ` dari ${targetMl} ml` : ""}
+        </span>
+      </div>
       <div className="card-body">
-        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-          <h6 className="mb-0 d-inline-flex align-items-center gap-2">
-            <FiDroplet className="text-primary" /> Air
-          </h6>
-          <span className="text-muted small">
-            {totalMl} ml{targetMl ? ` dari ${targetMl} ml` : ""}
-          </span>
-        </div>
         <div className="progress mb-3" style={{ height: 8 }} role="progressbar" aria-label="Air" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <div className="progress-bar" style={{ width: `${pct}%`, background: chart.series1 }} />
         </div>

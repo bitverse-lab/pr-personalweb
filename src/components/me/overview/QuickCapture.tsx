@@ -112,24 +112,24 @@ export default function QuickCapture({ today }: { today: string }) {
 
   return (
     <div className="card rounded shadow-sm mb-4 me-quick-capture">
-      <div className="card-body">
-        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-          <div className="d-flex align-items-center gap-3">
-            <div className="features feature-primary feature-clean me-capture-feature flex-shrink-0" aria-hidden="true">
-              <div className="icons rounded">
-                <FiPlus className="icon" />
-              </div>
+      <div className="card-header flex-wrap gap-2">
+        <div className="d-flex align-items-center gap-3">
+          <div className="features feature-primary feature-clean me-capture-feature flex-shrink-0" aria-hidden="true">
+            <div className="icons rounded">
+              <FiPlus className="icon" />
             </div>
-            <h6 className="mb-0">Catat cepat</h6>
           </div>
-          <div className="me-capture-tabs d-flex flex-wrap gap-2" role="tablist" aria-label="Apa yang ingin dicatat?">
-            {TABS.map(({ mode: m, label, Icon }) => (
-              <button key={m} type="button" role="tab" aria-selected={mode === m} className={`btn btn-sm btn-pills d-inline-flex align-items-center gap-1 ${mode === m ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setMode(m)}>
-                <Icon aria-hidden /> {label}
-              </button>
-            ))}
-          </div>
+          <h6 className="card-title">Catat cepat</h6>
         </div>
+        <div className="me-capture-tabs d-flex flex-wrap gap-2" role="tablist" aria-label="Apa yang ingin dicatat?">
+          {TABS.map(({ mode: m, label, Icon }) => (
+            <button key={m} type="button" role="tab" aria-selected={mode === m} className={`btn btn-sm btn-pills d-inline-flex align-items-center gap-1 ${mode === m ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setMode(m)}>
+              <Icon aria-hidden /> {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="card-body">
 
         <form onSubmit={submit} className="d-flex flex-wrap gap-2 align-items-center">
           {mode === "task" && (

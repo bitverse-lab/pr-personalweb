@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { FiArrowLeft, FiCheckCircle, FiClock, FiPlus, FiTrash2 } from "react-icons/fi";
+import { FiCheckCircle, FiClock, FiPlus, FiTrash2 } from "react-icons/fi";
 import {
   addExerciseToWorkout,
   addSetToExercise,
@@ -36,7 +36,8 @@ function Elapsed({ startedAt, endedAt }: { startedAt: string; endedAt: string | 
     return () => clearInterval(id);
   }, [endedAt]);
   const end = endedAt ? new Date(endedAt).getTime() : now;
-  return <span style={{ fontVariantNumeric: "tabular-nums" }}>{fmtDuration(Math.max(0, Math.floor((end - start) / 1000)))}</span>;
+  // The server and the browser read the clock seconds apart; the interval corrects it on the next tick.
+  return <span suppressHydrationWarning style={{ fontVariantNumeric: "tabular-nums" }}>{fmtDuration(Math.max(0, Math.floor((end - start) / 1000)))}</span>;
 }
 
 export default function WorkoutLogger({ data, allExercises }: { data: LoggerData; allExercises: ExerciseDto[] }) {
@@ -151,9 +152,6 @@ export default function WorkoutLogger({ data, allExercises }: { data: LoggerData
 
   return (
     <>
-      <Link href="/me/health/workouts" className="text-muted small d-inline-flex align-items-center gap-1 mb-2">
-        <FiArrowLeft /> Semua latihan
-      </Link>
 
       {stale && (
         <div className="alert alert-warning d-flex flex-wrap align-items-center gap-2 mb-3" role="status">

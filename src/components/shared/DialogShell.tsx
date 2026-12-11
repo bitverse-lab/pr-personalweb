@@ -42,7 +42,7 @@ export default function DialogShell({ title, description, onClose, maxWidth = 48
         style={{ maxWidth }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="d-flex align-items-start justify-content-between gap-3 mb-3">
+        <div className="me-dialog-head d-flex align-items-start justify-content-between gap-3 mb-3">
           <div>
             <h2 id={titleId} className="h6 mb-0">
               {title}
@@ -56,9 +56,9 @@ export default function DialogShell({ title, description, onClose, maxWidth = 48
           <button type="button" className="btn-close flex-shrink-0" aria-label="Tutup dialog" onClick={onClose} />
         </div>
 
-        {children}
+        <div className="me-dialog-body">{children}</div>
 
-        {footer && <div className="d-flex justify-content-end flex-wrap gap-2 mt-4">{footer}</div>}
+        {footer && <div className="me-dialog-foot d-flex justify-content-end flex-wrap gap-2 mt-4">{footer}</div>}
       </div>
     </div>
   );

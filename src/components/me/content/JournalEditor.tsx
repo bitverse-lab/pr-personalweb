@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import MeCrumbs from "@/components/me/MeCrumbs";
 import { useEffect, useRef, useState, useTransition, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { FiArrowLeft, FiChevronLeft, FiChevronRight, FiMessageCircle, FiTrash2 } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiMessageCircle, FiTrash2 } from "react-icons/fi";
 import type { Editor } from "@tiptap/react";
 import { deleteJournalEntry, restoreJournalEntry, saveJournalEntry } from "@/features/content/journal-actions";
 import { PROMPTS, promptForDate } from "@/features/content/journal-meta";
@@ -96,9 +97,7 @@ export default function JournalEditor({
     <>
       <h1 className="visually-hidden">Catatan jurnal untuk {longDate(entry.date)}</h1>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <Link href="/me/journal" className="text-muted small d-inline-flex align-items-center gap-1">
-          <FiArrowLeft /> Jurnal
-        </Link>
+        <MeCrumbs trail={[{ href: "/me/journal", label: "Jurnal" }]} current={longDate(entry.date)} />
         <div className="d-flex align-items-center gap-3">
           <span title="Ctrl+S langsung menyimpan">
             <SaveIndicator status={status} error={error} savedAt={savedAt} onRetry={() => void flush()} />
@@ -145,8 +144,10 @@ export default function JournalEditor({
 
         <div className="col-lg-4">
           <div className="card rounded shadow-sm mb-3">
+            <div className="card-header">
+              <h6 className="card-title">Bagaimana perasaanmu?</h6>
+            </div>
             <div className="card-body">
-              <h6 className="mb-3">Bagaimana perasaanmu?</h6>
               <MoodPicker value={mood} onChange={setMood} />
             </div>
           </div>
