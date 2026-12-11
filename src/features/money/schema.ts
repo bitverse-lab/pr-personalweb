@@ -56,3 +56,28 @@ export const txnFilterSchema = z.object({
   q: z.string().trim().max(100).optional(),
 });
 export type TxnFilter = z.infer<typeof txnFilterSchema>;
+
+/** Rows handed back by a delete, sent again by Undo. They come from the browser, so they are validated like any input. */
+export const restoreTxnsSchema = z
+  .array(
+    z.object({
+      id,
+      pocketId: id,
+      kind: z.enum(["income", "expense", "transfer", "adjustment"]),
+      amount: z.number().int().min(-MAX_AMOUNT).max(MAX_AMOUNT).refine((n) => n !== 0),
+      date,
+      categoryId: id.nullable(),
+      note: z.string().max(500).nullable(),
+      transferId: id.nullable(),
+      batchId: id.nullable(),
+    })
+  )
+  .min(1)
+  .max(2)
+  // A move comes back whole or not at all: two rows, one transfer id, amounts that cancel out.
+  .refine(
+    (rows) =>
+      !rows.some((r) => r.kind === "transfer") ||
+      (rows.length === 2 && rows.every((r) => r.kind === "transfer" && r.transferId === rows[0].transferId) && rows[0].amount + rows[1].amount === 0),
+    { message: "Tidak bisa dikembalikan" }
+  );

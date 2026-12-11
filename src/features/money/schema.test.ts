@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { MAX_AMOUNT } from "./amount";
-import { pocketSchema, recordTxnSchema, transferSchema, txnFilterSchema } from "./schema";
+import { pocketSchema, recordTxnSchema, restoreTxnsSchema, transferSchema, txnFilterSchema } from "./schema";
 
 const A = "8c8a2f8e-1b1a-4c3d-9e2f-0a1b2c3d4e5f";
 const B = "9d9b3f9f-2c2b-4d4e-8f3a-1b2c3d4e5f6a";
@@ -37,4 +37,12 @@ test("a pocket tone must be a palette name, never a hex colour", () => {
 test("the history filter takes a YYYY-MM month", () => {
   expect(txnFilterSchema.safeParse({ month: "2026-12" }).success).toBe(true);
   expect(txnFilterSchema.safeParse({ month: "12-2026" }).success).toBe(false);
+});
+
+const row = { id: A, pocketId: A, kind: "transfer", amount: -100_000, date: "2026-12-11", categoryId: null, note: null, transferId: B, batchId: null };
+
+test("an undo of a move must bring back both sides, cancelling out", () => {
+  expect(restoreTxnsSchema.safeParse([row]).success).toBe(false);
+  expect(restoreTxnsSchema.safeParse([row, { ...row, id: B, pocketId: B, amount: 90_000 }]).success).toBe(false);
+  expect(restoreTxnsSchema.safeParse([row, { ...row, id: B, pocketId: B, amount: 100_000 }]).success).toBe(true);
 });
