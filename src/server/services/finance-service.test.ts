@@ -21,6 +21,7 @@ vi.mock("@/server/repositories/finance-repository", () => ({
     insertCategories: vi.fn(),
     archivePocket: vi.fn(),
     archiveAccount: vi.fn(),
+    updatePocket: vi.fn(),
   },
 }));
 
@@ -201,4 +202,78 @@ test("day totals count income and expense only, never moves or corrections", () 
     ["2026-12-11", 8_000_000, 0, 3],
     ["2026-12-10", 0, 25_000, 1],
   ]);
+});
+
+// --- Archived pockets hold 0 and stay frozen: history in them cannot be edited, deleted or restored ---
+
+test("a row in an archived pocket cannot be edited", async () => {
+  r.findTxn.mockResolvedValue({ ...transferPair[0], kind: "expense", transferId: null } as never);
+  r.findPocket.mockResolvedValue(pocket(P1, { archivedAt: new Date() }) as never);
+  expect(await financeService.updateTxn(U, { id: "a", amount: 5_000, date: day })).toEqual({ ok: false, error: "Kantong sudah diarsipkan" });
+  expect(r.updateTxns).not.toHaveBeenCalled();
+});
+
+test("a move whose other side sits in an archived pocket cannot be deleted", async () => {
+  r.findTxn.mockResolvedValue(transferPair[0] as never);
+  r.txnsByTransfer.mockResolvedValue(transferPair as never);
+  r.findPocket.mockImplementation(async (_u, id) => pocket(id, id === P2 ? { archivedAt: new Date() } : {}) as never);
+  expect(await financeService.deleteTxn(U, "a")).toEqual({ ok: false, error: "Kantong sudah diarsipkan" });
+  expect(r.deleteTxns).not.toHaveBeenCalled();
+});
+
+test("Undo cannot put money back into an archived pocket", async () => {
+  r.findPocket.mockResolvedValue(pocket(P1, { archivedAt: new Date() }) as never);
+  expect(await financeService.restoreTxns(U, [{ ...transferPair[0], kind: "expense", transferId: null }] as never)).toEqual({ ok: false, error: "Kantong sudah diarsipkan" });
+  expect(r.insertTxns).not.toHaveBeenCalled();
+});
+
+// --- Every action that takes an id refuses one that is not the owner's, and writes nothing ---
+
+test("updateTxn refuses a row that is not the owner's", async () => {
+  r.findTxn.mockResolvedValue(undefined);
+  expect((await financeService.updateTxn(U, { id: "x", amount: 5_000, date: day })).ok).toBe(false);
+  expect(r.updateTxns).not.toHaveBeenCalled();
+});
+
+test("deleteTxn refuses a row that is not the owner's", async () => {
+  r.findTxn.mockResolvedValue(undefined);
+  expect((await financeService.deleteTxn(U, "x")).ok).toBe(false);
+  expect(r.deleteTxns).not.toHaveBeenCalled();
+});
+
+test("Undo refuses a pocket that is not the owner's", async () => {
+  r.findPocket.mockResolvedValue(undefined);
+  expect((await financeService.restoreTxns(U, [{ ...transferPair[0], kind: "expense", transferId: null }] as never)).ok).toBe(false);
+  expect(r.insertTxns).not.toHaveBeenCalled();
+});
+
+test("Undo drops a category that is not the owner's", async () => {
+  r.findPocket.mockResolvedValue(pocket(P1) as never);
+  r.findCategory.mockResolvedValue(undefined);
+  await financeService.restoreTxns(U, [{ ...transferPair[0], kind: "expense", amount: -5_000, transferId: null, categoryId: CAT }] as never);
+  expect(r.insertTxns.mock.calls[0][0][0]).toMatchObject({ userId: U, categoryId: null });
+});
+
+test("addPocket refuses an account that is not the owner's", async () => {
+  r.findAccount.mockResolvedValue(undefined);
+  expect((await financeService.addPocket(U, { accountId: ACC, name: "Makan", icon: "coffee", tone: "green" })).ok).toBe(false);
+  expect(r.insertPockets).not.toHaveBeenCalled();
+});
+
+test("updatePocket refuses a pocket that is not the owner's", async () => {
+  r.updatePocket.mockResolvedValue(undefined);
+  expect((await financeService.updatePocket(U, { id: P1, name: "Makan", icon: "coffee", tone: "green" })).ok).toBe(false);
+  expect(r.updatePocket).toHaveBeenCalledWith(U, P1, expect.anything());
+});
+
+test("archivePocket refuses a pocket that is not the owner's", async () => {
+  r.findPocket.mockResolvedValue(undefined);
+  expect((await financeService.archivePocket(U, P1)).ok).toBe(false);
+  expect(r.archivePocket).not.toHaveBeenCalled();
+});
+
+test("archiveAccount refuses an account that is not the owner's", async () => {
+  r.findAccount.mockResolvedValue(undefined);
+  expect((await financeService.archiveAccount(U, ACC)).ok).toBe(false);
+  expect(r.archiveAccount).not.toHaveBeenCalled();
 });

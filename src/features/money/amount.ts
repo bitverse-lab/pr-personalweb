@@ -10,7 +10,8 @@ const MULTIPLIER: Record<string, number> = { rb: 1_000, ribu: 1_000, k: 1_000, j
 export function parseAmount(input: string): number | null {
   const s = input.toLowerCase().replace(/\s+/g, "").replace(/^rp\.?/, "");
   let value: number;
-  const short = /^(\d+)(?:[.,](\d{1,3}))?(rb|ribu|k|jt|juta)$/.exec(s);
+  // At most two decimals: "1.200k" is thousands-separated to an Indonesian reader, so three would be a guess.
+  const short = /^(\d+)(?:[.,](\d{1,2}))?(rb|ribu|k|jt|juta)$/.exec(s);
   if (short) {
     const mult = MULTIPLIER[short[3]];
     const frac = short[2] ?? "";

@@ -65,6 +65,18 @@ async function pocketProblem(userId: string, id: string, tx: DbExecutor): Promis
   return null;
 }
 
+/**
+ * An archived pocket holds 0 and is hidden, so its history is frozen: changing a row in it would move
+ * money where no total shows it. Checks every pocket the rows touch (both sides of a move).
+ */
+async function frozenRows(userId: string, rows: { pocketId: string }[], tx: DbExecutor): Promise<string | null> {
+  for (const pocketId of Array.from(new Set(rows.map((r) => r.pocketId)))) {
+    const problem = await pocketProblem(userId, pocketId, tx);
+    if (problem) return problem;
+  }
+  return null;
+}
+
 /** The category must be the owner's and of the same kind as the row (no "Gaji" on an expense). */
 async function checkCategory(userId: string, kind: "income" | "expense", id: string | null | undefined, tx: DbExecutor) {
   if (!id) return null;
@@ -205,6 +217,8 @@ export const financeService = {
           },
         ];
       }
+      const problem = await frozenRows(userId, txn.transferId ? await repo.txnsByTransfer(userId, txn.transferId, tx) : [txn], tx);
+      if (problem) return fail(problem);
       await repo.updateTxns(userId, patches, tx);
       return { ok: true, data: { id: txn.id } };
     });
@@ -216,6 +230,8 @@ export const financeService = {
       const txn = await repo.findTxn(userId, id, tx);
       if (!txn) return fail("Transaksi tidak ditemukan");
       const rows = txn.transferId ? await repo.txnsByTransfer(userId, txn.transferId, tx) : [txn];
+      const problem = await frozenRows(userId, rows, tx);
+      if (problem) return fail(problem);
       await repo.deleteTxns(
         userId,
         rows.map((r) => r.id),
@@ -228,9 +244,8 @@ export const financeService = {
   /** Undo of a delete. Rows come from the browser, so every pocket and category is re-checked as the owner's. */
   restoreTxns(userId: string, rows: TxnDto[]): Promise<ActionResult<{ count: number }>> {
     return db.transaction(async (tx) => {
-      for (const pocketId of Array.from(new Set(rows.map((r) => r.pocketId)))) {
-        if (!(await repo.findPocket(userId, pocketId, tx))) return fail("Kantong tidak ditemukan");
-      }
+      const problem = await frozenRows(userId, rows, tx);
+      if (problem) return fail(problem);
       const ownCategories = new Set<string>();
       for (const categoryId of Array.from(new Set(rows.flatMap((r) => (r.categoryId ? [r.categoryId] : []))))) {
         if (await repo.findCategory(userId, categoryId, tx)) ownCategories.add(categoryId);
