@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./support/owner";
 
 // Drives Keuangan against the live database. Every write lands in two "E2E · " accounts made here;
@@ -15,10 +15,17 @@ const B = `E2E · B ${tag}`;
 const card = (page: Page, name: string) => page.locator("section.card", { has: page.getByRole("heading", { name, exact: true }) });
 const total = (page: Page, name: string) => card(page, name).locator(".card-header .money-amount");
 
-async function catat(page: Page) {
-  await page.getByRole("button", { name: "Catat transaksi" }).first().click();
-  return page.getByRole("dialog", { name: "Catat transaksi" });
+/** Clicks until the dialog opens: on a freshly compiled dev page the first click can land before hydration. */
+async function openDialog(page: Page, button: Locator, name: string) {
+  const dialog = page.getByRole("dialog", { name });
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await button.click();
+    await expect(dialog).toBeVisible({ timeout: 2_000 });
+  }).toPass(SLOW);
+  return dialog;
 }
+
+const catat = (page: Page) => openDialog(page, page.getByRole("button", { name: "Catat transaksi" }).first(), "Catat transaksi");
 
 async function move(page: Page, from: string, to: string, amount: string) {
   const dialog = await catat(page);
@@ -33,8 +40,7 @@ async function move(page: Page, from: string, to: string, amount: string) {
 test("two new accounts start with an empty Utama", async ({ ownerPage: page }) => {
   await page.goto("/me/money");
   for (const name of [A, B]) {
-    await page.getByRole("button", { name: "Rekening baru" }).click();
-    const dialog = page.getByRole("dialog", { name: "Rekening baru" });
+    const dialog = await openDialog(page, page.getByRole("button", { name: "Rekening baru" }), "Rekening baru");
     await dialog.getByLabel("Nama").fill(name);
     await dialog.getByRole("button", { name: "Simpan" }).click();
     await expect(total(page, name)).toHaveText("Rp 0", SLOW);
@@ -88,16 +94,22 @@ test("deleting a move removes both sides, and Undo brings both back", async ({ o
 
   await page.goto("/me/money/transactions");
   await page.getByRole("button", { name: new RegExp(`Pindah ke ${B} · Utama`) }).waitFor({ state: "detached", ...SLOW });
-  await page.getByRole("button", { name: new RegExp(`Makan.*${A} · Utama`) }).click();
+  const expense = page.getByRole("button", { name: new RegExp(`Makan.*${A} · Utama`) });
+  await expense.click();
   await page.getByRole("dialog").getByRole("button", { name: "Hapus" }).click();
+  await expect(expense).toHaveCount(0, SLOW);
   await page.getByRole("button", { name: "Urungkan" }).click();
-  await expect(page.getByRole("button", { name: new RegExp(`Makan.*${A} · Utama`) })).toBeVisible(SLOW);
+  await expect(expense).toBeVisible(SLOW);
+  // The list updates before the server answers; reload to prove the restore was saved.
+  await expect(async () => {
+    await page.reload();
+    await expect(expense).toBeVisible({ timeout: 5_000 });
+  }).toPass(SLOW);
 });
 
 test("a pocket with money cannot be archived until it is emptied into Utama", async ({ ownerPage: page }) => {
   await page.goto("/me/money/pockets");
-  await card(page, A).getByRole("button", { name: "Kantong baru" }).click();
-  const dialog = page.getByRole("dialog", { name: "Kantong baru" });
+  const dialog = await openDialog(page, card(page, A).getByRole("button", { name: "Kantong baru" }), "Kantong baru");
   await dialog.getByLabel("Nama").fill("Makan");
   await dialog.getByRole("button", { name: "Simpan" }).click();
   await expect(card(page, A).getByText("Makan")).toBeVisible(SLOW);
