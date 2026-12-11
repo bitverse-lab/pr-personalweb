@@ -415,3 +415,39 @@
         .pipeline-wrap::after { display: none; }
     }
 }
+
+// ---- Keuangan (money) ----
+.me-shell {
+    .money-amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .money-pocket {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        border-top: 1px solid var(--app-border);
+        &:first-child { border-top: 0; }
+    }
+    .money-pocket-name { min-width: 0; overflow-wrap: anywhere; }
+    .money-icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+    .money-icon-pick {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        border: 1px solid var(--app-border);
+        border-radius: 10px;
+        background: transparent;
+        color: var(--me-ink);
+        font-size: 17px;
+        &.is-on { border-color: var(--app-primary); background: var(--app-primary-soft); color: var(--app-primary); }
+    }
+    // The tone class sets `color` to the swatch colour; fill the dot with it.
+    .money-tone-pick {
+        width: 30px;
+        height: 30px;
+        border: 2px solid transparent;
+        border-radius: 50%;
+        background: currentColor !important;
+        &.is-on { box-shadow: 0 0 0 2px var(--me-card), 0 0 0 4px currentColor; }
+    }
+}
