@@ -210,7 +210,7 @@ export default async function CareerPage({ searchParams }: { searchParams: { vie
               <EmptyState icon={FiBriefcase} title="Tidak ada lamaran yang cocok" description="Coba tahap atau kata kunci lain." />
             ) : view === "board" ? (
               <>
-                <p className="career-board-hint">Seret kartu untuk mengubah tahapnya. Klik posisi untuk detail, atau + untuk menambah ke suatu tahap.</p>
+                <p className="career-board-hint">Seret kartu untuk mengubah tahapnya (di HP: tekan lama, lalu seret). Klik posisi untuk detail, atau + untuk menambah ke suatu tahap.</p>
                 <PipelineBoard
                   key={shown.map((a) => `${a.id}:${a.status}:${new Date(a.updatedAt).getTime()}`).join("|")}
                   applications={shown}

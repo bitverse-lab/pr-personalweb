@@ -5,7 +5,8 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   pointerWithin,
   rectIntersection,
   useSensor,
@@ -56,7 +57,12 @@ export default function PipelineBoard({
   const [, startTransition] = useTransition();
   const toast = useToast();
   // A small drag distance lets a plain click on the role link navigate instead of starting a drag.
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor));
+  // Touch waits for a press-and-hold, so a swipe over the cards still scrolls the stacked board on phones.
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
+    useSensor(KeyboardSensor),
+  );
 
   const move = (id: string, from: ApplicationStatus, to: ApplicationStatus, withUndo: boolean) => {
     const moved = groupedRef.current[from].find((a) => a.id === id);

@@ -1875,8 +1875,10 @@ $career-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     border: 1px solid rgba(var(--me-ink-rgb), 0.06);
     box-shadow: 0 1px 2px rgba(var(--me-shadow-rgb), 0.04);
     cursor: grab;
-    touch-action: none;
+    // The touch sensor waits for a long press, so a swipe here must stay a scroll.
+    touch-action: manipulation;
     user-select: none;
+    -webkit-touch-callout: none;
     transition: box-shadow 0.18s ease, opacity 0.18s ease;
     &:hover { box-shadow: 0 8px 20px -12px rgba(var(--me-shadow-rgb), 0.25); }
     &.is-placeholder { opacity: 0.35; }
