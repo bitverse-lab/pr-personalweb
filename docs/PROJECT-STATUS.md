@@ -62,6 +62,11 @@ database, and the earlier uploaded photo remains unchanged.
 - **Health** — weight with weekly/monthly averages and 7-day moving average, nutrition with a
   food library seeded with Indonesian staples, water, workout logger with rest timer and
   personal records, routines, exercise library, body measurements, goals with BMR/TDEE.
+- **Keuangan** (`/me/money`, added 11 December 2026) — accounts (BCA, Jago, …) holding pockets,
+  a signed ledger (income, expense, move between pockets or accounts, balance correction),
+  derived balances, transaction history with filters, Undo on delete. PR 1 of 3; "Bagi gaji",
+  pocket targets, recurring bills, the summary tab and the Overview card are PR 2 and 3.
+  Design: `docs/superpowers/specs/2026-12-11-keuangan-design.md`.
 - **Journal** — daily entries, mood, tags, calendar view, streak, prompts, on-this-day.
 - **Articles** — Tiptap editor with autosave, draft/publish/archive, SEO fields.
 - **Projects** — case studies with cover and gallery.
@@ -80,6 +85,10 @@ database, and the earlier uploaded photo remains unchanged.
 - **Health was deliberately expanded past the specification** at the owner's request, to the
   depth of a real gym app: the spec's single `exercise_entries` table became `workouts` +
   `workout_sets` plus exercises, routines, body measurements and water. Metric units only.
+- **Keuangan is a deliberate deviation from the V1 specification**, requested by the owner on
+  11 December 2026. It is private-only, records money and never moves it, and is connected to no
+  bank, e-wallet or aggregator. Balances are `sum(amount)` over `finance_txn`, never stored; a move
+  is two rows sharing `transfer_id`. Like Health, dates use `todayInUserTz()`.
 - **No external food or exercise API.** Starter catalogues are seeded per user and fully
   editable (`server/services/seed-foods.ts`, `seed-exercises.ts`).
 - **JWT sessions, not database sessions.** Middleware runs on the Edge runtime and cannot
