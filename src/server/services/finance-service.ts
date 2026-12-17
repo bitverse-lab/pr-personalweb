@@ -106,6 +106,9 @@ export function groupByDay(rows: TxnRowView[]): TxnDayGroup[] {
   return Array.from(days.values()).sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
+// Money writes that read a balance or a pocket's state before writing take the per-user lock first
+// (record, transfer, adjust, archive*): under READ COMMITTED two parallel calls would otherwise both
+// act on the same old state.
 export const financeService = {
   /** First visit: BCA and Jago, each with its Utama pocket, plus the default categories. Safe to call on every load. */
   async ensureSetup(userId: string): Promise<void> {
@@ -131,6 +134,7 @@ export const financeService = {
 
   record(userId: string, input: RecordTxnInput): Promise<ActionResult<TxnDto>> {
     return db.transaction(async (tx) => {
+      await repo.lockUser(userId, tx);
       const problem = await pocketProblem(userId, input.pocketId, tx);
       if (problem) return fail(problem);
       const bad = await checkCategory(userId, input.kind, input.categoryId, tx);
@@ -155,6 +159,7 @@ export const financeService = {
 
   transfer(userId: string, input: TransferInput): Promise<ActionResult<{ transferId: string }>> {
     return db.transaction(async (tx) => {
+      await repo.lockUser(userId, tx);
       for (const id of [input.fromPocketId, input.toPocketId]) {
         const problem = await pocketProblem(userId, id, tx);
         if (problem) return fail(problem);
@@ -175,6 +180,7 @@ export const financeService = {
   /** Records the gap between the ledger and the bank app as one correction row; none when they agree. */
   adjust(userId: string, input: AdjustInput): Promise<ActionResult<TxnDto | null>> {
     return db.transaction(async (tx) => {
+      await repo.lockUser(userId, tx);
       const problem = await pocketProblem(userId, input.pocketId, tx);
       if (problem) return fail(problem);
       const delta = input.actualBalance - (await repo.pocketBalance(userId, input.pocketId, tx));
@@ -284,6 +290,7 @@ export const financeService = {
 
   archivePocket(userId: string, id: string): Promise<ActionResult<{ id: string }>> {
     return db.transaction(async (tx) => {
+      await repo.lockUser(userId, tx);
       const pocket = await repo.findPocket(userId, id, tx);
       if (!pocket) return fail("Kantong tidak ditemukan");
       if (pocket.isMain) return fail("Kantong Utama tidak bisa diarsipkan");
@@ -295,6 +302,7 @@ export const financeService = {
 
   archiveAccount(userId: string, id: string): Promise<ActionResult<{ id: string }>> {
     return db.transaction(async (tx) => {
+      await repo.lockUser(userId, tx);
       const account = await repo.findAccount(userId, id, tx);
       if (!account) return fail("Rekening tidak ditemukan");
       const balances = await repo.accountPocketBalances(userId, id, tx);

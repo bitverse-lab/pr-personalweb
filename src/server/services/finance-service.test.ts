@@ -115,6 +115,28 @@ test("a balance that already matches writes nothing", async () => {
   expect(r.insertTxns).not.toHaveBeenCalled();
 });
 
+// Two parallel calls would both read the same old balance or pocket state without the lock.
+test("writes that read state first take the user lock before reading", async () => {
+  r.findPocket.mockResolvedValue(pocket(P1) as never);
+  r.findAccount.mockResolvedValue({ id: ACC, userId: U, archivedAt: null } as never);
+  r.pocketBalance.mockResolvedValue(0);
+  r.accountPocketBalances.mockResolvedValue([0]);
+  const runs: [string, () => Promise<unknown>, Mock][] = [
+    ["adjust", () => financeService.adjust(U, { pocketId: P1, actualBalance: 1, date: day }), r.pocketBalance],
+    ["archivePocket", () => financeService.archivePocket(U, P1), r.findPocket],
+    ["archiveAccount", () => financeService.archiveAccount(U, ACC), r.findAccount],
+    ["record", () => financeService.record(U, { kind: "expense", pocketId: P1, amount: 1, date: day }), r.findPocket],
+    ["transfer", () => financeService.transfer(U, { fromPocketId: P1, toPocketId: P2, amount: 1, date: day }), r.findPocket],
+  ];
+  for (const [name, run, firstRead] of runs) {
+    vi.clearAllMocks();
+    r.insertTxns.mockImplementation(async (rows: Row[]) => rows.map((row: Row, i: number) => ({ id: `t${i}`, ...row })) as never);
+    await run();
+    expect(r.lockUser, name).toHaveBeenCalledWith(U, TX);
+    expect(r.lockUser.mock.invocationCallOrder[0], name).toBeLessThan(firstRead.mock.invocationCallOrder[0]);
+  }
+});
+
 const transferPair = [
   { id: "a", userId: U, pocketId: P1, kind: "transfer", amount: -100_000, date: day, transferId: "x", categoryId: null, note: null, batchId: null },
   { id: "b", userId: U, pocketId: P2, kind: "transfer", amount: 100_000, date: day, transferId: "x", categoryId: null, note: null, batchId: null },
