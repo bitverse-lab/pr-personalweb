@@ -52,16 +52,12 @@ export const mediaRepository = {
       .then((r) => r[0] ?? null);
   },
 
-  stalePending(olderThan: Date) {
+  stalePending(userId: string, olderThan: Date) {
     return db
       .select()
       .from(media)
-      .where(and(eq(media.status, "pending"), lt(media.createdAt, olderThan)))
+      .where(and(eq(media.userId, userId), eq(media.status, "pending"), lt(media.createdAt, olderThan)))
       .limit(50);
-  },
-
-  deleteById(id: string) {
-    return db.delete(media).where(eq(media.id, id)).then(() => undefined);
   },
 
   // How many places still reference this file (article bodies, covers, journal bodies, profile photos, application documents).

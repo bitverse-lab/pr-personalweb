@@ -100,7 +100,7 @@ export const mediaService = {
 
     const reject = async (error: string): Promise<ServiceResult<MediaDto>> => {
       await removeObject(row.bucket, row.storageKey);
-      await mediaRepository.deleteById(row.id);
+      await mediaRepository.delete(userId, row.id);
       return { ok: false, error };
     };
 
@@ -120,10 +120,10 @@ export const mediaService = {
 
   async list(userId: string, kind?: MediaKind) {
     // opportunistic cleanup of uploads that never got confirmed
-    const stale = await mediaRepository.stalePending(new Date(Date.now() - PENDING_TTL_MS));
+    const stale = await mediaRepository.stalePending(userId, new Date(Date.now() - PENDING_TTL_MS));
     for (const s of stale) {
       await removeObject(s.bucket, s.storageKey);
-      await mediaRepository.deleteById(s.id);
+      await mediaRepository.delete(userId, s.id);
     }
     const rows = await mediaRepository.list(userId, kind);
     return rows.map(toMediaDto);
