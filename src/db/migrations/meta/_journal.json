@@ -29,6 +29,13 @@
       "when": 1796838930333,
       "tag": "0003_career_excitement_followup",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796979871081,
+      "tag": "0004_finance_ledger",
+      "breakpoints": true
     }
   ]
 }

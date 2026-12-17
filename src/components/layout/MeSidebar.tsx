@@ -14,6 +14,7 @@ import {
   FiCheckSquare,
   FiBriefcase,
   FiHeart,
+  FiPocket,
   FiBook,
   FiFileText,
   FiFolder,
@@ -63,6 +64,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: "Hidup",
     items: [
       { label: "Kesehatan", href: "/me/health", icon: FiHeart, tone: "orange" },
+      { label: "Keuangan", href: "/me/money", icon: FiPocket, tone: "green" },
       { label: "Jurnal", href: "/me/journal", icon: FiBook, tone: "purple" },
     ],
   },

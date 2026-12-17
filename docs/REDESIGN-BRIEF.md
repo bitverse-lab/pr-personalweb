@@ -171,7 +171,7 @@ without loading the model (precomputed results); numbers on the page match the p
    the page, a size check for the bundle.
 4. Screenshot desktop + phone, light + dark, reduced motion. Look at them before calling it done.
 5. `pnpm check`, `pnpm build` (dev server stopped), e2e. Report failures with output.
-6. Update `docs/PROJECT-STATUS.md`.
+6. Update `docs/STATUS.md`.
 
 ## 6. Open decisions for the owner
 

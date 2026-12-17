@@ -39,6 +39,10 @@ import {
   weightEntries,
   workoutSets,
   workouts,
+  financeAccounts,
+  financePockets,
+  financeCategories,
+  financeTxns,
 } from "@/db/schema";
 
 // Every table that belongs to the owner and carries a user_id column. Login tables (accounts, sessions,
@@ -71,6 +75,10 @@ const OWNED: Record<string, PgTable> = {
   routineExercises,
   workouts,
   workoutSets,
+  financeAccounts,
+  financePockets,
+  financeCategories,
+  financeTxns,
   articles,
   tags,
   journalEntries,
@@ -92,6 +100,7 @@ export const DATA_GROUPS: { label: string; tables: string[] }[] = [
   { label: "Tugas & kalender", tables: ["tasks", "subtasks", "calendarEvents"] },
   { label: "Karier", tables: ["companies", "applications", "applicationStatusHistory", "applicationTimelineEvents", "applicationContacts", "interviews", "applicationDocuments"] },
   { label: "Kesehatan", tables: ["healthProfile", "weightEntries", "bodyMeasurements", "foods", "meals", "mealItems", "waterEntries", "exercises", "routines", "routineExercises", "workouts", "workoutSets"] },
+  { label: "Keuangan", tables: ["financeAccounts", "financePockets", "financeCategories", "financeTxns"] },
   { label: "File (metadata)", tables: ["media"] },
 ];
 
