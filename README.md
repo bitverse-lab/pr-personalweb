@@ -95,6 +95,26 @@ tests that mutate data are intentionally not configured yet.
 
 Run `pnpm build` with the dev server stopped and `.next` deleted; a concurrent dev server corrupts the build cache.
 
+## Docker
+
+A production image (Next.js standalone server, non-root user, health check) built from `Dockerfile`:
+
+```bash
+docker compose up --build -d   # build and start → http://localhost:3001
+docker compose logs -f web     # follow logs
+docker compose down            # stop
+```
+
+- `.env.local` is passed to the build as a BuildKit secret (the env check runs at build time) and to
+  the container at runtime via `env_file`. It never lands in an image layer, and `.dockerignore`
+  keeps it (and `Fronter_ReactJs/`) out of the build context.
+- Port 3001 matches `AUTH_URL` and the Google OAuth redirect; change all three together.
+- The database is still Supabase; the container does not run Postgres.
+- For day-to-day development keep using `pnpm exec next dev -p 3001`. Standalone output is enabled
+  only inside the image (`NEXT_OUTPUT=standalone`); a local Windows standalone build leaves pnpm
+  symlinks in `.next/standalone` that make `next dev` fail with `EPERM`. If that ever happens,
+  delete `.next` (`cmd /c rmdir /s /q .next`).
+
 ## File storage
 
 Uploads use two Supabase Storage buckets, created automatically on first upload:
