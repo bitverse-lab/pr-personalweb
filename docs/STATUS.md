@@ -47,8 +47,8 @@ See `FEATURES.md` for the per-feature matrix. In one line each:
 
 | ID | Problem | Detail |
 | --- | --- | --- |
-| AUD-01 | Next 14.2.35 has 30 audit findings | `AUDIT-2026-12.md` |
-| AUD-02 | The `userId` rule has no automated test | `AUDIT-2026-12.md` |
+| AUD-01 | Next 14.2.35 has 26 audit findings (only `next` is left; zod and others fixed) | `AUDIT-2026-12.md` |
+| AUD-02 | The `userId` rule has only a static guard test, no two-user database test | `AUDIT-2026-12.md` |
 | AUD-08 | Keuangan not on `main` | decide: merge or keep |
 | AUD-09 | Docs had drifted | fixed by this set |
 

@@ -41,7 +41,7 @@ rough: **S** under a day, **M** a few days, **L** more than a week. Sources are 
 
 | ID | What | Size | Source |
 | --- | --- | --- | --- |
-| R-11 | Delete 15 merged local branches; diff and remove the duplicate seed file; retire `docs/jira-backlog.csv` and `build_jira_csv.py` after copying anything wanted here; decide whether to keep the `db:push` script; check the three `.tsx` files with hex colours | S | AUD-10, AUD-11 |
+| R-11 | Done 2026-12-18 except: compare the two seed files and keep the newer. Branches deleted, Jira files and `db:push` removed, hex colours checked. | S | AUD-10, AUD-11 |
 | R-13 | Unify timezone handling between Tasks/Calendar and Health/Keuangan, only if it starts to hurt | M | ADR-0006 |
 
 ## Dropped on purpose

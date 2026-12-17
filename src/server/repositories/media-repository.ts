@@ -33,7 +33,9 @@ export const mediaRepository = {
       .select()
       .from(media)
       .where(and(eq(media.userId, userId), eq(media.status, "ready"), kind ? eq(media.kind, kind) : undefined))
-      .orderBy(desc(media.createdAt));
+      .orderBy(desc(media.createdAt))
+      // shortcut: one safety cap, the page slices this list in memory; add cursor paging past ~500 files.
+      .limit(500);
   },
 
   usage(userId: string) {

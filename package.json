@@ -17,7 +17,6 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:baseline": "node scripts/db/baseline.mjs",
-    "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx scripts/seed/seed.ts",
     "db:seed:clean": "tsx scripts/seed/clean.ts",
@@ -61,7 +60,7 @@
     "react-responsive-masonry": "^2.7.2",
     "react-type-animation": "^3.2.0",
     "recharts": "^3.10.1",
-    "zod": "^4.6.5"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

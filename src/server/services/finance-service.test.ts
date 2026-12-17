@@ -41,6 +41,7 @@ const day = "2026-12-11";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  r.findTxn.mockResolvedValue(undefined); // clearAllMocks keeps implementations; Undo reads findTxn
   r.insertTxns.mockImplementation(async (rows: Row[]) => rows.map((row: Row, i: number) => ({ id: `t${i}`, ...row })) as never);
 });
 
@@ -274,6 +275,13 @@ test("Undo drops a category that is not the owner's", async () => {
   r.findCategory.mockResolvedValue(undefined);
   await financeService.restoreTxns(U, [{ ...transferPair[0], kind: "expense", amount: -5_000, transferId: null, categoryId: CAT }] as never);
   expect(r.insertTxns.mock.calls[0][0][0]).toMatchObject({ userId: U, categoryId: null });
+});
+
+test("Undo twice is refused instead of inserting the same ids again", async () => {
+  r.findTxn.mockResolvedValue(transferPair[0] as never);
+  const res = await financeService.restoreTxns(U, [{ ...transferPair[0], kind: "expense", transferId: null }] as never);
+  expect(res).toEqual({ ok: false, error: "Sudah dikembalikan" });
+  expect(r.insertTxns).not.toHaveBeenCalled();
 });
 
 test("addPocket refuses an account that is not the owner's", async () => {

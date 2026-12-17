@@ -250,6 +250,9 @@ export const financeService = {
   /** Undo of a delete. Rows come from the browser, so every pocket and category is re-checked as the owner's. */
   restoreTxns(userId: string, rows: TxnDto[]): Promise<ActionResult<{ count: number }>> {
     return db.transaction(async (tx) => {
+      await repo.lockUser(userId, tx);
+      // Undo twice (or from two tabs) would send ids that are back already: refuse instead of a key error.
+      for (const row of rows) if (await repo.findTxn(userId, row.id, tx)) return fail("Sudah dikembalikan");
       const problem = await frozenRows(userId, rows, tx);
       if (problem) return fail(problem);
       const ownCategories = new Set<string>();

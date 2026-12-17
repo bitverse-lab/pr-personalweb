@@ -5,3 +5,5 @@ allowBuilds:
   unrs-resolver: true
 overrides:
   postcss: '>=8.5.18'
+  markdown-it: '>=14.3.3'
+  source-map-js: '>=1.2.2'

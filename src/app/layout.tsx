@@ -10,6 +10,7 @@ import ServiceWorker from "@/components/shared/ServiceWorker";
 import ThemeSync from "@/components/shared/ThemeSync";
 import { THEME_SCRIPT } from "@/lib/theme";
 
+// themeColor is a literal on purpose: browsers read it from a <meta> tag, which cannot use CSS variables.
 // viewportFit "cover" lets the installed app draw under notches; the shell pads with env(safe-area-inset-*).
 export const viewport: Viewport = { themeColor: "#2a52c3", viewportFit: "cover" };
 
