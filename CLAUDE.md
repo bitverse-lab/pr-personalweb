@@ -10,7 +10,7 @@ anything that changes product scope.
 - One owner only. The Google account in `OWNER_EMAIL` is the sole account that can sign in,
   and owns all content.
 
-Scale: ~24,400 lines, 40 routes, 131 components, 67 unit tests in 8 files.
+Scale (verified 2026-12-18): ~50,200 lines in `src/`, 53 pages, 300 `.tsx` files, 364 unit tests in 53 files, 25 Playwright specs.
 
 ## Stack
 
@@ -153,10 +153,10 @@ Public site data is cached for 5 minutes via `unstable_cache` tagged `SITE_TAG`
 ## Before you say a task is done
 
 Run `pnpm check`. For anything touching rendering, also `pnpm build`. Report failures with the
-actual output. There is no browser automation in this repo, so UI changes cannot be visually
+actual output. Playwright specs exist in `e2e/` (CI runs them), but an agent session has no browser, so UI changes cannot be visually
 verified by an agent — say so rather than implying you saw them work.
 
-See `docs/PROJECT-STATUS.md` for what is built, what is pending, and open issues.
+Current state lives in `docs/STATUS.md` (verified numbers, known problems, next steps). Also: `docs/FEATURES.md` (feature matrix), `docs/ARCHITECTURE.md`, `docs/DATA-MAP.md`, `docs/AUDIT-2026-12.md`, `docs/ROADMAP.md`, `docs/decisions/` (ADRs and spec deviations). `docs/HISTORY.md` is a frozen narrative up to 11 November 2026.
 
 # AI ENGINEERING INSTRUCTIONS
 

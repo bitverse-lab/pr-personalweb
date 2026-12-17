@@ -1,3 +1,5 @@
+> **Frozen history, written 11 November 2026. Do not update.** Numbers here are out of date (for example 270 unit tests; the real count on 2026-12-18 is 364 in 53 files) and "feature work complete" is no longer true (Keuangan is in progress). The current state is in [STATUS.md](STATUS.md); open work is in [ROADMAP.md](ROADMAP.md). Kept for the story of the October audit, the 9 November work and the redesign ideas.
+
 # Personal OS — project status and handoff
 
 Last updated: 11 November 2026 (first production deploy). Older entries keep their own dates. Written for whoever picks this project up next, human or AI.
